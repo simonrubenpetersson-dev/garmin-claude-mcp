@@ -2,6 +2,7 @@ import { McpAgent } from "agents/mcp";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import OAuthProvider from "@cloudflare/workers-oauth-provider";
+import { summarizeTraining } from "./summary";
 
 const BASE = "https://intervals.icu/api/v1";
 
@@ -109,7 +110,47 @@ export class MyMCP extends McpAgent {
       async ({ days = 7 }) => {
         const oldest = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
         const data = await this.icu(`/athlete/${athlete}/wellness?oldest=${oldest}`);
-        return { content: [{ type: "text", text: JSON.stringify(data) }] };
+        // Drop empty fields: most days only carry a handful of values, and the nulls were ~90 % of the payload
+        const rows = Array.isArray(data)
+          ? data.map((w: any) => Object.fromEntries(Object.entries(w).filter(([k, v]) => v != null && !(k.startsWith("temp") && v === false))))
+          : data;
+        return { content: [{ type: "text", text: JSON.stringify(rows) }] };
+      },
+    );
+
+    this.server.tool(
+      "getTrainingStatus",
+      "Start here for coaching and planning. One compact, pre-computed overview: fitness/fatigue/form (CTL/ATL/TSB) and its weekly trend, weekly volume per sport, " +
+        "time in HR zones (easy/moderate/hard split), recent runs with pace and HR, longest run, aerobic efficiency trend on easy outdoor runs, " +
+        "sleep/HRV/resting HR averages and short flags. Use getActivityDetail only to drill into single sessions.",
+      {
+        weeks: z.number().optional().describe("Weeks back, default 12, max 52"),
+        maxHr: z.number().optional().describe("Override max heart rate; default is the Run max HR from intervals.icu sport settings"),
+        recentWeeks: z.number().optional().describe("Window for the 'recent' section, zone split and flags, default 4"),
+      },
+      async ({ weeks = 12, maxHr, recentWeeks = 4 }) => {
+        const w = Math.min(52, Math.max(1, Math.round(weeks)));
+        // athlete-local "today": intervals.icu dates are local, Europe/Copenhagen is the expected default
+        const today = new Date().toLocaleDateString("sv-SE", { timeZone: (this.env as any).TIMEZONE || "Europe/Copenhagen" });
+        const oldest = new Date(Date.parse(today) - (w * 7 + 1) * 86400000).toISOString().slice(0, 10);
+        const [actsR, wellR, sportR] = await Promise.allSettled([
+          this.icu(`/athlete/${athlete}/activities?oldest=${oldest}&newest=${today}`),
+          this.icu(`/athlete/${athlete}/wellness?oldest=${oldest}&newest=${today}`),
+          maxHr ? Promise.resolve(null) : this.icu(`/athlete/${athlete}/sport-settings`),
+        ]);
+        if (actsR.status === "rejected") throw actsR.reason;
+        let settingsMaxHr: number | null = null;
+        if (sportR.status === "fulfilled" && Array.isArray(sportR.value)) {
+          const run = (sportR.value as any[]).find((s) => Array.isArray(s?.types) && s.types.includes("Run"));
+          if (typeof run?.max_hr === "number" && run.max_hr > 0) settingsMaxHr = run.max_hr;
+        }
+        const out = summarizeTraining(
+          Array.isArray(actsR.value) ? actsR.value : [],
+          wellR.status === "fulfilled" && Array.isArray(wellR.value) ? wellR.value : [],
+          { today, weeks: w, maxHr: maxHr ?? settingsMaxHr, recentWeeks },
+        );
+        const errors = [wellR, sportR].filter((r) => r.status === "rejected").map((r: any) => String(r.reason).slice(0, 200));
+        return { content: [{ type: "text" as const, text: JSON.stringify(errors.length ? { ...out, errors } : out) }] };
       },
     );
 
