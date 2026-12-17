@@ -39,8 +39,8 @@ export async function handleTreadmill(request: Request, env: any): Promise<Respo
   if (path !== "/treadmill/api/workouts") return path.startsWith("/treadmill/") ? new Response("Not found", { status: 404 }) : null;
 
   if (request.method !== "GET") return new Response("Method not allowed", { status: 405 });
-  const expected = String(env.TREADMILL_KEY || env.MCP_PASSWORD || "");
-  const given = request.headers.get("x-treadmill-key") || "";
+  const expected = String(env.TREADMILL_KEY || env.MCP_PASSWORD || "").trim();
+  const given = (request.headers.get("x-treadmill-key") || "").trim();
   if (!expected || !timingSafeEqual(given, expected)) {
     return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: JSON_HDR });
   }

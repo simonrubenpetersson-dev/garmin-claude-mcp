@@ -838,8 +838,8 @@ var TM = (function () {
     function renderKey() {
       keyWrap.textContent = "";
       if (editing.source !== "intervals") return;
-      var k = el("input", { type: "password", value: editing.key || "", autocomplete: "off" });
-      k.oninput = function () { editing.key = this.value; };
+      var k = el("input", { type: "password", value: editing.key || "", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false" });
+      k.oninput = function () { editing.key = this.value.trim(); };
       keyWrap.appendChild(field("Adgangskode (den samme som til Claude-forbindelsen)", k));
     }
     renderKey();
