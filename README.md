@@ -107,3 +107,13 @@ $0/month. Cloudflare Workers free tier covers 100,000 requests per day. Interval
 ## License
 
 MIT
+
+## Treadmill control (`/treadmill/`)
+
+The worker also serves a small web app at `https://<your-worker>/treadmill/` that drives a Bluetooth treadmill through the standard **FTMS** profile, the same way Runna or Zwift do: each workout step sets the belt speed and incline, with a countdown, beeps at step changes, live ±0.5 km/h and ±1 % buttons, pause and stop.
+
+- **Workouts:** planned runs for the next 7 days come from intervals.icu (`GET /treadmill/api/workouts`, protected by the header `x-treadmill-key`, which must equal `TREADMILL_KEY` if set, else `MCP_PASSWORD`). Each profile can instead use its own free-text workouts and saved templates, e.g. `Opvarmning 10m 9,5kmt 1%`, a `5x` line followed by `- 3m 5:00/km` lines, `Nedløb 1,5km 9kmt`.
+- **Speed per step:** a speed in the step text wins (`12 kmt`, `5:00/km`, `hæld 7` or `7%` for incline). Otherwise an HR target is turned into a speed with the profile's zone table (editable under ⚙︎), and `%pace` targets use the threshold pace from intervals.icu.
+- **Browser:** needs Web Bluetooth. Chrome on Android, Mac, Windows or Linux works. On iPhone, Safari has no Web Bluetooth: open the page in the free **Bluefy** browser, and set Auto-Lock to Never while running, since iOS pauses the page when the screen locks (the belt then keeps its last speed until the page is back).
+- **Safety:** the treadmill's own stop button and safety key always work. If the treadmill refuses a command, the app shows the target so you can set it by hand.
+- Settings, profiles and templates are stored only in the browser (`localStorage`).

@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Løbebånd</title>
+<style>
+  :root {
+    --bg: #0e1116; --card: #171b22; --line: #262c36; --text: #e8ecf1; --dim: #8a94a3;
+    --accent: #3ddc97; --warn: #ffb547; --stop: #ff5c5c; --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { padding: max(12px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: .2px; }
+  h2 { font-size: 13px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: .8px; margin: 22px 0 8px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .between { justify-content: space-between; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  .dim { color: var(--dim); }
+  .small { font-size: 13px; }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button { background: #222935; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; cursor: pointer; }
+  button:active { transform: scale(.98); }
+  button:disabled { opacity: .4; }
+  button.primary { background: var(--accent); color: #062417; border: 0; font-weight: 700; }
+  button.danger { background: var(--stop); color: #2a0606; border: 0; font-weight: 700; }
+  button.ghost { background: transparent; }
+  input, select, textarea { background: #0b0e13; border: 1px solid var(--line); border-radius: 10px; padding: 10px; width: 100%; }
+  textarea { min-height: 150px; font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
+  label { display: block; font-size: 13px; color: var(--dim); margin: 10px 0 4px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { padding: 8px 14px; border-radius: 999px; }
+  .chip.on { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--stop); display: inline-block; }
+  .dot.on { background: var(--accent); }
+  .list { display: grid; gap: 8px; }
+  .wo { text-align: left; width: 100%; }
+  .wo b { display: block; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td, th { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { color: var(--dim); font-weight: 500; font-size: 12px; }
+  td input { padding: 6px; width: 70px; text-align: right; }
+  .msg { margin-top: 10px; font-size: 14px; color: var(--warn); min-height: 1em; }
+  .hidden { display: none !important; }
+  /* run view */
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--accent); width: 0; transition: width .3s linear; }
+  .step-label { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .count { font-size: 64px; font-weight: 800; line-height: 1; letter-spacing: -1px; }
+  .targets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .big { font-size: 40px; font-weight: 800; line-height: 1.05; }
+  .unit { font-size: 16px; font-weight: 600; color: var(--dim); margin-left: 3px; }
+  .adj { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .adj button { padding: 14px 0; font-size: 18px; font-weight: 700; }
+  .actual { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+  .actual b { display: block; font-size: 20px; }
+  .ctrl { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .ctrl button { padding: 16px 0; font-weight: 700; }
+  .flash { animation: flash .6s ease-out 2; }
+  @keyframes flash { 50% { background: #24533f; } }
+</style>
+</head>
+<body>
+
+<header class="row between">
+  <h1>Løbebånd</h1>
+  <div class="row">
+    <span class="small dim" id="connLabel">Ikke forbundet</span><span class="dot" id="connDot"></span>
+    <button id="btnConnect">Forbind</button>
+    <button class="ghost" id="btnSettings" aria-label="Indstillinger">⚙︎</button>
+  </div>
+</header>
+<div class="msg" id="msg"></div>
+
+<!-- ============ VÆLG PAS ============ -->
+<section id="viewSetup">
+  <h2>Hvem løber?</h2>
+  <div class="chips" id="profileChips"></div>
+
+  <div id="icuBlock">
+    <h2>Planlagte pas (intervals.icu)</h2>
+    <div class="list" id="icuList"><div class="dim small">Henter …</div></div>
+  </div>
+
+  <h2>Eget pas</h2>
+  <div class="card">
+    <select id="tplSelect"></select>
+    <label for="manualText">Ét trin pr. linje: tid/distance, fart (km/t eller min/km) og hældning (%)</label>
+    <textarea id="manualText" spellcheck="false" placeholder="Opvarmning 10m 9,5kmt 1%&#10;5x&#10;- Hurtigt 3m 5:00/km 1%&#10;- Pause 2m 7kmt&#10;Nedløb 5m 9kmt"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button id="btnUseManual" class="primary" style="flex:1">Vis pas</button>
+      <button id="btnSaveTpl">Gem som skabelon</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GENNEMSE ============ -->
+<section id="viewPreview" class="hidden">
+  <h2 id="pvTitle"></h2>
+  <div class="card">
+    <div class="small dim" id="pvSummary"></div>
+    <table class="num"><thead><tr><th>Trin</th><th>Længde</th><th>km/t</th><th>%</th></tr></thead><tbody id="pvRows"></tbody></table>
+    <div class="small dim" style="margin-top:8px">Tryk på et tal for at rette det. Rettelser gælder kun dette pas.</div>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <button id="btnBack" style="flex:1">Tilbage</button>
+    <button id="btnStart" class="primary" style="flex:2">Start pas</button>
+  </div>
+  <div class="small dim" style="margin-top:10px">Start også din løbebånds-aktivitet på uret, så puls og pas bliver gemt.</div>
+</section>
+
+<!-- ============ KØRER ============ -->
+<section id="viewRun" class="hidden">
+  <div class="row between small dim num"><span id="rTotalElapsed">0:00</span><span id="rName"></span><span id="rTotalLeft">0:00</span></div>
+  <div class="bar" style="margin:6px 0 12px"><div id="rBar"></div></div>
+
+  <div class="card" id="rCard">
+    <div class="row between small dim"><span id="rRep"></span><span id="rStepNo"></span></div>
+    <div class="step-label" id="rLabel"></div>
+    <div class="small dim" id="rHint"></div>
+    <div class="count num" id="rCount">0:00</div>
+    <div class="targets">
+      <div><div class="small dim">Fart</div><div class="big num"><span id="rSpeed">0,0</span><span class="unit">km/t</span></div><div class="small dim num" id="rPace"></div></div>
+      <div><div class="small dim">Hældning</div><div class="big num"><span id="rIncl">0</span><span class="unit">%</span></div></div>
+    </div>
+    <div class="adj">
+      <div class="row"><button style="flex:1" data-adj="speed" data-d="-0.5">−0,5</button><button style="flex:1" data-adj="speed" data-d="0.5">+0,5</button></div>
+      <div class="row"><button style="flex:1" data-adj="incl" data-d="-1">−1 %</button><button style="flex:1" data-adj="incl" data-d="1">+1 %</button></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:10px">
+    <div class="actual num">
+      <div><span class="small dim">Bånd</span><b id="aSpeed">–</b></div>
+      <div><span class="small dim">Distance</span><b id="aDist">–</b></div>
+      <div><span class="small dim">Hældning</span><b id="aIncl">–</b></div>
+    </div>
+  </div>
+  <div class="small dim" style="margin-top:8px" id="rNext"></div>
+
+  <div class="ctrl">
+    <button id="btnPause">Pause</button>
+    <button id="btnSkip">Næste trin</button>
+    <button id="btnStop" class="danger">Stop</button>
+  </div>
+</section>
+
+<!-- ============ FÆRDIG ============ -->
+<section id="viewDone" class="hidden">
+  <h2>Færdig</h2>
+  <div class="card">
+    <div class="big num" id="dTime"></div>
+    <div class="num" id="dDist" style="margin-top:6px"></div>
+    <div class="small dim" style="margin-top:8px">Når uret spørger, så kalibrér og gem med båndets distance.</div>
+  </div>
+  <button class="primary" id="btnDone" style="width:100%;margin-top:12px">OK</button>
+</section>
+
+<!-- ============ INDSTILLINGER ============ -->
+<section id="viewSettings" class="hidden">
+  <h2>Profil</h2>
+  <div class="card" id="setForm"></div>
+  <div class="row" style="margin-top:12px">
+    <button id="btnSetCancel" style="flex:1">Annullér</button>
+    <button id="btnSetSave" class="primary" style="flex:2">Gem</button>
+  </div>
+  <h2>Om båndet</h2>
+  <div class="card small" id="devInfo">Ikke forbundet.</div>
+</section>
+
+<script id="core">
+// Pure logic, no DOM. Tested by test/treadmill.test.ts.
+var TM = (function () {
+  var num = function (s) { return parseFloat(String(s).replace(",", ".")); };
+  var round1 = function (x) { return Math.round(x * 10) / 10; };
+  var clamp = function (x, lo, hi) { return Math.min(hi, Math.max(lo, x)); };
+
+  var SPEED_RE = /(\d+(?:[.,]\d+)?)\s*(?:km\/t|km\/h|kmt|kmh|kph)(?![a-zæøå])/i;
+  var PACE_RE = /(\d{1,2}):(\d{2})\s*(?:\/\s*km|min\/km)/i;
+  var INCL_RE = /(?:hæld\w*|incline|inc)\s*(-?\d+(?:[.,]\d+)?)\s*%?|(-?\d+(?:[.,]\d+)?)\s*%/i;
+  var TIME_RE = /(\d+(?:[.,]\d+)?)\s*(h|min|m|sek|s)(?![a-zæøå\/])/gi;
+  var KM_RE = /(\d+(?:[.,]\d+)?)\s*km(?![a-zæøå\/])/i;
+  var MTR_RE = /(\d+)\s*mtr(?![a-zæøå])/i;
+
+  function parseSpeed(text) {
+    var m = SPEED_RE.exec(text || "");
+    if (m) return num(m[1]);
+    m = PACE_RE.exec(text || "");
+    if (m) { var min = +m[1] + +m[2] / 60; return min > 0 ? round1(60 / min) : null; }
+    return null;
+  }
+  function parseIncline(text) {
+    var m = INCL_RE.exec(text || "");
+    return m ? num(m[1] != null ? m[1] : m[2]) : null;
+  }
+
+  // %HRmax midpoint -> zone from the profile table
+  function zoneForPct(pct, p) {
+    var zs = p.zones || [];
+    for (var i = 0; i < zs.length; i++) if (pct <= zs[i].upTo) return zs[i];
+    return zs[zs.length - 1] || { speed: 8, name: "" };
+  }
+
+  // One intervals.icu workout_doc step -> treadmill step
+  function stepFromIcu(s, p, ctx, rep) {
+    var text = s.text || "";
+    var speed = parseSpeed(text), src = speed != null ? "tekst" : "";
+    var hint = "";
+    if (speed == null && s.pace && ctx.thresholdPace) {
+      var pv = s.pace.start != null && s.pace.end != null ? (s.pace.start + s.pace.end) / 2 : s.pace.value;
+      if (s.pace.units === "%pace" && pv) { speed = round1(ctx.thresholdPace * 3.6 * pv / 100); src = "tempo"; }
+    }
+    if (s.hr) {
+      var h = s.hr, mid = h.start != null && h.end != null ? (h.start + h.end) / 2 : h.value;
+      var maxHr = p.maxHr || ctx.maxHr || 190, lthr = p.lthr || ctx.lthr || maxHr * 0.9;
+      var pct = null;
+      if (h.units === "%hr") pct = mid;
+      else if (h.units === "%lthr") pct = mid * lthr / maxHr;
+      else if (h.units === "hr" || h.units === "bpm") pct = mid / maxHr * 100;
+      else if (h.units === "hr_zone" && p.zones && p.zones.length) {
+        var z = p.zones[clamp(Math.round(mid) - 1, 0, p.zones.length - 1)];
+        pct = z.upTo - 1;
+      }
+      if (pct != null) {
+        var bpm = function (x) { return Math.round(h.units === "%hr" ? x * maxHr / 100 : h.units === "%lthr" ? x * lthr / 100 : x); };
+        if (h.units === "hr_zone") hint = "Z" + Math.round(mid);
+        else if (h.start != null && h.end != null) hint = "puls " + bpm(h.start) + "–" + bpm(h.end);
+        if (speed == null) { speed = zoneForPct(pct, p).speed; src = "puls"; }
+      }
+    }
+    if (speed == null) { speed = zoneForPct(70, p).speed; src = "standard"; }
+    var inc = parseIncline(text);
+    return {
+      label: text.replace(SPEED_RE, " ").replace(PACE_RE, " ").replace(INCL_RE, " ").replace(/\s+/g, " ").trim() || "Trin",
+      secs: s.distance > 0 ? 0 : Math.max(0, Math.round(s.duration || 0)),
+      meters: s.distance > 0 ? Math.round(s.distance) : 0,
+      speed: round1(speed),
+      incline: inc != null ? inc : (p.incline != null ? p.incline : 1),
+      src: src, hint: hint,
+      rep: rep ? rep.i + "/" + rep.n : "", group: rep ? rep.label : "",
+    };
+  }
+
+  function fromIcu(doc, p, ctx) {
+    var out = [];
+    ctx = ctx || {};
+    (function walk(steps, rep) {
+      (steps || []).forEach(function (s) {
+        if (s.steps && s.steps.length) {
+          var n = Math.max(1, s.reps || 1);
+          for (var i = 1; i <= n; i++) walk(s.steps, { i: i, n: n, label: s.text || "" });
+        } else out.push(stepFromIcu(s, p, ctx, rep));
+      });
+    })(doc && doc.steps, null);
+    return out.filter(function (s) { return s.secs > 0 || s.meters > 0; });
+  }
+
+  // Free-text format, one step per line:
+  //   Opvarmning 10m 9,5kmt 1%
+  //   5x            <- repeat block, following "- " lines belong to it
+  //   - Hurtigt 3m 5:00/km
+  //   - Pause 90s 7kmt
+  //   Nedløb 1,5km 9kmt
+  function parseLine(line, p, rep) {
+    var t = line.replace(/^\s*-\s*/, "");
+    var secs = 0, meters = 0, m;
+    var km = KM_RE.exec(t), mtr = MTR_RE.exec(t);
+    if (km) meters = Math.round(num(km[1]) * 1000);
+    else if (mtr) meters = +mtr[1];
+    var noPace = t.replace(PACE_RE, " ").replace(SPEED_RE, " ");
+    TIME_RE.lastIndex = 0;
+    if (!meters) while ((m = TIME_RE.exec(noPace))) {
+      var v = num(m[1]), u = m[2].toLowerCase();
+      secs += u === "h" ? v * 3600 : (u === "m" || u === "min") ? v * 60 : v;
+    }
+    if (!secs && !meters) return null;
+    var speed = parseSpeed(t), inc = parseIncline(noPace.replace(TIME_RE, " "));
+    var label = t.replace(PACE_RE, " ").replace(SPEED_RE, " ").replace(KM_RE, " ").replace(MTR_RE, " ")
+      .replace(TIME_RE, " ").replace(INCL_RE, " ").replace(/\s+/g, " ").trim();
+    return {
+      label: label || "Trin", secs: Math.round(secs), meters: meters,
+      speed: round1(speed != null ? speed : zoneForPct(70, p).speed),
+      incline: inc != null ? inc : (p.incline != null ? p.incline : 1),
+      src: speed != null ? "tekst" : "standard", hint: "",
+      rep: rep ? rep.i + "/" + rep.n : "", group: rep ? rep.label : "",
+    };
+  }
+
+  function parseText(text, p) {
+    var lines = String(text || "").split(/\r?\n/), out = [], i = 0;
+    while (i < lines.length) {
+      var line = lines[i].trim();
+      var rep = /^(\d+)\s*x\b\s*(.*)$/i.exec(line);
+      if (rep && !/^\s*-/.test(lines[i])) {
+        var block = [];
+        i++;
+        while (i < lines.length && /^\s*-/.test(lines[i])) block.push(lines[i++]);
+        var n = +rep[1];
+        for (var k = 1; k <= n; k++) block.forEach(function (b) {
+          var s = parseLine(b, p, { i: k, n: n, label: rep[2] || n + "x" });
+          if (s) out.push(s);
+        });
+        continue;
+      }
+      if (line) { var s = parseLine(line, p, null); if (s) out.push(s); }
+      i++;
+    }
+    return out;
+  }
+
+  // FTMS Treadmill Data (0x2ACD). Flags bit 0 is inverted: 0 means speed present.
+  function parseTreadmillData(dv) {
+    var r = {}, o = 0, f;
+    try {
+      f = dv.getUint16(0, true); o = 2;
+      if (!(f & 1)) { r.speed = dv.getUint16(o, true) / 100; o += 2; }
+      if (f & 2) o += 2;
+      if (f & 4) { r.distance = dv.getUint16(o, true) + (dv.getUint8(o + 2) << 16); o += 3; }
+      if (f & 8) { r.incline = dv.getInt16(o, true) / 10; o += 4; }
+      if (f & 16) o += 4;
+      if (f & 32) o += 1;
+      if (f & 64) o += 1;
+      if (f & 128) o += 5;
+      if (f & 256) { r.hr = dv.getUint8(o); o += 1; }
+      if (f & 512) o += 1;
+      if (f & 1024) { r.elapsed = dv.getUint16(o, true); o += 2; }
+    } catch (e) { /* short packet: keep what we have */ }
+    return r;
+  }
+
+  function fmtTime(s) {
+    s = Math.max(0, Math.round(s));
+    var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0");
+  }
+  function fmtKmh(v) { return v == null || isNaN(v) ? "–" : v.toFixed(1).replace(".", ","); }
+  function fmtPace(kmh) {
+    if (!kmh || kmh < 1) return "";
+    var s = Math.round(3600 / kmh);
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " /km";
+  }
+  function fmtLen(st) { return st.meters ? (st.meters >= 1000 ? (st.meters / 1000).toFixed(2).replace(".", ",") + " km" : st.meters + " m") : fmtTime(st.secs); }
+  function estSecs(st) { return st.secs || (st.speed > 0 ? st.meters / (st.speed / 3.6) : 0); }
+
+  return { parseSpeed: parseSpeed, parseIncline: parseIncline, fromIcu: fromIcu, parseText: parseText,
+    parseTreadmillData: parseTreadmillData, zoneForPct: zoneForPct, fmtTime: fmtTime, fmtKmh: fmtKmh,
+    fmtPace: fmtPace, fmtLen: fmtLen, estSecs: estSecs, clamp: clamp, round1: round1 };
+})();
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var store = {
+    get: function (k, d) { try { var v = JSON.parse(localStorage.getItem("tm." + k)); return v == null ? d : v; } catch (e) { return d; } },
+    set: function (k, v) { localStorage.setItem("tm." + k, JSON.stringify(v)); },
+  };
+  var LIMITS = { maxSpeed: 22, maxIncline: 15 };
+
+  // ---------- profiles ----------
+  var ZONES = [
+    { name: "Gang/jog", upTo: 66, speed: 6.0 },
+    { name: "Rolig", upTo: 78, speed: 10.0 },
+    { name: "Moderat", upTo: 84, speed: 11.5 },
+    { name: "Tærskel", upTo: 90, speed: 12.5 },
+    { name: "Hurtig", upTo: 100, speed: 14.5 },
+  ];
+  var profiles = store.get("profiles", [
+    { id: "a", name: "Løber 1", source: "intervals", key: "", maxHr: 190, lthr: 172, incline: 1, zones: ZONES },
+    { id: "b", name: "Løber 2", source: "manual", key: "", maxHr: 190, lthr: 172, incline: 1, zones: ZONES },
+  ]);
+  var activeId = store.get("active", profiles[0].id);
+  function prof() { return profiles.find(function (p) { return p.id === activeId; }) || profiles[0]; }
+
+  var TEMPLATES = [
+    { name: "Rolig 30 min", text: "Opvarmning 5m 8,5kmt 1%\nRolig 20m 10kmt 1%\nNedløb 5m 8,5kmt 1%" },
+    { name: "Intervaller 5 × 3 min", text: "Opvarmning 10m 9,5kmt 1%\n5x\n- Hurtigt 3m 13kmt 1%\n- Pause 2m 7kmt 1%\nNedløb 5m 9kmt 1%" },
+    { name: "Bakker 6 × 45 s", text: "Opvarmning 15m 10kmt 1%\n6x Bakker\n- Bakke 45s 12,5kmt 7%\n- Gå/jog 2m 6kmt 1%\nNedløb 10m 10kmt 1%" },
+    { name: "Tempo 3 × 8 min", text: "Opvarmning 10m 9,5kmt 1%\n3x\n- Tempo 8m 12kmt 1%\n- Pause 2m 8kmt 1%\nNedløb 10m 9,5kmt 1%" },
+  ];
+  function userTemplates() { return store.get("tpl." + activeId, []); }
+
+  // ---------- small helpers ----------
+  var msgTimer;
+  function say(text, sticky) {
+    $("msg").textContent = text || "";
+    clearTimeout(msgTimer);
+    if (text && !sticky) msgTimer = setTimeout(function () { $("msg").textContent = ""; }, 6000);
+  }
+  function show(view) {
+    ["viewSetup", "viewPreview", "viewRun", "viewDone", "viewSettings"].forEach(function (v) { $(v).classList.toggle("hidden", v !== view); });
+    window.scrollTo(0, 0);
+  }
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { if (k === "class") e.className = attrs[k]; else e.setAttribute(k, attrs[k]); });
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  // ---------- audio cue (unlocked on the Start tap; iOS needs a gesture) ----------
+  var actx = null;
+  function unlockAudio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {} }
+  function beep(freq, ms) {
+    if (!actx) return;
+    try {
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = freq; o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(0.25, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + ms / 1000);
+      o.start(); o.stop(actx.currentTime + ms / 1000);
+    } catch (e) {}
+  }
+
+  // ---------- screen wake lock ----------
+  var wakeLock = null;
+  function keepAwake() {
+    if (!("wakeLock" in navigator) || !run) return;
+    navigator.wakeLock.request("screen").then(function (l) { wakeLock = l; }).catch(function () {});
+  }
+  function releaseAwake() { if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; } }
+
+  // =====================================================================
+  // FTMS (Bluetooth Fitness Machine Service)
+  // =====================================================================
+  var FTMS = {
+    dev: null, cp: null, pending: null, queue: Promise.resolve(), connected: false,
+    range: { speed: null, incline: null }, can: { speed: null, incline: null }, last: {},
+    onData: null, onState: null,
+
+    connect: async function () {
+      if (!navigator.bluetooth) throw new Error("Denne browser kan ikke Bluetooth. På iPhone: åbn siden i appen Bluefy.");
+      this.dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [0x1826] }], optionalServices: [0x1826, 0x180a] });
+      this.dev.addEventListener("gattserverdisconnected", this._lost.bind(this));
+      await this._setup();
+    },
+    _setup: async function () {
+      var server = await this.dev.gatt.connect();
+      var svc = await server.getPrimaryService(0x1826);
+      var self = this;
+      var get = function (u) { return svc.getCharacteristic(u).catch(function () { return null; }); };
+      var data = await get(0x2acd), cp = await get(0x2ad9), feat = await get(0x2acc), sr = await get(0x2ad4), ir = await get(0x2ad5);
+      if (feat) {
+        var f = await feat.readValue();
+        var target = f.byteLength >= 8 ? f.getUint32(4, true) : 0;
+        this.can = { speed: !!(target & 1), incline: !!(target & 2) };
+      }
+      if (sr) { var v = await sr.readValue(); this.range.speed = { min: v.getUint16(0, true) / 100, max: v.getUint16(2, true) / 100, inc: v.getUint16(4, true) / 100 }; }
+      if (ir) { var w = await ir.readValue(); this.range.incline = { min: w.getInt16(0, true) / 10, max: w.getInt16(2, true) / 10, inc: w.getUint16(4, true) / 10 }; }
+      if (data) {
+        data.addEventListener("characteristicvaluechanged", function (e) {
+          var r = TM.parseTreadmillData(e.target.value);
+          Object.assign(self.last, r);
+          if (self.onData) self.onData(r);
+        });
+        await data.startNotifications();
+      }
+      this.cp = cp;
+      if (cp) {
+        cp.addEventListener("characteristicvaluechanged", function (e) {
+          var v = e.target.value;
+          if (v.getUint8(0) === 0x80 && self.pending && v.getUint8(1) === self.pending.op) {
+            var p = self.pending; self.pending = null; clearTimeout(p.timer); p.resolve(v.getUint8(2));
+          }
+        });
+        await cp.startNotifications(); // indications must be on before any write
+        await this.command([0x00]); // Request Control
+      }
+      this.connected = true;
+      if (this.onState) this.onState();
+    },
+    _lost: function () {
+      this.connected = false;
+      if (this.onState) this.onState();
+      var self = this, tries = 0;
+      (function retry() {
+        if (!self.dev || tries++ >= 5) return;
+        setTimeout(function () { self._setup().then(function () { if (self.onReconnect) self.onReconnect(); }).catch(retry); }, 1500 * tries);
+      })();
+    },
+    disconnect: function () {
+      var d = this.dev; this.dev = null; this.connected = false;
+      if (d && d.gatt.connected) d.gatt.disconnect();
+      if (this.onState) this.onState();
+    },
+    // Serialised write + wait for the control-point indication. Resolves with the FTMS result code (1 = success).
+    command: function (bytes) {
+      var self = this;
+      var job = function () {
+        if (!self.cp) return Promise.resolve(2);
+        return self._raw(bytes).then(function (code) {
+          if (code === 5 && bytes[0] !== 0) { // control not permitted: ask again, retry once
+            return self._raw([0x00]).then(function () { return self._raw(bytes); });
+          }
+          return code;
+        });
+      };
+      var next = this.queue.then(job, job);
+      this.queue = next.catch(function () {});
+      return next;
+    },
+    _raw: function (bytes) {
+      var self = this;
+      return new Promise(function (resolve) {
+        var timer = setTimeout(function () { self.pending = null; resolve(-1); }, 4000);
+        self.pending = { op: bytes[0], resolve: resolve, timer: timer };
+        var buf = new Uint8Array(bytes);
+        (self.cp.writeValueWithResponse ? self.cp.writeValueWithResponse(buf) : self.cp.writeValue(buf))
+          .catch(function () { clearTimeout(timer); self.pending = null; resolve(-2); });
+      });
+    },
+    setSpeed: function (kmh) { var v = Math.round(kmh * 100); return this.command([0x02, v & 255, (v >> 8) & 255]); },
+    setIncline: function (pct) { var v = Math.round(pct * 10) & 0xffff; return this.command([0x03, v & 255, (v >> 8) & 255]); },
+    start: function () { return this.command([0x07]); },
+    pause: function () { return this.command([0x08, 0x02]); },
+    stop: function () { return this.command([0x08, 0x01]); },
+  };
+
+  function clampSpeed(v) {
+    var r = FTMS.range.speed;
+    return TM.round1(TM.clamp(v, r ? Math.max(r.min, 0) : 0.5, Math.min(r ? r.max : 99, LIMITS.maxSpeed)));
+  }
+  function clampIncline(v) {
+    var r = FTMS.range.incline;
+    return TM.round1(TM.clamp(v, r ? r.min : -3, Math.min(r ? r.max : 99, LIMITS.maxIncline)));
+  }
+
+  function renderConn() {
+    $("connDot").classList.toggle("on", FTMS.connected);
+    $("connLabel").textContent = FTMS.connected ? (FTMS.dev && FTMS.dev.name || "Forbundet") : (FTMS.dev ? "Genforbinder …" : "Ikke forbundet");
+    $("btnConnect").textContent = FTMS.connected ? "Afbryd" : "Forbind";
+    var info = [];
+    if (FTMS.dev) {
+      info.push("Navn: " + (FTMS.dev.name || "ukendt"));
+      info.push("Styring af fart: " + (FTMS.can.speed == null ? "ukendt" : FTMS.can.speed ? "ja" : "nej"));
+      info.push("Styring af hældning: " + (FTMS.can.incline == null ? "ukendt" : FTMS.can.incline ? "ja" : "nej"));
+      if (FTMS.range.speed) info.push("Fart: " + TM.fmtKmh(FTMS.range.speed.min) + "–" + TM.fmtKmh(FTMS.range.speed.max) + " km/t");
+      if (FTMS.range.incline) info.push("Hældning: " + FTMS.range.incline.min + " til " + FTMS.range.incline.max + " %");
+      if (!FTMS.cp) info.push("Båndet har ingen styring (kun data). Indstil fart og hældning med hånden.");
+    }
+    $("devInfo").textContent = "";
+    if (!info.length) $("devInfo").textContent = "Ikke forbundet.";
+    info.forEach(function (t) { $("devInfo").appendChild(el("div", {}, t)); });
+  }
+  FTMS.onState = renderConn;
+  FTMS.onReconnect = function () { if (run) sendTargets(true); };
+
+  $("btnConnect").onclick = function () {
+    if (FTMS.connected) { FTMS.disconnect(); return; }
+    say("Vælg løbebåndet i listen …", true);
+    FTMS.connect().then(function () {
+      var parts = [];
+      if (FTMS.can.speed === false) parts.push("fart");
+      if (FTMS.can.incline === false) parts.push("hældning");
+      say(parts.length ? "Forbundet, men båndet siger, at det ikke kan styre " + parts.join(" og ") + "." : "Forbundet til " + (FTMS.dev.name || "løbebåndet") + ".");
+    }).catch(function (e) {
+      if (e && e.name === "NotFoundError") { say(""); return; }
+      say((e && e.message) || "Kunne ikke forbinde.", true);
+      FTMS.dev = null; renderConn();
+    });
+  };
+
+  // =====================================================================
+  // Setup view: profile, planned workouts, own workouts
+  // =====================================================================
+  function renderProfiles() {
+    var box = $("profileChips"); box.textContent = "";
+    profiles.forEach(function (p) {
+      var b = el("button", { class: "chip" + (p.id === activeId ? " on" : "") }, p.name);
+      b.onclick = function () { activeId = p.id; store.set("active", activeId); renderSetup(); };
+      box.appendChild(b);
+    });
+  }
+  function renderTemplates() {
+    var sel = $("tplSelect"); sel.textContent = "";
+    sel.appendChild(el("option", { value: "" }, "Vælg skabelon …"));
+    TEMPLATES.concat(userTemplates()).forEach(function (t, i) { sel.appendChild(el("option", { value: String(i) }, t.name)); });
+    $("manualText").value = store.get("draft." + activeId, "");
+  }
+  $("tplSelect").onchange = function () {
+    var t = TEMPLATES.concat(userTemplates())[+this.value];
+    if (t) { $("manualText").value = t.text; store.set("draft." + activeId, t.text); }
+  };
+  $("manualText").oninput = function () { store.set("draft." + activeId, this.value); };
+  $("btnSaveTpl").onclick = function () {
+    var text = $("manualText").value.trim();
+    if (!text) return;
+    var name = prompt("Navn på skabelonen:");
+    if (!name) return;
+    var list = userTemplates(); list.push({ name: name, text: text }); store.set("tpl." + activeId, list);
+    renderTemplates(); say("Skabelon gemt.");
+  };
+  $("btnUseManual").onclick = function () {
+    var steps = TM.parseText($("manualText").value, prof());
+    if (!steps.length) { say("Fandt ingen trin. Hver linje skal have en tid (fx 10m eller 45s) eller distance (fx 1km)."); return; }
+    preview({ name: "Eget pas", steps: steps });
+  };
+
+  var dayNames = ["søn", "man", "tir", "ons", "tor", "fre", "lør"];
+  function dayLabel(iso) {
+    var d = new Date(iso.slice(0, 10) + "T12:00:00"), t = new Date(); t.setHours(12, 0, 0, 0);
+    var diff = Math.round((d - t) / 86400000);
+    return diff === 0 ? "I dag" : diff === 1 ? "I morgen" : dayNames[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1);
+  }
+
+  var icuCtx = {};
+  function loadIcu() {
+    var p = prof(), list = $("icuList");
+    if (p.source !== "intervals") return;
+    if (!p.key) { list.textContent = ""; list.appendChild(el("div", { class: "dim small" }, "Tilføj adgangskoden under ⚙︎ for at hente dine pas.")); return; }
+    list.textContent = ""; list.appendChild(el("div", { class: "dim small" }, "Henter …"));
+    fetch("api/workouts?days=7", { headers: { "x-treadmill-key": p.key } })
+      .then(function (r) { if (r.status === 401) throw new Error("Forkert adgangskode (se ⚙︎)."); if (!r.ok) throw new Error("Kunne ikke hente pas (" + r.status + ")."); return r.json(); })
+      .then(function (data) {
+        icuCtx = { maxHr: data.maxHr, lthr: data.lthr, thresholdPace: data.thresholdPace };
+        list.textContent = "";
+        var ws = (data.workouts || []).filter(function (w) { return w.workout_doc && w.workout_doc.steps && w.workout_doc.steps.length; });
+        if (!ws.length) { list.appendChild(el("div", { class: "dim small" }, "Ingen planlagte løbepas de næste 7 dage.")); return; }
+        ws.forEach(function (w) {
+          var b = el("button", { class: "wo card" });
+          b.appendChild(el("span", { class: "small dim" }, dayLabel(w.date) + " · " + TM.fmtTime(w.workout_doc.duration || w.moving_time || 0)));
+          b.appendChild(el("b", {}, w.name));
+          b.onclick = function () { preview({ name: w.name, steps: TM.fromIcu(w.workout_doc, prof(), icuCtx) }); };
+          list.appendChild(b);
+        });
+      })
+      .catch(function (e) { list.textContent = ""; list.appendChild(el("div", { class: "msg" }, e.message)); });
+  }
+
+  function renderSetup() {
+    renderProfiles(); renderTemplates();
+    $("icuBlock").classList.toggle("hidden", prof().source !== "intervals");
+    loadIcu();
+    show("viewSetup");
+  }
+
+  // =====================================================================
+  // Preview (editable)
+  // =====================================================================
+  var plan = null;
+  function preview(p) {
+    plan = p;
+    $("pvTitle").textContent = p.name;
+    var tb = $("pvRows"); tb.textContent = "";
+    var tot = 0, km = 0;
+    p.steps.forEach(function (st, i) {
+      tot += TM.estSecs(st); km += st.meters || st.secs * st.speed / 3.6;
+      var tr = el("tr");
+      var name = el("td"); name.appendChild(el("div", {}, (st.rep ? st.rep + " " : "") + st.label));
+      if (st.hint || st.src === "puls" || st.src === "standard")
+        name.appendChild(el("div", { class: "small dim" }, [st.hint, st.src === "puls" ? "fart fra pulszone" : st.src === "standard" ? "standardfart" : ""].filter(Boolean).join(" · ")));
+      tr.appendChild(name);
+      tr.appendChild(el("td", {}, TM.fmtLen(st)));
+      ["speed", "incline"].forEach(function (k) {
+        var td = el("td"), inp = el("input", { type: "number", inputmode: "decimal", step: k === "speed" ? "0.1" : "0.5", value: String(st[k]) });
+        inp.onchange = function () {
+          var v = parseFloat(this.value.replace(",", "."));
+          if (isNaN(v)) { this.value = st[k]; return; }
+          // same change to every repeat of this step
+          plan.steps.forEach(function (o) { if (o.group === st.group && o.label === st.label && o.rep && st.rep) o[k] = v; });
+          st[k] = v;
+          preview(plan);
+        };
+        td.appendChild(inp); tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    $("pvSummary").textContent = p.steps.length + " trin · ca. " + TM.fmtTime(tot) + " · ca. " + (km / 1000).toFixed(1).replace(".", ",") + " km";
+    show("viewPreview");
+  }
+  $("btnBack").onclick = renderSetup;
+
+  // =====================================================================
+  // Run engine. Wall-clock based, so a throttled timer catches up.
+  // =====================================================================
+  var run = null, ticker = null;
+
+  function cur() { return run && run.steps[run.idx]; }
+  function stepElapsed(now) { return (((run.paused ? run.pauseAt : now) - run.stepStart) - run.pausedInStep) / 1000; }
+
+  function sendTargets(force) {
+    var st = cur();
+    if (!st || !FTMS.connected || !FTMS.cp) return;
+    var sp = clampSpeed(st.speed), inc = clampIncline(st.incline);
+    if (force || run.sent.speed !== sp) {
+      run.sent.speed = sp;
+      FTMS.setSpeed(sp).then(function (c) { if (c !== 1) say("Båndet tog ikke imod farten (kode " + c + "). Sæt " + TM.fmtKmh(sp) + " km/t med hånden."); });
+    }
+    if (force || run.sent.incline !== inc) {
+      run.sent.incline = inc;
+      FTMS.setIncline(inc).then(function (c) { if (c !== 1 && FTMS.can.incline !== false) say("Båndet tog ikke imod hældningen (kode " + c + ")."); });
+    }
+  }
+
+  function startRun() {
+    unlockAudio();
+    var now = Date.now();
+    run = { name: plan.name, steps: plan.steps.map(function (s) { return Object.assign({}, s); }), idx: 0,
+      start: now, stepStart: now, pausedInStep: 0, pausedTotal: 0, paused: false, pauseAt: 0,
+      dist: 0, stepStartDist: 0, lastTick: now, beeped: {}, sent: {}, devDist0: null };
+    run.total = run.steps.reduce(function (a, s) { return a + TM.estSecs(s); }, 0);
+    show("viewRun"); keepAwake();
+    if (FTMS.connected && FTMS.cp) {
+      FTMS.start().then(function () { sendTargets(true); });
+    } else if (!FTMS.connected) {
+      say("Ikke forbundet: indstil fart og hældning med hånden.");
+    }
+    beep(880, 200);
+    clearInterval(ticker); ticker = setInterval(tick, 250);
+    render();
+  }
+  $("btnStart").onclick = startRun;
+
+  function advance(to) {
+    var now = Date.now();
+    run.idx = to; run.stepStart = now; run.pausedInStep = 0; run.stepStartDist = run.dist; run.beeped = {};
+    if (run.idx >= run.steps.length) return finish();
+    sendTargets(false);
+    beep(1320, 350);
+    var c = $("rCard"); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash");
+    render();
+  }
+
+  function tick() {
+    if (!run) return;
+    var now = Date.now(), dt = (now - run.lastTick) / 1000; run.lastTick = now;
+    if (run.paused) { render(); return; }
+    // distance: prefer the treadmill's own counter, else integrate belt speed, else target speed
+    var L = FTMS.last;
+    if (FTMS.connected && L.distance != null) {
+      if (run.devDist0 == null) run.devDist0 = L.distance - run.dist;
+      run.dist = Math.max(run.dist, L.distance - run.devDist0);
+    } else {
+      var sp = FTMS.connected && L.speed != null ? L.speed : cur().speed;
+      run.dist += sp / 3.6 * Math.min(dt, 5);
+    }
+    var st = cur(), el2 = stepElapsed(now);
+    var left = st.meters ? (st.meters - (run.dist - run.stepStartDist)) / Math.max(st.speed / 3.6, 0.5) : st.secs - el2;
+    [3, 2, 1].forEach(function (n) { if (left <= n && left > n - 1 && !run.beeped[n]) { run.beeped[n] = 1; beep(660, 120); } });
+    if (st.meters ? run.dist - run.stepStartDist >= st.meters : el2 >= st.secs) advance(run.idx + 1);
+    else render();
+  }
+
+  function render() {
+    if (!run || run.idx >= run.steps.length) return;
+    var st = cur(), now = Date.now(), el2 = stepElapsed(now);
+    var done = run.steps.slice(0, run.idx).reduce(function (a, s) { return a + TM.estSecs(s); }, 0);
+    var stepDone = st.meters ? (run.dist - run.stepStartDist) / Math.max(st.speed / 3.6, 0.5) : el2;
+    var elapsed = done + Math.min(stepDone, TM.estSecs(st));
+    $("rTotalElapsed").textContent = TM.fmtTime(elapsed);
+    $("rTotalLeft").textContent = "−" + TM.fmtTime(run.total - elapsed);
+    $("rName").textContent = run.name;
+    $("rBar").style.width = (100 * elapsed / Math.max(run.total, 1)).toFixed(1) + "%";
+    $("rRep").textContent = st.rep ? (st.group ? st.group + " · " : "") + st.rep : "";
+    $("rStepNo").textContent = "Trin " + (run.idx + 1) + "/" + run.steps.length;
+    $("rLabel").textContent = st.label;
+    $("rHint").textContent = st.hint;
+    $("rCount").textContent = st.meters ? Math.max(0, Math.round(st.meters - (run.dist - run.stepStartDist))) + " m" : TM.fmtTime(st.secs - el2);
+    $("rSpeed").textContent = TM.fmtKmh(clampSpeed(st.speed));
+    $("rPace").textContent = TM.fmtPace(clampSpeed(st.speed));
+    $("rIncl").textContent = String(clampIncline(st.incline)).replace(".", ",");
+    var L = FTMS.last;
+    $("aSpeed").textContent = FTMS.connected && L.speed != null ? TM.fmtKmh(L.speed) : "–";
+    $("aDist").textContent = (run.dist / 1000).toFixed(2).replace(".", ",") + " km";
+    $("aIncl").textContent = FTMS.connected && L.incline != null ? L.incline + " %" : "–";
+    var nx = run.steps[run.idx + 1];
+    $("rNext").textContent = nx ? "Næste: " + nx.label + " · " + TM.fmtLen(nx) + " · " + TM.fmtKmh(clampSpeed(nx.speed)) + " km/t · " + clampIncline(nx.incline) + " %" : "Sidste trin";
+    $("btnPause").textContent = run.paused ? "Fortsæt" : "Pause";
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-adj]"), function (b) {
+    b.onclick = function () {
+      var st = cur(); if (!st) return;
+      var d = parseFloat(b.getAttribute("data-d"));
+      if (b.getAttribute("data-adj") === "speed") st.speed = clampSpeed(st.speed + d);
+      else st.incline = clampIncline(st.incline + d);
+      render();
+      clearTimeout(run.adjTimer); run.adjTimer = setTimeout(function () { sendTargets(false); }, 350);
+    };
+  });
+
+  $("btnPause").onclick = function () {
+    if (!run) return;
+    if (!run.paused) {
+      run.paused = true; run.pauseAt = Date.now();
+      if (FTMS.connected && FTMS.cp) FTMS.pause();
+    } else {
+      var d = Date.now() - run.pauseAt; run.pausedInStep += d; run.pausedTotal += d; run.paused = false;
+      if (FTMS.connected && FTMS.cp) FTMS.start().then(function () { sendTargets(true); });
+    }
+    render();
+  };
+  $("btnSkip").onclick = function () { if (run) advance(run.idx + 1); };
+  $("btnStop").onclick = function () {
+    if (!run) return;
+    if (!confirm("Stop passet og båndet?")) return;
+    finish();
+  };
+
+  function finish() {
+    clearInterval(ticker);
+    if (FTMS.connected && FTMS.cp) FTMS.stop();
+    var secs = (Date.now() - run.start - run.pausedTotal - (run.paused ? Date.now() - run.pauseAt : 0)) / 1000;
+    $("dTime").textContent = TM.fmtTime(secs);
+    $("dDist").textContent = "Båndets distance: " + (run.dist / 1000).toFixed(2).replace(".", ",") + " km";
+    run = null; releaseAwake(); beep(880, 500);
+    show("viewDone");
+  }
+  $("btnDone").onclick = renderSetup;
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && run) { keepAwake(); tick(); sendTargets(true); }
+  });
+  window.addEventListener("beforeunload", function (e) { if (run) { e.preventDefault(); e.returnValue = ""; } });
+
+  // =====================================================================
+  // Settings
+  // =====================================================================
+  var editing = null;
+  function field(label, input) { var w = el("div"); w.appendChild(el("label", {}, label)); w.appendChild(input); return w; }
+  function renderSettings() {
+    editing = JSON.parse(JSON.stringify(prof()));
+    var f = $("setForm"); f.textContent = "";
+    var name = el("input", { value: editing.name }); name.oninput = function () { editing.name = this.value; };
+    f.appendChild(field("Navn", name));
+    var src = el("select");
+    [["intervals", "Planlagte pas fra intervals.icu"], ["manual", "Kun egne pas"]].forEach(function (o) {
+      var op = el("option", { value: o[0] }, o[1]); if (o[0] === editing.source) op.selected = true; src.appendChild(op);
+    });
+    src.onchange = function () { editing.source = this.value; renderKey(); };
+    f.appendChild(field("Pas", src));
+    var keyWrap = el("div"); f.appendChild(keyWrap);
+    function renderKey() {
+      keyWrap.textContent = "";
+      if (editing.source !== "intervals") return;
+      var k = el("input", { type: "password", value: editing.key || "", autocomplete: "off" });
+      k.oninput = function () { editing.key = this.value; };
+      keyWrap.appendChild(field("Adgangskode (den samme som til Claude-forbindelsen)", k));
+    }
+    renderKey();
+    var row = el("div", { class: "row" });
+    [["maxHr", "Maxpuls"], ["lthr", "Tærskelpuls"], ["incline", "Std. hældning %"]].forEach(function (x) {
+      var i = el("input", { type: "number", inputmode: "decimal", value: String(editing[x[0]]) });
+      i.oninput = function () { var v = parseFloat(this.value.replace(",", ".")); if (!isNaN(v)) editing[x[0]] = v; };
+      var w = field(x[1], i); w.style.flex = "1"; row.appendChild(w);
+    });
+    f.appendChild(row);
+    f.appendChild(el("label", {}, "Fart pr. pulszone (bruges når et pas kun har pulsmål)"));
+    var t = el("table", { class: "num" }), h = el("tr");
+    ["Zone", "Op til % af maxpuls", "km/t"].forEach(function (x) { h.appendChild(el("th", {}, x)); });
+    t.appendChild(h);
+    editing.zones.forEach(function (z) {
+      var tr = el("tr"); tr.appendChild(el("td", {}, z.name));
+      ["upTo", "speed"].forEach(function (k) {
+        var td = el("td"), i = el("input", { type: "number", inputmode: "decimal", step: k === "speed" ? "0.1" : "1", value: String(z[k]) });
+        i.oninput = function () { var v = parseFloat(this.value.replace(",", ".")); if (!isNaN(v)) z[k] = v; };
+        td.appendChild(i); tr.appendChild(td);
+      });
+      t.appendChild(tr);
+    });
+    f.appendChild(t);
+    show("viewSettings");
+  }
+  $("btnSettings").onclick = function () { if (run) return; renderSettings(); };
+  $("btnSetCancel").onclick = renderSetup;
+  $("btnSetSave").onclick = function () {
+    profiles = profiles.map(function (p) { return p.id === editing.id ? editing : p; });
+    store.set("profiles", profiles); renderSetup(); say("Gemt.");
+  };
+
+  renderConn();
+  renderSetup();
+})();
+</script>
+</body>
+</html>
