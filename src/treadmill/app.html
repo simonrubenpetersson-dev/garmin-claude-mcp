@@ -366,17 +366,24 @@ var TM = (function () {
   var LIMITS = { maxSpeed: 22, maxIncline: 15 };
 
   // ---------- profiles ----------
+  // Upper bound is the midpoint of the step's HR target in % of max HR.
+  // "Gang" only catches true walk/jog recoveries (55-70 % -> 62.5); warm-ups at 60-70 % land in "Let".
   var ZONES = [
-    { name: "Gang/jog", upTo: 66, speed: 6.0 },
-    { name: "Rolig", upTo: 78, speed: 10.0 },
-    { name: "Moderat", upTo: 84, speed: 11.5 },
-    { name: "Tærskel", upTo: 90, speed: 12.5 },
-    { name: "Hurtig", upTo: 100, speed: 14.5 },
+    { name: "Gang/jog", upTo: 63, speed: 6.5 },
+    { name: "Let/opvarmning", upTo: 70, speed: 9.5 },
+    { name: "Rolig", upTo: 78, speed: 10.5 },
+    { name: "Tempo", upTo: 86, speed: 12.5 },
+    { name: "Hurtig/stigning", upTo: 100, speed: 15.5 },
   ];
+  // Profiles saved with the first, too slow default table are moved to the new one.
+  var OLD_ZONES = "66:6,78:10,84:11.5,90:12.5,100:14.5";
+  var sig = function (zs) { return (zs || []).map(function (z) { return z.upTo + ":" + z.speed; }).join(","); };
   var profiles = store.get("profiles", [
     { id: "a", name: "Løber 1", source: "intervals", key: "", maxHr: 190, lthr: 172, incline: 1, zones: ZONES },
     { id: "b", name: "Løber 2", source: "manual", key: "", maxHr: 190, lthr: 172, incline: 1, zones: ZONES },
   ]);
+  profiles.forEach(function (p) { if (sig(p.zones) === OLD_ZONES) p.zones = JSON.parse(JSON.stringify(ZONES)); });
+  store.set("profiles", profiles);
   var activeId = store.get("active", profiles[0].id);
   function prof() { return profiles.find(function (p) { return p.id === activeId; }) || profiles[0]; }
 
