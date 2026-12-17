@@ -157,6 +157,7 @@
   <div class="card">
     <div class="big num" id="dTime"></div>
     <div class="num" id="dDist" style="margin-top:6px"></div>
+    <div class="small dim" style="margin-top:8px" id="dSaved"></div>
     <div class="small dim" style="margin-top:8px">Når uret spørger, så kalibrér og gem med båndets distance.</div>
   </div>
   <button class="primary" id="btnDone" style="width:100%;margin-top:12px">OK</button>
@@ -649,7 +650,7 @@ var TM = (function () {
           var b = el("button", { class: "wo card" });
           b.appendChild(el("span", { class: "small dim" }, dayLabel(w.date) + " · " + TM.fmtTime(w.workout_doc.duration || w.moving_time || 0)));
           b.appendChild(el("b", {}, w.name));
-          b.onclick = function () { preview({ name: w.name, steps: TM.fromIcu(w.workout_doc, prof(), icuCtx) }); };
+          b.onclick = function () { preview({ id: w.id, name: w.name, steps: TM.fromIcu(w.workout_doc, prof(), icuCtx) }); };
           list.appendChild(b);
         });
       })
@@ -726,7 +727,8 @@ var TM = (function () {
     var now = Date.now();
     run = { name: plan.name, steps: plan.steps.map(function (s) { return Object.assign({}, s); }), idx: 0,
       start: now, stepStart: now, pausedInStep: 0, pausedTotal: 0, paused: false, pauseAt: 0,
-      dist: 0, stepStartDist: 0, lastTick: now, beeped: {}, sent: {}, devDist0: null };
+      dist: 0, stepStartDist: 0, lastTick: now, beeped: {}, sent: {}, devDist0: null,
+      workoutId: plan.id || null, runner: prof().name, log: [], acc: newAcc() };
     run.total = run.steps.reduce(function (a, s) { return a + TM.estSecs(s); }, 0);
     show("viewRun"); keepAwake();
     if (FTMS.connected && FTMS.cp) {
@@ -740,7 +742,47 @@ var TM = (function () {
   }
   $("btnStart").onclick = startRun;
 
-  function advance(to) {
+  // ----- per-step log: what was asked vs. what the belt actually did -----
+  function newAcc() { return { n: 0, sp: 0, incN: 0, inc: 0, hrN: 0, hr: 0 }; }
+  function sample() {
+    var L = FTMS.last, a = run.acc;
+    if (!FTMS.connected) return;
+    if (L.speed != null) { a.n++; a.sp += L.speed; }
+    if (L.incline != null) { a.incN++; a.inc += L.incline; }
+    if (L.hr) { a.hrN++; a.hr += L.hr; }
+  }
+  function closeStep(how) {
+    var st = cur(); if (!st) return;
+    var a = run.acc, secs = Math.round(stepElapsed(Date.now())), m = Math.round(run.dist - run.stepStartDist);
+    run.log.push({
+      n: run.idx + 1, label: st.label, rep: st.rep || undefined,
+      plannedSecs: st.secs || undefined, plannedMeters: st.meters || undefined,
+      targetSpeed: clampSpeed(st.speed), targetIncline: clampIncline(st.incline),
+      secs: secs, meters: m,
+      beltSpeed: a.n ? TM.round1(a.sp / a.n) : null, beltIncline: a.incN ? TM.round1(a.inc / a.incN) : null,
+      hr: a.hrN ? Math.round(a.hr / a.hrN) : undefined,
+      ended: how,
+    });
+    run.acc = newAcc();
+  }
+  function saveSession(r, secs) {
+    var p = prof();
+    var session = {
+      id: new Date(r.start).toISOString(), name: r.name, runner: r.runner, workoutId: r.workoutId,
+      startedAt: new Date(r.start).toISOString(), date: new Date(r.start).toLocaleDateString("sv-SE"),
+      totalSecs: Math.round(secs), meters: Math.round(r.dist), beltConnected: FTMS.connected || r.devDist0 != null,
+      steps: r.log,
+    };
+    var list = store.get("sessions", []); list.unshift(session); store.set("sessions", list.slice(0, 30));
+    if (!p.key) { $("dSaved").textContent = "Loggen er gemt på telefonen."; return; }
+    $("dSaved").textContent = "Gemmer loggen …";
+    fetch("api/sessions", { method: "POST", headers: { "content-type": "application/json", "x-treadmill-key": p.key }, body: JSON.stringify(session) })
+      .then(function (res) { $("dSaved").textContent = res.ok ? "Loggen er gemt, så Claude kan sammenligne den med uret." : "Kunne ikke gemme loggen online (" + res.status + "). Den ligger på telefonen."; })
+      .catch(function () { $("dSaved").textContent = "Ingen forbindelse: loggen ligger på telefonen."; });
+  }
+
+  function advance(to, how) {
+    if (run.idx < run.steps.length) closeStep(how || "done");
     var now = Date.now();
     run.idx = to; run.stepStart = now; run.pausedInStep = 0; run.stepStartDist = run.dist; run.beeped = {};
     if (run.idx >= run.steps.length) return finish();
@@ -763,6 +805,7 @@ var TM = (function () {
       var sp = FTMS.connected && L.speed != null ? L.speed : cur().speed;
       run.dist += sp / 3.6 * Math.min(dt, 5);
     }
+    sample();
     var st = cur(), el2 = stepElapsed(now);
     var left = st.meters ? (st.meters - (run.dist - run.stepStartDist)) / Math.max(st.speed / 3.6, 0.5) : st.secs - el2;
     [3, 2, 1].forEach(function (n) { if (left <= n && left > n - 1 && !run.beeped[n]) { run.beeped[n] = 1; beep(660, 120); } });
@@ -819,7 +862,7 @@ var TM = (function () {
     }
     render();
   };
-  $("btnSkip").onclick = function () { if (run) advance(run.idx + 1); };
+  $("btnSkip").onclick = function () { if (run) advance(run.idx + 1, "skipped"); };
   $("btnStop").onclick = function () {
     if (!run) return;
     if (!confirm("Stop passet og båndet?")) return;
@@ -828,11 +871,13 @@ var TM = (function () {
 
   function finish() {
     clearInterval(ticker);
+    if (run.idx < run.steps.length) { closeStep("stopped"); run.idx = run.steps.length; }
     if (FTMS.connected && FTMS.cp) FTMS.stop();
     var secs = (Date.now() - run.start - run.pausedTotal - (run.paused ? Date.now() - run.pauseAt : 0)) / 1000;
     $("dTime").textContent = TM.fmtTime(secs);
     $("dDist").textContent = "Båndets distance: " + (run.dist / 1000).toFixed(2).replace(".", ",") + " km";
-    run = null; releaseAwake(); beep(880, 500);
+    var done = run; run = null; releaseAwake(); beep(880, 500);
+    saveSession(done, secs);
     show("viewDone");
   }
   $("btnDone").onclick = renderSetup;
