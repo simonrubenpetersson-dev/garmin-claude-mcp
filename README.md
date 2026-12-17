@@ -62,8 +62,9 @@ You will see a password page. Enter your `MCP_PASSWORD`. Once connected on web, 
 
 | Tool | What it does |
 | --- | --- |
+| `getTrainingStatus` | **Start here.** One compact overview (~4 KB): CTL/ATL/TSB and weekly trend, weekly volume per sport, HR zone split (easy/moderate/hard), recent runs, longest run, aerobic efficiency on easy outdoor runs, sleep/HRV averages and flags |
 | `getRecentActivities` | Recent training history |
-| `getWellness` | Sleep, HRV, resting HR, recovery signals |
+| `getWellness` | Sleep, HRV, resting HR, recovery signals (empty fields are left out) |
 | `searchActivities` | Compact list of activities in a date range, filtered by distance, duration or type |
 | `getActivityDetail` | Laps, per-km splits, aerobic drift, time above a heart rate and downsampled streams for one activity |
 | `getActivityTrack` | GPS track (lat, lon, altitude, heart rate, distance) for one activity, thinned to maxPoints — for maps and 3D flyovers |
@@ -86,6 +87,10 @@ Then create it, and list my upcoming events so I can confirm it landed.
 ```
 
 Then open Garmin Connect and check tomorrow's date.
+
+## Tests
+
+`npm test` runs the unit tests for the training summary (`src/summary.ts`). Node 22.18+ needed (runs TypeScript directly).
 
 ## Known issues and limits
 
