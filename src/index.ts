@@ -3,6 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import OAuthProvider from "@cloudflare/workers-oauth-provider";
 import { summarizeTraining } from "./summary";
+import { handleTreadmill } from "./treadmill/api";
 
 const BASE = "https://intervals.icu/api/v1";
 
@@ -580,6 +581,8 @@ function loginPage(state: string, error: string) {
 const defaultHandler = {
   async fetch(request: Request, env: any) {
     const url = new URL(request.url);
+    const treadmill = await handleTreadmill(request, env);
+    if (treadmill) return treadmill;
     if (url.pathname !== "/authorize") return new Response("Not found", { status: 404 });
     const html = { "content-type": "text/html;charset=utf-8" };
 
