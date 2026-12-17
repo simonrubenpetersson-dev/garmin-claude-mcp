@@ -219,7 +219,8 @@ var TM = (function () {
     }
     if (s.hr) {
       var h = s.hr, mid = h.start != null && h.end != null ? (h.start + h.end) / 2 : h.value;
-      var maxHr = p.maxHr || ctx.maxHr || 190, lthr = p.lthr || ctx.lthr || maxHr * 0.9;
+      // intervals.icu settings win: the workout targets were written against them
+      var maxHr = ctx.maxHr || p.maxHr || 190, lthr = ctx.lthr || p.lthr || maxHr * 0.9;
       var pct = null;
       if (h.units === "%hr") pct = mid;
       else if (h.units === "%lthr") pct = mid * lthr / maxHr;

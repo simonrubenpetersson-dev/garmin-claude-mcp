@@ -88,3 +88,9 @@ test("formatting", () => {
   assert.equal(TM.fmtPace(12), "5:00 /km");
   assert.equal(TM.fmtKmh(9.5), "9,5");
 });
+
+test("intervals.icu max HR wins over the profile's", () => {
+  const doc = { steps: [{ hr: { start: 68, end: 76, units: "%hr" }, text: "Rolig", duration: 60 }] };
+  const s = plain(TM.fromIcu(doc, { ...profile, maxHr: 190 }, { maxHr: 198 }));
+  assert.equal(s[0].hint, "puls 135–150");
+});
