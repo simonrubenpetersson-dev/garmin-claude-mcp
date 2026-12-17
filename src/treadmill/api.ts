@@ -36,14 +36,17 @@ export async function handleTreadmill(request: Request, env: any): Promise<Respo
       },
     });
   }
-  if (path !== "/treadmill/api/workouts") return path.startsWith("/treadmill/") ? new Response("Not found", { status: 404 }) : null;
+  const isWorkouts = path === "/treadmill/api/workouts", isSessions = path === "/treadmill/api/sessions";
+  if (!isWorkouts && !isSessions) return path.startsWith("/treadmill/") ? new Response("Not found", { status: 404 }) : null;
 
-  if (request.method !== "GET") return new Response("Method not allowed", { status: 405 });
+  if (request.method !== (isSessions ? "POST" : "GET")) return new Response("Method not allowed", { status: 405 });
   const expected = String(env.TREADMILL_KEY || env.MCP_PASSWORD || "").trim();
   const given = (request.headers.get("x-treadmill-key") || "").trim();
   if (!expected || !timingSafeEqual(given, expected)) {
     return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: JSON_HDR });
   }
+
+  if (isSessions) return saveSession(request, env);
 
   const days = Math.min(14, Math.max(1, Number(url.searchParams.get("days")) || 7));
   const tz = env.TIMEZONE || "Europe/Copenhagen";
@@ -78,4 +81,37 @@ export async function handleTreadmill(request: Request, env: any): Promise<Respo
   } catch (e: any) {
     return new Response(JSON.stringify({ error: String(e?.message ?? e) }), { status: 502, headers: JSON_HDR });
   }
+}
+
+const SESSION_PREFIX = "treadmill:session:";
+const SESSION_TTL = 60 * 60 * 24 * 400; // keep logs ~13 months
+
+/** Stores one finished treadmill session (per-step target vs. belt values) in KV. */
+async function saveSession(request: Request, env: any): Promise<Response> {
+  const raw = await request.text();
+  if (raw.length > 200_000) return new Response(JSON.stringify({ error: "too large" }), { status: 413, headers: JSON_HDR });
+  let s: any;
+  try { s = JSON.parse(raw); } catch { return new Response(JSON.stringify({ error: "bad json" }), { status: 400, headers: JSON_HDR }); }
+  const started = typeof s?.startedAt === "string" ? Date.parse(s.startedAt) : NaN;
+  if (!s || typeof s !== "object" || !Array.isArray(s.steps) || isNaN(started)) {
+    return new Response(JSON.stringify({ error: "invalid session" }), { status: 400, headers: JSON_HDR });
+  }
+  const key = SESSION_PREFIX + new Date(started).toISOString();
+  await env.OAUTH_KV.put(key, JSON.stringify(s), { expirationTtl: SESSION_TTL });
+  return new Response(JSON.stringify({ ok: true, key }), { headers: JSON_HDR });
+}
+
+/** Treadmill sessions started within the last `days` days, newest first. */
+export async function listTreadmillSessions(env: any, days: number) {
+  const since = Date.now() - days * 86400000;
+  const keys: string[] = [];
+  let cursor: string | undefined;
+  do {
+    const page: any = await env.OAUTH_KV.list({ prefix: SESSION_PREFIX, cursor });
+    for (const k of page.keys) if (Date.parse(k.name.slice(SESSION_PREFIX.length)) >= since) keys.push(k.name);
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  keys.sort().reverse();
+  const values = await Promise.all(keys.slice(0, 50).map((k) => env.OAUTH_KV.get(k)));
+  return values.filter(Boolean).map((v) => JSON.parse(v as string));
 }

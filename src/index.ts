@@ -3,7 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import OAuthProvider from "@cloudflare/workers-oauth-provider";
 import { summarizeTraining } from "./summary";
-import { handleTreadmill } from "./treadmill/api";
+import { handleTreadmill, listTreadmillSessions } from "./treadmill/api";
 
 const BASE = "https://intervals.icu/api/v1";
 
@@ -203,6 +203,18 @@ export class MyMCP extends McpAgent {
           body: JSON.stringify(body),
         });
         return { content: [{ type: "text", text: JSON.stringify(data) }] };
+      },
+    );
+
+    this.server.tool(
+      "getTreadmillSessions",
+      "Logs from the treadmill web app (/treadmill/): per workout step the target speed/incline and what the belt actually did " +
+        "(average belt speed km/h, incline %, metres, seconds, and whether the step was completed, skipped or stopped). " +
+        "Belt speed is reliable on the treadmill; compare it with the watch activity's HR for the same date.",
+      { days: z.number().optional().describe("Days back, default 14, max 400") },
+      async ({ days = 14 }) => {
+        const rows = await listTreadmillSessions(this.env, Math.min(400, Math.max(1, days)));
+        return { content: [{ type: "text", text: JSON.stringify({ count: rows.length, sessions: rows }) }] };
       },
     );
 
