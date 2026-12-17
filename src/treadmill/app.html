@@ -429,52 +429,66 @@ var TM = (function () {
   // =====================================================================
   // FTMS (Bluetooth Fitness Machine Service)
   // =====================================================================
+  var uuid16 = function (n) { return "0000" + n.toString(16) + "-0000-1000-8000-00805f9b34fb"; };
+  var UUID = { ftms: uuid16(0x1826), data: uuid16(0x2acd), cp: uuid16(0x2ad9), feature: uuid16(0x2acc), speedRange: uuid16(0x2ad4), inclRange: uuid16(0x2ad5) };
   var FTMS = {
     dev: null, cp: null, pending: null, queue: Promise.resolve(), connected: false,
     range: { speed: null, incline: null }, can: { speed: null, incline: null }, last: {},
     onData: null, onState: null,
 
+    stage: "",
     connect: async function (all) {
       if (!navigator.bluetooth) throw new Error("Denne browser kan ikke Bluetooth. På iPhone: åbn siden i appen Bluefy.");
+      // Full 128-bit UUIDs: some iOS Web Bluetooth browsers handle these more reliably than numeric aliases.
       // Some treadmills do not advertise the FTMS service until connected: "all" lists every nearby device.
+      this.stage = "søgning";
       this.dev = await navigator.bluetooth.requestDevice(all
-        ? { acceptAllDevices: true, optionalServices: [0x1826, 0x180a] }
-        : { filters: [{ services: [0x1826] }], optionalServices: [0x1826, 0x180a] });
+        ? { acceptAllDevices: true, optionalServices: [UUID.ftms] }
+        : { filters: [{ services: [UUID.ftms] }], optionalServices: [UUID.ftms] });
       this.dev.addEventListener("gattserverdisconnected", this._lost.bind(this));
       await this._setup();
     },
     _setup: async function () {
-      var server = await this.dev.gatt.connect();
-      var svc = await server.getPrimaryService(0x1826).catch(function () { return null; });
-      if (!svc) { server.disconnect(); throw new Error("Enheden \u201d" + (this.dev.name || "ukendt") + "\u201d har ikke løbebåndsstyring (FTMS). Prøv en anden enhed på listen."); }
       var self = this;
+      this.stage = "forbindelse";
+      var server = await this.dev.gatt.connect();
+      this.stage = "løbebåndstjeneste";
+      var svc = await server.getPrimaryService(UUID.ftms).catch(function () { return null; });
+      if (!svc) { server.disconnect(); throw new Error("Enheden \u201d" + (this.dev.name || "ukendt") + "\u201d har ikke løbebåndsstyring (FTMS). Prøv en anden enhed på listen."); }
       var get = function (u) { return svc.getCharacteristic(u).catch(function () { return null; }); };
-      var data = await get(0x2acd), cp = await get(0x2ad9), feat = await get(0x2acc), sr = await get(0x2ad4), ir = await get(0x2ad5);
-      if (feat) {
-        var f = await feat.readValue();
-        var target = f.byteLength >= 8 ? f.getUint32(4, true) : 0;
-        this.can = { speed: !!(target & 1), incline: !!(target & 2) };
-      }
-      if (sr) { var v = await sr.readValue(); this.range.speed = { min: v.getUint16(0, true) / 100, max: v.getUint16(2, true) / 100, inc: v.getUint16(4, true) / 100 }; }
-      if (ir) { var w = await ir.readValue(); this.range.incline = { min: w.getInt16(0, true) / 10, max: w.getInt16(2, true) / 10, inc: w.getUint16(4, true) / 10 }; }
-      if (data) {
+      var read = function (c) { return c ? c.readValue().catch(function () { return null; }) : Promise.resolve(null); };
+      this.stage = "egenskaber";
+      var data = await get(UUID.data), cp = await get(UUID.cp), feat = await get(UUID.feature), sr = await get(UUID.speedRange), ir = await get(UUID.inclRange);
+      var f = await read(feat), v = await read(sr), w = await read(ir);
+      try {
+        if (f && f.byteLength >= 8) { var target = f.getUint32(4, true); this.can = { speed: !!(target & 1), incline: !!(target & 2) }; }
+        if (v && v.byteLength >= 6) this.range.speed = { min: v.getUint16(0, true) / 100, max: v.getUint16(2, true) / 100, inc: v.getUint16(4, true) / 100 };
+        if (w && w.byteLength >= 6) this.range.incline = { min: w.getInt16(0, true) / 10, max: w.getInt16(2, true) / 10, inc: w.getUint16(4, true) / 10 };
+      } catch (e) { /* odd lengths: keep defaults */ }
+      if (data && !data._tmBound) {
+        data._tmBound = true;
         data.addEventListener("characteristicvaluechanged", function (e) {
           var r = TM.parseTreadmillData(e.target.value);
           Object.assign(self.last, r);
           if (self.onData) self.onData(r);
         });
-        await data.startNotifications();
       }
-      this.cp = cp;
+      this.stage = "data fra båndet";
+      if (data) await data.startNotifications().catch(function () {});
+      this.cp = null;
       if (cp) {
-        cp.addEventListener("characteristicvaluechanged", function (e) {
-          var v = e.target.value;
-          if (v.getUint8(0) === 0x80 && self.pending && v.getUint8(1) === self.pending.op) {
-            var p = self.pending; self.pending = null; clearTimeout(p.timer); p.resolve(v.getUint8(2));
-          }
-        });
-        await cp.startNotifications(); // indications must be on before any write
-        await this.command([0x00]); // Request Control
+        if (!cp._tmBound) {
+          cp._tmBound = true;
+          cp.addEventListener("characteristicvaluechanged", function (e) {
+            var x = e.target.value;
+            if (x.getUint8(0) === 0x80 && self.pending && x.getUint8(1) === self.pending.op) {
+              var p = self.pending; self.pending = null; clearTimeout(p.timer); p.resolve(x.getUint8(2));
+            }
+          });
+        }
+        this.stage = "styring";
+        var ok = await cp.startNotifications().then(function () { return true; }).catch(function () { return false; }); // indications before any write
+        if (ok) { this.cp = cp; this.ctrl = await this.command([0x00]); } // Request Control
       }
       this.connected = true;
       if (this.onState) this.onState();
@@ -547,6 +561,7 @@ var TM = (function () {
       if (FTMS.range.speed) info.push("Fart: " + TM.fmtKmh(FTMS.range.speed.min) + "–" + TM.fmtKmh(FTMS.range.speed.max) + " km/t");
       if (FTMS.range.incline) info.push("Hældning: " + FTMS.range.incline.min + " til " + FTMS.range.incline.max + " %");
       if (!FTMS.cp) info.push("Båndet har ingen styring (kun data). Indstil fart og hældning med hånden.");
+      else if (FTMS.ctrl !== 1) info.push("Båndet svarede " + FTMS.ctrl + " på anmodning om styring (1 = ok).");
     }
     $("devInfo").textContent = "";
     if (!info.length) $("devInfo").textContent = "Ikke forbundet.";
@@ -567,7 +582,8 @@ var TM = (function () {
       $("btnConnectAll").classList.remove("hidden");
       FTMS.dev = null; renderConn();
       if (e && e.name === "NotFoundError") { say(all ? "" : "Fandt ingen løbebånd. Er båndet tændt og ikke forbundet til en anden app?", true); return; }
-      say((e && e.message) || "Kunne ikke forbinde.", true);
+      var detail = e ? [e.name, e.message].filter(Boolean).join(": ") : "";
+      say(e && e.message && e.name === "Error" ? e.message : "Kunne ikke forbinde (trin: " + (FTMS.stage || "start") + ")" + (detail ? ". " + detail : "") + ".", true);
     });
   }
   $("btnConnect").onclick = function () { if (FTMS.connected) FTMS.disconnect(); else connect(false); };
