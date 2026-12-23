@@ -1,0 +1,109 @@
+// Run: node --test test/   (all data here is made up)
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { fakeIcu, fakeKv } from "./worker-env.ts";
+
+const { buildHrChecks, buildRuns, buildWeeks, buildWorkouts, cleanNote, splitDescription } = await import("../src/treadmill/overview.ts");
+const { handleTreadmill, listRunNotes, listTreadmillSessions, readBoard, updateBoard } = await import("../src/treadmill/api.ts");
+
+const watch = (id: string, start: string, x: any = {}) => ({
+  id, type: "VirtualRun", start_date: start, start_date_local: start.slice(0, 19), name: "Løbebånd", moving_time: 1800, elapsed_time: 1800, distance: 4000, average_heartrate: 140, ...x,
+});
+const belt = (startedAt: string, x: any = {}) => ({
+  id: startedAt, startedAt, date: startedAt.slice(0, 10), name: "Rolig tur", workoutId: 7, totalSecs: 1800, meters: 5000, beltConnected: true, steps: [], ...x,
+});
+const note = (x: any) => ({ id: "x", date: "2030-01-07", rpe: 3, legs: 4, pain: "none", painWhere: "", text: "", updatedAt: "2030-01-07T12:00:00.000Z", ...x });
+
+test("watch and belt recordings of the same run become one, with the belt's distance", () => {
+  const runs = buildRuns(
+    [watch("i1", "2030-01-07T10:00:00Z"), watch("i2", "2030-01-07T17:00:00Z", { type: "Run", distance: 8000 }), { ...watch("i3", "2030-01-07T18:00:00Z"), type: "Ride" }],
+    [belt("2030-01-07T10:01:00.000Z", { totalSecs: 900, meters: 2500 }), belt("2030-01-07T10:17:00.000Z", { totalSecs: 700, meters: 2100 }), belt("2030-01-07T10:00:10.000Z", { totalSecs: 4 }), belt("2030-01-08T10:00:00.000Z")],
+    [note({ id: "2030-01-07T10:01:00.000Z" })],
+  );
+  assert.deepEqual(runs.map((r) => [r.key, r.km, r.sessionIds.length]), [["2030-01-08T10:00:00.000Z", 5, 1], ["i2", 8, 0], ["i1", 4.6, 2]]);
+  assert.equal(runs[2].note?.rpe, 3, "a note written before the watch synced follows the run");
+  assert.equal(runs[2].name, "Rolig tur");
+});
+
+test("without belt data the watch distance is kept", () => {
+  assert.equal(buildRuns([watch("i1", "2030-01-07T10:00:00Z")], [belt("2030-01-07T10:01:00.000Z", { beltConnected: false })], [])[0].km, 4);
+});
+
+test("the newest of two notes for one run wins", () => {
+  const r = buildRuns([watch("i1", "2030-01-07T10:00:00Z")], [belt("2030-01-07T10:01:00.000Z")],
+    [note({ id: "i1", rpe: 8, updatedAt: "2030-01-08T00:00:00Z" }), note({ id: "2030-01-07T10:01:00.000Z", rpe: 2 })]);
+  assert.equal(r[0].note?.rpe, 8);
+});
+
+test("workouts: done by pairing, belt log or same day, but not by a short attempt", () => {
+  const ev = (id: number, date: string, x: any = {}) => ({ id, category: "WORKOUT", type: "Run", start_date_local: date + "T00:00:00", moving_time: 2400, name: "Pas", ...x });
+  const runs = buildRuns([watch("i1", "2030-01-07T10:00:00Z"), watch("i2", "2030-01-09T10:00:00Z", { moving_time: 600 }), watch("i4", "2030-01-12T10:00:00Z")], [belt("2030-01-10T10:00:00.000Z", { workoutId: 3 })], []);
+  const ws = buildWorkouts([ev(1, "2030-01-07"), ev(2, "2030-01-09"), ev(3, "2030-01-08"), ev(4, "2030-01-11", { paired_activity_id: "i4" }), { ...ev(5, "2030-01-07"), type: "WeightTraining" }], runs);
+  assert.deepEqual(ws.map((w) => [w.id, w.doneBy]), [[1, "i1"], [3, "2030-01-10T10:00:00.000Z"], [2, null], [4, "i4"]]);
+});
+
+test("description is split into why, how and tip", () => {
+  const d = splitDescription("FORMÅL: Bygger kraft.\n\nSÅDAN GØR DU (løbebånd):\n1) Varm op.\n2) Løb 45 sek.\nEr du træt, så byt.\n\nSamlet: ca. 42 min.\n\n- Opvarmning 10 kmt 15m\n\nBakker 2x\n- Bakke 45s");
+  assert.deepEqual(d, { why: "Bygger kraft.", how: ["Varm op.", "Løb 45 sek."], tip: "Er du træt, så byt." });
+  assert.deepEqual(splitDescription("- Rolig 30m"), { why: "", how: [], tip: "" });
+  assert.deepEqual(splitDescription(null), { why: "", how: [], tip: "" });
+});
+
+test("weeks add up the runs inside them, also without a plan", () => {
+  const runs = buildRuns([watch("i1", "2030-01-07T10:00:00Z"), watch("i2", "2030-01-13T10:00:00Z"), watch("i3", "2030-01-14T10:00:00Z")], [], []);
+  const plan = { goal: { name: "Løb", date: "2030-05-01" }, weeks: [{ n: 1, start: "2030-01-07", km: 10, sessions: [] }] };
+  assert.deepEqual(buildWeeks(plan, runs, "2030-01-14").map((w) => [w.n, w.doneKm, w.doneRuns]), [[1, 8, 2]]);
+  assert.deepEqual(buildWeeks(null, runs, "2030-01-14").map((w) => [w.start, w.doneKm]), [["2029-12-24", 0], ["2029-12-31", 0], ["2030-01-07", 8], ["2030-01-14", 4]]);
+});
+
+test("HR checks: coach beats the app's check, which beats a step average", () => {
+  const step = { beltSpeed: 10, beltIncline: 1, secs: 600, hr: 150 };
+  const s = [belt("2030-01-07T10:00:00.000Z", { steps: [step] }), belt("2030-01-14T10:00:00.000Z", { steps: [step], hrCheck: { hr: 146 } }), belt("2030-01-21T10:00:00.000Z", { hrCheck: { hr: 145 } }), belt("2030-01-22T10:00:00.000Z", { steps: [{ ...step, beltSpeed: 12 }, { ...step, secs: 200 }] })];
+  assert.deepEqual(buildHrChecks(s, [{ date: "2030-01-21", hr: 143 }]).map((p) => [p.date, p.hr, p.method]), [["2030-01-07", 150, "step"], ["2030-01-14", 146, "check"], ["2030-01-21", 143, "coach"]]);
+});
+
+test("notes are validated", () => {
+  const c = (x: any) => cleanNote({ id: "i1", date: "2030-01-07", ...x }, "now");
+  assert.equal(cleanNote(null, "now"), null);
+  assert.equal(cleanNote({ id: "a/b c", date: "2030-01-07" }, "now"), null);
+  assert.equal(c({ date: "2030-1-7" }), null);
+  assert.equal(c({ rpe: 11, legs: 2.5, pain: "x" })!.empty, true);
+  assert.deepEqual([c({ pain: "none", painWhere: "Knæ" })!.note.painWhere, c({ pain: "mild", painWhere: "Knæ" })!.note.painWhere], ["", "Knæ"]);
+  assert.equal(c({ text: "a".repeat(5000) })!.note.text.length, 2000);
+});
+
+test("API: key required, note round trip, board and overview, degraded upstream", async () => {
+  const env: any = { TREADMILL_KEY: "k", INTERVALS_ATHLETE_ID: "i0", INTERVALS_API_KEY: "x", OAUTH_KV: fakeKv() };
+  const call = async (path: string, body?: any, key = "k") => {
+    const r = await handleTreadmill(new Request("https://x/treadmill/" + path, { method: body ? "POST" : "GET", headers: { "x-treadmill-key": key }, body: body && JSON.stringify(body) }), env);
+    return { status: r!.status, json: await r!.clone().json().catch(() => null) as any };
+  };
+  assert.equal((await call("api/overview", undefined, "wrong")).status, 401);
+  assert.equal((await call("api/notes")).status, 405);
+  assert.equal((await call("api/constructor")).status, 404);
+  assert.equal((await call("api/notes", { id: "x" })).status, 400);
+
+  const now = new Date(), today = now.toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
+  const start = new Date(now.getTime() - 3600000).toISOString();
+  assert.equal((await call("api/sessions", belt(start, { date: today }))).status, 200);
+  assert.equal((await call("api/notes", { id: "i1", date: today, rpe: 6 })).status, 200);
+  assert.equal((await call("api/notes", { id: "i1", date: today, rpe: 7, legs: 2, pain: "mild", painWhere: "Læg", text: "ok" })).status, 200);
+  assert.deepEqual((await listRunNotes(env, 7)).map((n) => [n.id, n.rpe, n.painWhere]), [["i1", 7, "Læg"]]);
+
+  await updateBoard(env, { plan: { goal: { name: "Løb", date: "2030-05-01" }, weeks: [{ n: 1, start: "2030-01-07", km: 10, sessions: [] }] }, test: { id: "t1", name: "5 km", date: "2030-02-01" } as any });
+  for (const [week, light] of [["2030-01-07", "red"], ["2030-01-14", "green"]]) await updateBoard(env, { review: { week, light, headline: "h" } as any });
+  assert.deepEqual((await readBoard(env)).reviews.map((r: any) => r.light), ["green", "red"]);
+
+  fakeIcu({ activities: [watch("i1", start)], events: [], "sport-settings": [{ types: ["Run"], max_hr: 190 }] });
+  let o = (await call("api/overview")).json;
+  assert.deepEqual([o.maxHr, o.goal.name, o.review.light, o.tests.length, o.runs.length, o.runs[0].km, o.runs[0].note.rpe, o.errors], [190, "Løb", "green", 1, 1, 5, 7, []]);
+
+  fakeIcu({ events: [] });
+  o = (await call("api/overview")).json;
+  assert.equal(o.errors.length, 2);
+  assert.equal(o.runs.length, 1, "belt log is still shown when intervals.icu fails");
+
+  await call("api/notes", { id: "i1", date: today });
+  assert.equal((await listRunNotes(env, 7)).length, 0, "an emptied note is removed");
+  assert.equal((await listTreadmillSessions(env, 1)).length, 1);
+});

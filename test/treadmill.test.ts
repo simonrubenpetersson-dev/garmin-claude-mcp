@@ -94,3 +94,24 @@ test("intervals.icu max HR wins over the profile's", () => {
   const s = plain(TM.fromIcu(doc, { ...profile, maxHr: 190 }, { maxHr: 198 }));
   assert.equal(s[0].hint, "puls 135–150");
 });
+
+test("HR check: minutes 5-10 at a steady 10 km/h, restarted by any change", () => {
+  const run = (hr: (t: number) => number, speed = (_t: number) => 10) => {
+    const st = { t: 0, sum: 0, n: 0 }; const out: number[] = [];
+    for (let t = 1; t <= 1300; t++) { const r = TM.hrCheckTick(st, { speed: speed(t), incline: 1, hr: hr(t) }, 1); if (r) out.push(r); }
+    return out;
+  };
+  assert.deepEqual(run((t) => (t <= 300 ? 120 : t <= 600 ? 145 : 170)), [145]);
+  assert.deepEqual(run(() => 145, (t) => (t % 500 === 0 ? 10.5 : 10)), []);
+  assert.deepEqual(run(() => 0), []);
+  assert.equal(TM.hrCheckTick({ t: 0, sum: 0, n: 0 }, null, 1), null);
+});
+
+test("workout picture: only the hard steps are marked", () => {
+  const st = (speed: number, incline: number, secs: number) => ({ speed, incline, secs, meters: 0 });
+  const hard = (xs: any[]) => plain(TM.shape(xs)).map((b: any) => b.hard);
+  assert.deepEqual(hard([st(10, 1, 900), st(13.5, 7, 45), st(6, 1, 120), st(9.5, 1, 600)]), [false, true, false, false]);
+  assert.deepEqual(hard([st(10, 1, 2400)]), [false]);
+  assert.deepEqual(hard([st(10, 1, 600), st(12.8, 1, 2400), st(9.5, 1, 300)]), [false, true, false]);
+  assert.equal(TM.shortName("Uge 1: Bakker 6x45s"), "Bakker 6x45s");
+});
