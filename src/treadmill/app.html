@@ -3,122 +3,217 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e1116">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f5f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0d0f" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Løbebånd</title>
+<title>Løb</title>
 <style>
   :root {
-    --bg: #0e1116; --card: #171b22; --line: #262c36; --text: #e8ecf1; --dim: #8a94a3;
-    --accent: #3ddc97; --warn: #ffb547; --stop: #ff5c5c; --radius: 16px;
+    --bg: #f5f5f6; --card: #fff; --line: #e4e5e8; --fill: #eeeff1; --text: #111214; --dim: #666b74;
+    --accent: #2f5bea; --track: #ccd7fb; --on-ink: #fff;
+    --green: #17804a; --yellow: #a86a00; --red: #cc3232; --radius: 18px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0c0d0f; --card: #17191c; --line: #292c31; --fill: #23262a; --text: #f3f4f5; --dim: #9ba0a9;
+      --accent: #6f8ffa; --track: #2c3a6b; --on-ink: #0c0d0f;
+      --green: #45c281; --yellow: #f0b03f; --red: #ff6f6f;
+    }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--bg); color: var(--text);
-    font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { padding: max(12px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
-  h1 { font-size: 20px; margin: 0; letter-spacing: .2px; }
-  h2 { font-size: 13px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: .8px; margin: 22px 0 8px; }
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+  body { padding: 0 16px calc(96px + env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
+  body.full { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  h1 { font-size: 28px; line-height: 1.15; margin: 0; letter-spacing: -.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body.running h1 { font-size: 19px; letter-spacing: -.2px; }
+  h2 { font-size: 17px; font-weight: 650; margin: 28px 0 10px; letter-spacing: -.1px; }
+  h3 { font-size: 22px; line-height: 1.2; font-weight: 700; margin: 2px 0 0; letter-spacing: -.3px; }
+  p { margin: 0; }
   .num { font-variant-numeric: tabular-nums; }
   .row { display: flex; gap: 8px; align-items: center; }
   .between { justify-content: space-between; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  .grow { flex: 1; min-width: 0; }
+  .card { background: var(--card); border-radius: var(--radius); padding: 18px; }
+  .card + .card { margin-top: 10px; }
   .dim { color: var(--dim); }
-  .small { font-size: 13px; }
-  button, select, input, textarea { font: inherit; color: inherit; }
-  button { background: #222935; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; cursor: pointer; }
-  button:active { transform: scale(.98); }
-  button:disabled { opacity: .4; }
-  button.primary { background: var(--accent); color: #062417; border: 0; font-weight: 700; }
-  button.danger { background: var(--stop); color: #2a0606; border: 0; font-weight: 700; }
-  button.ghost { background: transparent; }
-  input, select, textarea { background: #0b0e13; border: 1px solid var(--line); border-radius: 10px; padding: 10px; width: 100%; }
-  textarea { min-height: 150px; font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
-  label { display: block; font-size: 13px; color: var(--dim); margin: 10px 0 4px; }
-  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-  .chip { padding: 8px 14px; border-radius: 999px; }
-  .chip.on { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--stop); display: inline-block; }
-  .dot.on { background: var(--accent); }
-  .list { display: grid; gap: 8px; }
-  .wo { text-align: left; width: 100%; }
-  .wo b { display: block; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  td, th { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left; }
-  th { color: var(--dim); font-weight: 500; font-size: 12px; }
-  td input { padding: 6px; width: 70px; text-align: right; }
-  .msg { margin-top: 10px; font-size: 14px; color: var(--warn); min-height: 1em; }
+  .small { font-size: 14px; }
+  .accent { color: var(--accent); }
   .hidden { display: none !important; }
-  /* run view */
-  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
-  .bar > div { height: 100%; background: var(--accent); width: 0; transition: width .3s linear; }
-  .step-label { font-size: 22px; font-weight: 700; margin-top: 4px; }
-  .count { font-size: 64px; font-weight: 800; line-height: 1; letter-spacing: -1px; }
-  .targets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-  .big { font-size: 40px; font-weight: 800; line-height: 1.05; }
-  .unit { font-size: 16px; font-weight: 600; color: var(--dim); margin-left: 3px; }
-  .adj { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-  .adj button { padding: 14px 0; font-size: 18px; font-weight: 700; }
-  .actual { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button { background: var(--fill); border: 0; border-radius: 14px; padding: 13px 16px; cursor: pointer; font-weight: 600; touch-action: manipulation; }
+  button:active { opacity: .7; }
+  button:disabled { opacity: .4; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.primary { background: var(--text); color: var(--on-ink); }
+  button.danger { background: var(--red); color: var(--on-ink); }
+  button.wide { width: 100%; padding: 16px; }
+  button.link { background: none; padding: 10px 0; color: var(--accent); }
+  button.icon { background: none; padding: 0; width: 44px; height: 44px; margin-left: -12px; display: grid; place-items: center; }
+  input, select, textarea { background: var(--fill); border: 0; border-radius: 12px; padding: 12px; width: 100%; }
+  textarea { min-height: 96px; resize: vertical; display: block; }
+  ::placeholder { color: var(--dim); opacity: 1; }
+  label, .lbl { display: block; font-size: 14px; color: var(--dim); margin: 14px 0 6px; }
+  details > summary { cursor: pointer; list-style: none; color: var(--accent); font-weight: 600; font-size: 15px; padding: 10px 0; }
+  details > summary::-webkit-details-marker { display: none; }
+  svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; }
+
+  /* top bar: title + the always present belt button */
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); margin: 0 -16px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; min-height: 64px; }
+  .belt { border-radius: 999px; padding: 0 14px; height: 40px; font-size: 14px; display: flex; align-items: center; gap: 8px; background: var(--card); white-space: nowrap; }
+  .belt .dot { width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--dim); }
+  .belt.on .dot { background: var(--green); border-color: var(--green); }
+  .belt.busy .dot { background: var(--yellow); border-color: var(--yellow); animation: pulse 1s infinite alternate; }
+  @keyframes pulse { to { opacity: .3; } }
+  .avatar { width: 40px; height: 40px; padding: 0; border-radius: 50%; background: var(--card); font-size: 14px; }
+
+  nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--card); border-top: 1px solid var(--line);
+    padding: 6px 16px calc(6px + env(safe-area-inset-bottom)); display: flex; justify-content: center; }
+  nav button { background: none; flex: 1; max-width: 170px; padding: 6px 0; font-size: 12px; color: var(--dim); display: grid; justify-items: center; gap: 2px; }
+  nav button[aria-current=page] { color: var(--text); }
+
+  /* today */
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; margin: 6px 0 14px; }
+  .days span { display: block; font-size: 12px; color: var(--dim); }
+  .days i { font-style: normal; font-size: 15px; font-weight: 600; width: 36px; height: 36px; margin: 4px auto 0; border-radius: 50%; display: grid; place-items: center; border: 2px solid transparent; }
+  .days .plan i { border-color: var(--track); }
+  .days .done i { background: var(--accent); color: var(--on-ink); }
+  .days .today span { color: var(--text); font-weight: 700; }
+  .bar { height: 6px; background: var(--track); border-radius: 3px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--accent); width: 0; border-radius: 3px; }
+  .shape { display: flex; align-items: flex-end; gap: 2px; height: 56px; margin: 18px 0; }
+  .shape i { background: var(--track); border-radius: 3px 3px 0 0; min-width: 2px; }
+  .shape i.hard { background: var(--accent); }
+  .how { margin: 0 0 6px; padding-left: 20px; }
+  .how li { margin: 8px 0; padding-left: 4px; }
+  .list { background: var(--card); border-radius: var(--radius); overflow: hidden; }
+  .item { width: 100%; text-align: left; background: none; border-radius: 0; padding: 14px 18px; display: flex; gap: 12px; align-items: center; font-weight: 400; position: relative; }
+  .item + .item::before { content: ""; position: absolute; top: 0; left: 18px; right: 0; height: 1px; background: var(--line); }
+  .item b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+  .tag { font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+  /* plan */
+  .legend { display: flex; gap: 16px; font-size: 13px; color: var(--dim); }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 6px; background: var(--track); }
+  .legend i.d { background: var(--accent); }
+  .weeks { display: flex; height: 132px; margin: 14px -2px 0; border-bottom: 1px solid var(--line); }
+  .weeks button { flex: 1; min-width: 0; padding: 0 2px; background: none; border-radius: 0; display: flex; align-items: flex-end; height: 100%; }
+  .weeks .p { flex: 1; background: var(--track); border-radius: 4px 4px 0 0; position: relative; }
+  .weeks .d { position: absolute; left: 0; right: 0; bottom: 0; background: var(--accent); border-radius: 4px 4px 0 0; }
+  .weeks .now .p { outline: 2px solid var(--text); outline-offset: 1px; }
+  .ticks { display: flex; margin: 6px -2px 0; font-size: 12px; color: var(--dim); }
+  .ticks span { flex: 1; min-width: 0; text-align: center; white-space: nowrap; display: flex; justify-content: center; }
+  .wk { position: relative; }
+  .wk + .wk { border-top: 1px solid var(--line); }
+  .wk > summary { display: flex; gap: 12px; align-items: center; padding: 14px 18px; color: var(--text); font-weight: 400; font-size: 16px; }
+  .wk[open] > summary { padding-bottom: 6px; }
+  .wk .in { padding: 0 18px 14px; }
+  .sess { display: grid; grid-template-columns: 44px 1fr; gap: 4px 8px; padding: 6px 0; }
+
+  /* note form */
+  .stats { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 8px; margin-top: 16px; }
+  .stats b { display: block; font-size: 22px; letter-spacing: -.4px; line-height: 1.2; }
+  .stats span { font-size: 13px; color: var(--dim); }
+  .pick { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+  .pick button { padding: 0; height: 46px; border-radius: 12px; min-width: 0; }
+  .pick button[aria-pressed=true], .chips button[aria-pressed=true] { background: var(--text); color: var(--on-ink); }
+  .ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); margin-top: 6px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chips button { padding: 10px 14px; border-radius: 999px; font-size: 15px; }
+  .q { margin-top: 24px; } .q:first-child { margin-top: 0; }
+  .q > div:first-child { font-weight: 600; margin-bottom: 10px; }
+  .warn { color: var(--red); font-size: 14px; margin-top: 10px; }
+
+  /* progress */
+  .light { display: flex; gap: 12px; align-items: center; }
+  .light i { width: 22px; height: 22px; border-radius: 50%; flex: none; background: var(--c); }
+  ul.pts { margin: 12px 0 0; padding-left: 20px; } ul.pts li { margin: 4px 0; }
+  .plot { width: 100%; height: auto; display: block; margin-top: 10px; touch-action: pan-y; }
+  .plot text { font-size: 12px; fill: var(--dim); }
+  .hero-num { font-size: 40px; font-weight: 700; letter-spacing: -1px; line-height: 1.1; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  td, th { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: left; }
+  tr:last-child td { border-bottom: 0; }
+  th { color: var(--dim); font-weight: 500; font-size: 13px; }
+  td input { padding: 8px 6px; width: 64px; text-align: right; }
+
+  /* running */
+  .step-label { font-size: 24px; font-weight: 700; margin-top: 4px; letter-spacing: -.3px; }
+  .count { font-size: 76px; font-weight: 700; line-height: 1.05; letter-spacing: -3px; margin: 4px 0; }
+  .targets { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+  .big { font-size: 40px; font-weight: 700; line-height: 1.05; letter-spacing: -1px; }
+  .unit { font-size: 16px; font-weight: 600; color: var(--dim); margin-left: 3px; letter-spacing: 0; }
+  .adj { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+  .adj button { padding: 16px 0; font-size: 18px; }
+  .actual { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .actual b { display: block; font-size: 20px; }
-  .ctrl { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
-  .ctrl button { padding: 16px 0; font-weight: 700; }
+  .ctrl { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 10px -16px 0; /* always in reach, also on small phones */
+    position: sticky; bottom: 0; background: var(--bg); padding: 8px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .ctrl button { padding: 18px 0; }
+  body.running { padding-bottom: 0; }
+  body.running .card { padding: 14px 18px; }
   .flash { animation: flash .6s ease-out 2; }
-  @keyframes flash { 50% { background: #24533f; } }
+  @keyframes flash { 50% { background: var(--track); } }
+
+  /* toast + belt sheet */
+  #msg { position: fixed; left: 16px; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 8; max-width: 528px; margin: 0 auto;
+    background: var(--text); color: var(--on-ink); border-radius: 14px; padding: 13px 16px; font-size: 15px; }
+  body.full #msg { bottom: calc(16px + env(safe-area-inset-bottom)); }
+  body.running #msg { top: calc(70px + env(safe-area-inset-top)); bottom: auto; }
+  #msg:empty { display: none; }
+  .scrim { position: fixed; inset: 0; z-index: 10; background: rgba(0, 0, 0, .45); display: flex; align-items: flex-end; justify-content: center; }
+  .sheet { background: var(--card); width: 100%; max-width: 560px; border-radius: 24px 24px 0 0; padding: 24px 20px calc(20px + env(safe-area-inset-bottom)); }
+  .sheet button { margin-top: 10px; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
 </head>
 <body>
 
 <header class="row between">
-  <h1>Løbebånd</h1>
-  <div class="row">
-    <span class="small dim" id="connLabel">Ikke forbundet</span><span class="dot" id="connDot"></span>
-    <button id="btnConnect">Forbind</button>
-    <button class="ghost" id="btnSettings" aria-label="Indstillinger">⚙︎</button>
+  <div class="row grow" style="gap:0">
+    <button class="icon hidden" id="btnBack" aria-label="Tilbage"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h1 id="title">I dag</h1>
   </div>
+  <button class="belt" id="btnConnect"><span class="dot"></span><span id="connLabel">Forbind bånd</span></button>
+  <button class="avatar" id="btnSettings" aria-label="Profil og indstillinger"></button>
 </header>
-<div class="msg" id="msg"></div>
-<button class="ghost small hidden" id="btnConnectAll" style="padding:6px 0;color:var(--accent)">Kan du ikke se båndet? Vis alle Bluetooth-enheder</button>
+<div id="msg" role="status"></div>
 
-<!-- ============ VÆLG PAS ============ -->
-<section id="viewSetup">
-  <h2>Hvem løber?</h2>
-  <div class="chips" id="profileChips"></div>
+<section id="viewToday"></section>
+<section id="viewPlan" class="hidden"></section>
+<section id="viewProgress" class="hidden"></section>
+<section id="viewNote" class="hidden"></section>
 
-  <div id="icuBlock">
-    <h2>Planlagte pas (intervals.icu)</h2>
-    <div class="list" id="icuList"><div class="dim small">Henter …</div></div>
-  </div>
-
-  <h2>Eget pas</h2>
+<!-- ============ EGET PAS ============ -->
+<section id="viewOwn" class="hidden">
   <div class="card">
+    <label for="tplSelect" style="margin-top:0">Skabelon</label>
     <select id="tplSelect"></select>
-    <label for="manualText">Ét trin pr. linje: tid/distance, fart (km/t eller min/km) og hældning (%)</label>
-    <textarea id="manualText" spellcheck="false" placeholder="Opvarmning 10m 9,5kmt 1%&#10;5x&#10;- Hurtigt 3m 5:00/km 1%&#10;- Pause 2m 7kmt&#10;Nedløb 5m 9kmt"></textarea>
-    <div class="row" style="margin-top:8px">
-      <button id="btnUseManual" class="primary" style="flex:1">Vis pas</button>
-      <button id="btnSaveTpl">Gem som skabelon</button>
-    </div>
+    <label for="manualText">Ét trin pr. linje: tid eller distance, fart og hældning</label>
+    <textarea id="manualText" spellcheck="false" style="min-height:170px" placeholder="Opvarmning 10m 9,5kmt 1%&#10;5x&#10;- Hurtigt 3m 5:00/km 1%&#10;- Pause 2m 7kmt&#10;Nedløb 5m 9kmt"></textarea>
+    <button id="btnUseManual" class="primary wide" style="margin-top:14px">Se pas</button>
+    <button id="btnSaveTpl" class="link wide" style="padding-bottom:0">Gem som skabelon</button>
   </div>
 </section>
 
 <!-- ============ GENNEMSE ============ -->
 <section id="viewPreview" class="hidden">
-  <h2 id="pvTitle"></h2>
-  <div class="card">
-    <div class="small dim" id="pvSummary"></div>
+  <h3 id="pvTitle"></h3>
+  <p class="dim" id="pvSummary" style="margin:4px 0 14px"></p>
+  <button id="btnStart" class="primary wide">Start pas</button>
+  <button id="btnStartNoBelt" class="link wide">Start uden bånd</button>
+  <div class="card" style="margin-top:8px">
     <table class="num"><thead><tr><th>Trin</th><th>Længde</th><th>km/t</th><th>%</th></tr></thead><tbody id="pvRows"></tbody></table>
-    <div class="small dim" style="margin-top:8px">Tryk på et tal for at rette det. Rettelser gælder kun dette pas.</div>
   </div>
-  <div class="row" style="margin-top:12px">
-    <button id="btnBack" style="flex:1">Tilbage</button>
-    <button id="btnStart" class="primary" style="flex:2">Start pas</button>
-  </div>
-  <div class="small dim" style="margin-top:10px">Start også din løbebånds-aktivitet på uret, så puls og pas bliver gemt.</div>
+  <p class="small dim" style="margin:12px 4px">Tryk på et tal for at rette det. Det gælder kun dette pas. Start også løbebånds-aktiviteten på uret, så puls bliver gemt.</p>
 </section>
 
 <!-- ============ KØRER ============ -->
 <section id="viewRun" class="hidden">
-  <div class="row between small dim num"><span id="rTotalElapsed">0:00</span><span id="rName"></span><span id="rTotalLeft">0:00</span></div>
-  <div class="bar" style="margin:6px 0 12px"><div id="rBar"></div></div>
+  <div class="row between small dim num"><span id="rTotalElapsed">0:00</span><span id="rTotalLeft">0:00</span></div>
+  <div class="bar" style="margin:6px 0 14px"><div id="rBar"></div></div>
 
   <div class="card" id="rCard">
     <div class="row between small dim"><span id="rRep"></span><span id="rStepNo"></span></div>
@@ -130,19 +225,19 @@
       <div><div class="small dim">Hældning</div><div class="big num"><span id="rIncl">0</span><span class="unit">%</span></div></div>
     </div>
     <div class="adj">
-      <div class="row"><button style="flex:1" data-adj="speed" data-d="-0.5">−0,5</button><button style="flex:1" data-adj="speed" data-d="0.5">+0,5</button></div>
-      <div class="row"><button style="flex:1" data-adj="incl" data-d="-1">−1 %</button><button style="flex:1" data-adj="incl" data-d="1">+1 %</button></div>
+      <div class="row"><button class="grow" data-adj="speed" data-d="-0.5">−0,5</button><button class="grow" data-adj="speed" data-d="0.5">+0,5</button></div>
+      <div class="row"><button class="grow" data-adj="incl" data-d="-1">−1 %</button><button class="grow" data-adj="incl" data-d="1">+1 %</button></div>
     </div>
   </div>
 
-  <div class="card" style="margin-top:10px">
+  <div class="card">
     <div class="actual num">
       <div><span class="small dim">Bånd</span><b id="aSpeed">–</b></div>
       <div><span class="small dim">Distance</span><b id="aDist">–</b></div>
-      <div><span class="small dim">Hældning</span><b id="aIncl">–</b></div>
+      <div><span class="small dim">Puls</span><b id="aHr">–</b></div>
     </div>
   </div>
-  <div class="small dim" style="margin-top:8px" id="rNext"></div>
+  <p class="small dim" style="margin:12px 4px 0" id="rNext"></p>
 
   <div class="ctrl">
     <button id="btnPause">Pause</button>
@@ -151,29 +246,32 @@
   </div>
 </section>
 
-<!-- ============ FÆRDIG ============ -->
-<section id="viewDone" class="hidden">
-  <h2>Færdig</h2>
-  <div class="card">
-    <div class="big num" id="dTime"></div>
-    <div class="num" id="dDist" style="margin-top:6px"></div>
-    <div class="small dim" style="margin-top:8px" id="dSaved"></div>
-    <div class="small dim" style="margin-top:8px">Når uret spørger, så kalibrér og gem med båndets distance.</div>
-  </div>
-  <button class="primary" id="btnDone" style="width:100%;margin-top:12px">OK</button>
-</section>
-
 <!-- ============ INDSTILLINGER ============ -->
 <section id="viewSettings" class="hidden">
-  <h2>Profil</h2>
+  <div class="lbl" style="margin-top:0">Hvem løber?</div>
+  <div class="chips" id="profileChips" style="margin-bottom:14px"></div>
   <div class="card" id="setForm"></div>
-  <div class="row" style="margin-top:12px">
-    <button id="btnSetCancel" style="flex:1">Annullér</button>
-    <button id="btnSetSave" class="primary" style="flex:2">Gem</button>
-  </div>
-  <h2>Om båndet</h2>
-  <div class="card small" id="devInfo">Ikke forbundet.</div>
+  <button id="btnSetSave" class="primary wide" style="margin-top:14px">Gem</button>
 </section>
+
+<nav id="tabs" aria-label="Faner">
+  <button data-tab="viewToday"><svg class="i" viewBox="0 0 24 24"><circle cx="15" cy="4.5" r="1.8"/><path d="M6 11l3.5-3 4 .5 2 3.5 3 .8M13 9l-2.5 5 3.5 2.5V21M10 15l-1.5 2.5H5"/></svg>I dag</button>
+  <button data-tab="viewPlan"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg>Plan</button>
+  <button data-tab="viewProgress"><svg class="i" viewBox="0 0 24 24"><path d="M4 17l5-5.5 4 3L20 7M15.5 7H20v4.5"/></svg>Udvikling</button>
+</nav>
+
+<!-- ============ BÅND ============ -->
+<div class="scrim hidden" id="beltScrim">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="beltTitle">
+    <h3 id="beltTitle">Løbebånd</h3>
+    <p id="beltMsg" style="margin-top:8px"></p>
+    <div class="small dim" id="devInfo" style="margin-top:8px"></div>
+    <button class="primary wide" id="btnRetry">Prøv igen</button>
+    <button class="wide" id="btnConnectAll">Vis alle Bluetooth-enheder</button>
+    <button class="wide" id="btnDisconnect">Afbryd forbindelsen</button>
+    <button class="link wide" id="btnBeltClose">Luk</button>
+  </div>
+</div>
 
 <script id="core">
 // Pure logic, no DOM. Tested by test/treadmill.test.ts.
@@ -350,9 +448,36 @@ var TM = (function () {
   function fmtLen(st) { return st.meters ? (st.meters >= 1000 ? (st.meters / 1000).toFixed(2).replace(".", ",") + " km" : st.meters + " m") : fmtTime(st.secs); }
   function estSecs(st) { return st.secs || (st.speed > 0 ? st.meters / (st.speed / 3.6) : 0); }
 
+  // Heart rate check: average HR for minutes 5-10 of an unbroken stretch at 10.0 km/h and 1 %.
+  // st: { t, sum, n } kept by the caller; d: latest belt data; dt: seconds since last call. Returns bpm once, when minute 10 is reached.
+  function hrCheckTick(st, d, dt) {
+    var steady = d && Math.abs(d.speed - 10) <= 0.1 && Math.abs(d.incline - 1) <= 0.2;
+    if (!steady) { st.t = st.sum = st.n = 0; return null; }
+    var before = st.t; st.t += dt;
+    if (st.t > 300 && before < 600 && d.hr > 0) { st.sum += d.hr * dt; st.n += dt; }
+    return before < 600 && st.t >= 600 && st.n >= 240 ? Math.round(st.sum / st.n) : null;
+  }
+
+  function fmtKm(km) { return km == null ? "–" : km.toFixed(1).replace(".", ","); }
+  // "Uge 1: Bakkeintervaller" -> "Bakkeintervaller": the week is already on the screen
+  function shortName(n) { return String(n || "Pas").replace(/^uge\s*\d+\s*[:·-]\s*/i, "") || "Pas"; }
+  function totals(steps) {
+    return steps.reduce(function (a, s) { a.secs += estSecs(s); a.m += s.meters || s.secs * s.speed / 3.6; return a; }, { secs: 0, m: 0 });
+  }
+  // Bars for the small workout picture: width = time, height = effort (speed plus incline), hard = clearly above the easy level
+  function shape(steps) {
+    var eff = steps.map(function (s) { return s.speed * (1 + Math.max(0, s.incline - 1) * 0.04); });
+    var lo = Math.min.apply(null, eff), hi = Math.max.apply(null, eff);
+    // the easy level: the effort most of the workout is run at, never counting walking breaks below 8 km/h
+    var t = {}, easy = 0, best = -1;
+    steps.forEach(function (s, i) { if (eff[i] >= 8) { t[eff[i]] = (t[eff[i]] || 0) + estSecs(s); if (t[eff[i]] > best) { best = t[eff[i]]; easy = eff[i]; } } });
+    easy = Math.min(easy || hi, 10.5);
+    return steps.map(function (s, i) { return { w: Math.max(1, estSecs(s)), h: hi > lo ? 0.3 + 0.7 * (eff[i] - lo) / (hi - lo) : 0.5, hard: eff[i] >= easy * 1.12 }; });
+  }
+
   return { parseSpeed: parseSpeed, parseIncline: parseIncline, fromIcu: fromIcu, parseText: parseText,
     parseTreadmillData: parseTreadmillData, zoneForPct: zoneForPct, fmtTime: fmtTime, fmtKmh: fmtKmh,
-    fmtPace: fmtPace, fmtLen: fmtLen, estSecs: estSecs, clamp: clamp, round1: round1 };
+    fmtPace: fmtPace, fmtLen: fmtLen, estSecs: estSecs, hrCheckTick: hrCheckTick, fmtKm: fmtKm, shortName: shortName, totals: totals, shape: shape, clamp: clamp, round1: round1 };
 })();
 </script>
 
@@ -402,10 +527,6 @@ var TM = (function () {
     $("msg").textContent = text || "";
     clearTimeout(msgTimer);
     if (text && !sticky) msgTimer = setTimeout(function () { $("msg").textContent = ""; }, 6000);
-  }
-  function show(view) {
-    ["viewSetup", "viewPreview", "viewRun", "viewDone", "viewSettings"].forEach(function (v) { $(v).classList.toggle("hidden", v !== view); });
-    window.scrollTo(0, 0);
   }
   function el(tag, attrs, text) {
     var e = document.createElement(tag);
@@ -558,10 +679,14 @@ var TM = (function () {
     return TM.round1(TM.clamp(v, r ? r.min : -3, Math.min(r ? r.max : 99, LIMITS.maxIncline)));
   }
 
+  // ---------- the belt button (always in the top bar) and its sheet ----------
+  var connecting = false;
   function renderConn() {
-    $("connDot").classList.toggle("on", FTMS.connected);
-    $("connLabel").textContent = FTMS.connected ? (FTMS.dev && FTMS.dev.name || "Forbundet") : (FTMS.dev ? "Genforbinder …" : "Ikke forbundet");
-    $("btnConnect").textContent = FTMS.connected ? "Afbryd" : "Forbind";
+    var on = FTMS.connected, busy = connecting || (!on && !!FTMS.dev);
+    $("btnConnect").className = "belt" + (on ? " on" : busy ? " busy" : "");
+    $("connLabel").textContent = on ? "Bånd forbundet" : connecting ? "Forbinder …" : FTMS.dev ? "Genforbinder …" : "Forbind bånd";
+    $("btnStart").textContent = on ? "Start pas" : "Forbind bånd";
+    $("btnStartNoBelt").classList.toggle("hidden", on);
     var info = [];
     if (FTMS.dev) {
       info.push("Navn: " + (FTMS.dev.name || "ukendt"));
@@ -569,46 +694,469 @@ var TM = (function () {
       info.push("Styring af hældning: " + (FTMS.can.incline == null ? "ukendt" : FTMS.can.incline ? "ja" : "nej"));
       if (FTMS.range.speed) info.push("Fart: " + TM.fmtKmh(FTMS.range.speed.min) + "–" + TM.fmtKmh(FTMS.range.speed.max) + " km/t");
       if (FTMS.range.incline) info.push("Hældning: " + FTMS.range.incline.min + " til " + FTMS.range.incline.max + " %");
-      if (!FTMS.cp) info.push("Båndet har ingen styring (kun data). Indstil fart og hældning med hånden.");
-      else if (FTMS.ctrl !== 1) info.push("Båndet svarede " + FTMS.ctrl + " på anmodning om styring (1 = ok).");
+      if (on && !FTMS.cp) info.push("Båndet har ingen styring (kun data). Indstil fart og hældning med hånden.");
+      else if (on && FTMS.ctrl !== 1) info.push("Båndet svarede " + FTMS.ctrl + " på anmodning om styring (1 = ok).");
     }
     $("devInfo").textContent = "";
-    if (!info.length) $("devInfo").textContent = "Ikke forbundet.";
     info.forEach(function (t) { $("devInfo").appendChild(el("div", {}, t)); });
   }
   FTMS.onState = renderConn;
   FTMS.onReconnect = function () { if (run) sendTargets(true); };
 
+  // error: text for a failed attempt; without it the sheet shows the current connection
+  function beltSheet(error) {
+    $("beltTitle").textContent = error ? "Båndet er ikke forbundet" : FTMS.connected ? "Bånd forbundet" : "Genforbinder …";
+    $("beltMsg").textContent = error || "";
+    $("btnRetry").classList.toggle("hidden", !error); $("btnConnectAll").classList.toggle("hidden", !error); $("btnDisconnect").classList.toggle("hidden", !!error);
+    $("beltScrim").classList.remove("hidden");
+  }
+  function closeSheet() { $("beltScrim").classList.add("hidden"); }
+
   function connect(all) {
-    say("Vælg løbebåndet i listen …", true);
+    if (connecting) return;
+    connecting = true; closeSheet(); renderConn();
     FTMS.connect(all).then(function () {
-      $("btnConnectAll").classList.add("hidden");
+      connecting = false; renderConn();
       var parts = [];
       if (FTMS.can.speed === false) parts.push("fart");
       if (FTMS.can.incline === false) parts.push("hældning");
-      say(parts.length ? "Forbundet, men båndet siger, at det ikke kan styre " + parts.join(" og ") + "." : "Forbundet til " + (FTMS.dev.name || "løbebåndet") + ".");
+      say(parts.length ? "Forbundet, men båndet siger, at det ikke kan styre " + parts.join(" og ") + "." : "Forbundet til " + (FTMS.dev && FTMS.dev.name || "løbebåndet") + ".");
     }).catch(function (e) {
-      $("btnConnectAll").classList.remove("hidden");
-      FTMS.dev = null; renderConn();
-      if (e && e.name === "NotFoundError") { say(all ? "" : "Fandt ingen løbebånd. Er båndet tændt og ikke forbundet til en anden app?", true); return; }
+      connecting = false; FTMS.dev = null; renderConn();
+      if (e && e.name === "NotFoundError") { beltSheet("Der blev ikke valgt et bånd. Tjek, at det er tændt og ikke er forbundet til en anden app."); return; }
       var detail = e ? [e.name, e.message].filter(Boolean).join(": ") : "";
-      say(e && e.message && e.name === "Error" ? e.message : "Kunne ikke forbinde (trin: " + (FTMS.stage || "start") + ")" + (detail ? ". " + detail : "") + ".", true);
+      beltSheet(e && e.message && e.name === "Error" ? e.message : "Det gik galt under " + (FTMS.stage || "start") + "." + (detail ? " " + detail : ""));
     });
   }
-  $("btnConnect").onclick = function () { if (FTMS.connected) FTMS.disconnect(); else connect(false); };
+  // requestDevice needs a user gesture, so connect() is called straight from the tap
+  $("btnConnect").onclick = function () { if (FTMS.connected || FTMS.dev) beltSheet(); else connect(false); };
+  $("btnRetry").onclick = function () { connect(false); };
   $("btnConnectAll").onclick = function () { connect(true); };
+  $("btnDisconnect").onclick = function () { FTMS.disconnect(); closeSheet(); };
+  $("btnBeltClose").onclick = closeSheet;
+  $("beltScrim").onclick = function (e) { if (e.target === this) closeSheet(); };
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
 
   // =====================================================================
-  // Setup view: profile, planned workouts, own workouts
+  // Data: one overview call, shown from the phone's copy first and then refreshed
   // =====================================================================
-  function renderProfiles() {
-    var box = $("profileChips"); box.textContent = "";
-    profiles.forEach(function (p) {
-      var b = el("button", { class: "chip" + (p.id === activeId ? " on" : "") }, p.name);
-      b.onclick = function () { activeId = p.id; store.set("active", activeId); renderSetup(); };
-      box.appendChild(b);
-    });
+  var data = null, loadState = "", loadedAt = 0;
+  function dataKey() { return "overview." + activeId; }
+  function online() { var p = prof(); return p.source === "intervals" && !!p.key; }
+
+  // Outbox: logs and notes that still have to reach the server. Survives a lost connection and a closed page.
+  var flushing = null;
+  function enqueue(path, id, body) {
+    var p = prof(); if (!online()) return;
+    var box = store.get("outbox", []).filter(function (x) { return !(x.path === path && x.id === id && x.pid === p.id); });
+    box.push({ path: path, id: id, pid: p.id, body: body }); store.set("outbox", box);
   }
+  // Resolves true when everything was delivered
+  function flush() {
+    if (flushing) return flushing.then(flush);
+    var box = store.get("outbox", []), ok = true;
+    if (!box.length) return Promise.resolve(true);
+    flushing = box.reduce(function (chain, item) {
+      return chain.then(function () {
+        var p = profiles.find(function (x) { return x.id === item.pid; });
+        if (!p || !p.key) return; // waits until that profile has a key again
+        return fetch("api/" + item.path, { method: "POST", headers: { "content-type": "application/json", "x-treadmill-key": p.key }, body: JSON.stringify(item.body) })
+          .then(function (r) {
+            // a malformed item can never be delivered: drop it instead of blocking the queue
+            if (!r.ok && r.status !== 400 && r.status !== 413) throw new Error(String(r.status));
+            if (!r.ok) ok = false;
+            var sent = JSON.stringify(item);
+            store.set("outbox", store.get("outbox", []).filter(function (x) { return JSON.stringify(x) !== sent; }));
+          }).catch(function () { ok = false; });
+      });
+    }, Promise.resolve()).then(function () { flushing = null; return ok; });
+    return flushing;
+  }
+
+  function load() {
+    if (!online()) { data = null; loadState = ""; refreshView(); return; }
+    var id = activeId, p = prof();
+    if (!data) data = store.get(dataKey(), null);
+    loadState = data ? "" : "loading"; refreshView();
+    flush().then(function () { return fetch("api/overview", { headers: { "x-treadmill-key": p.key } }); })
+      .then(function (r) {
+        if (r.status === 401) throw new Error("Forkert adgangskode. Ret den under din profil øverst til højre.");
+        if (!r.ok) throw new Error("Kunne ikke hente dine data (" + r.status + ").");
+        return r.json();
+      })
+      .then(function (d) {
+        if (id !== activeId) return;
+        // a source that failed must not wipe what the phone already knows
+        if (d.errors && d.errors.length && data) {
+          var failed = d.errors.join(" ");
+          if (/events/.test(failed)) d.workouts = data.workouts;
+          if (/activities|sessions|notes|board/.test(failed)) ["runs", "weeks", "goal", "review", "tests", "hrChecks"].forEach(function (k) { d[k] = data[k]; });
+        }
+        data = d; loadedAt = Date.now(); store.set(dataKey(), d);
+        loadState = d.errors && d.errors.length ? "Nogle data kunne ikke hentes lige nu." : ""; refreshView();
+      })
+      .catch(function (e) {
+        if (id !== activeId) return;
+        loadState = e.name === "TypeError" ? "Ingen forbindelse" + (data ? ". Viser senest hentede data." : ".") : e.message; refreshView();
+      });
+  }
+
+  // Runs = server runs + belt logs from this phone the server has not listed yet, with the newest note on top
+  function runs() {
+    var p = prof(), list = online() && data ? data.runs.slice() : [];
+    var known = {}; list.forEach(function (r) { r.sessionIds.forEach(function (s) { known[s] = 1; }); });
+    var since = online() ? Date.now() - 2 * 86400000 : 0;
+    store.get("sessions", []).forEach(function (s) {
+      if (s.runner !== p.name || known[s.id] || s.totalSecs < 60 || Date.parse(s.startedAt) < since) return;
+      list.push(runFromSession(s));
+    });
+    var notes = store.get("notes." + activeId, {});
+    list = list.map(function (r) {
+      var n = [r.key].concat(r.sessionIds).map(function (k) { return notes[k]; }).filter(Boolean)[0];
+      return n && (!r.note || n.updatedAt > r.note.updatedAt) ? Object.assign({}, r, { note: hasContent(n) ? n : null }) : r;
+    });
+    return list.sort(function (a, b) { return (a.start || a.date) < (b.start || b.date) ? 1 : -1; });
+  }
+  function runFromSession(s) {
+    var t = 0, h = 0; s.steps.forEach(function (x) { if (x.hr) { t += x.secs; h += x.hr * x.secs; } });
+    return { key: s.id, date: s.date, start: s.startedAt, name: s.name, km: Math.round(s.meters / 100) / 10, min: Math.round(s.totalSecs / 60),
+      hr: t ? Math.round(h / t) : null, indoor: true, activityId: null, sessionIds: [s.id], workoutIds: s.workoutId ? [s.workoutId] : [], watchRpe: null, note: null };
+  }
+  function hasContent(n) { return !!n && (n.rpe != null || n.legs != null || n.pain != null || !!n.text); }
+
+  // ---------- dates ----------
+  var DAYS = ["søndag", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag"];
+  var MONTHS = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+  function at(iso) { return new Date(iso.slice(0, 10) + "T12:00:00"); }
+  function isoOf(d) { return d.toLocaleDateString("sv-SE"); }
+  function today() { return isoOf(new Date()); }
+  function plus(iso, n) { var d = at(iso); d.setDate(d.getDate() + n); return isoOf(d); }
+  function diff(a, b) { return Math.round((at(a) - at(b)) / 86400000); }
+  function monday(iso) { return plus(iso, -((at(iso).getDay() + 6) % 7)); }
+  function dm(iso) { var d = at(iso); return d.getDate() + ". " + MONTHS[d.getMonth()]; }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function dayLabel(iso, short) {
+    var n = diff(iso, today());
+    return n === 0 ? "I dag" : n === 1 ? "I morgen" : n === -1 ? "I går" : cap(DAYS[at(iso).getDay()]).slice(0, short ? 3 : 9) + " " + dm(iso);
+  }
+
+  // =====================================================================
+  // Tab: I dag
+  // =====================================================================
+  function steps(w) { return TM.fromIcu(w.workout_doc, prof(), data || {}); }
+  function hasSteps(w) { return !!(w.workout_doc && w.workout_doc.steps && w.workout_doc.steps.length); }
+  function openWorkout(w) { preview({ id: w.id, name: TM.shortName(w.name), steps: steps(w) }); }
+
+  function emptyCard(title, text, btn, fn) {
+    var c = el("div", { class: "card" }); c.appendChild(el("h3", {}, title)); c.appendChild(el("p", { class: "dim", style: "margin-top:6px" }, text));
+    if (btn) { var b = el("button", { class: "primary wide", style: "margin-top:16px" }, btn); b.onclick = fn; c.appendChild(b); }
+    return c;
+  }
+  // Shared by the three tabs: true when there is nothing to show yet
+  function notReady(v) {
+    if (!online()) { v.appendChild(emptyCard("Hent dine pas", "Skriv adgangskoden under din profil én gang. Så henter appen planen og dine løb.", "Åbn profil", openSettings)); return true; }
+    if (loadState && loadState !== "loading") v.appendChild(el("p", { class: "small dim", style: "margin:0 4px 12px" }, loadState));
+    if (!data) { if (loadState === "loading") v.appendChild(el("p", { class: "dim", style: "margin:4px" }, "Henter …")); return true; }
+    return false;
+  }
+
+  function weekStrip(list) {
+    var box = el("div"), t = today(), m = monday(t), wk = (data.weeks || []).find(function (w) { return w.start === m; });
+    box.appendChild(el("p", { class: "dim small", style: "margin:0 4px 12px" },
+      cap(DAYS[at(t).getDay()]) + " " + dm(t) + (wk && wk.n ? " · Uge " + wk.n + " af " + data.weeks[data.weeks.length - 1].n : "")));
+    var c = el("div", { class: "card" }), g = el("div", { class: "days num" });
+    for (var i = 0; i < 7; i++) {
+      var d = plus(m, i), done = list.some(function (r) { return r.date === d; });
+      var plan = !done && data.workouts.some(function (w) { return w.date === d && !w.doneBy; });
+      var x = el("div", { class: (done ? "done " : plan ? "plan " : "") + (d === t ? "today" : ""), role: "img",
+        "aria-label": DAYS[at(d).getDay()] + (done ? ", løbet" : plan ? ", planlagt pas" : "") });
+      x.appendChild(el("span", {}, DAYS[at(d).getDay()].charAt(0).toUpperCase())); x.appendChild(el("i", {}, String(at(d).getDate()))); g.appendChild(x);
+    }
+    c.appendChild(g);
+    var km = weekKm(list, m), row = el("div", { class: "row between small num" });
+    row.appendChild(el("b", {}, TM.fmtKm(km) + " km løbet")); if (wk && wk.km) row.appendChild(el("span", { class: "dim" }, "Plan: " + wk.km + " km"));
+    c.appendChild(row);
+    if (wk && wk.km) { var b = el("div", { class: "bar", style: "margin-top:8px" }), f = el("div"); f.style.width = Math.min(100, 100 * km / wk.km) + "%"; b.appendChild(f); c.appendChild(b); }
+    box.appendChild(c); return box;
+  }
+  function weekKm(list, start) {
+    var end = plus(start, 7);
+    return list.reduce(function (a, r) { return r.date >= start && r.date < end ? a + (r.km || 0) : a; }, 0);
+  }
+
+  function shapeEl(st) {
+    var s = el("div", { class: "shape", "aria-hidden": "true" });
+    TM.shape(st).forEach(function (b) { var i = el("i", b.hard ? { class: "hard" } : {}); i.style.flex = b.w + " 1 0"; i.style.height = Math.round(b.h * 100) + "%"; s.appendChild(i); });
+    return s;
+  }
+
+  function heroCard(w) {
+    var c = el("div", { class: "card" }), st = hasSteps(w) ? steps(w) : [], tot = TM.totals(st);
+    if (w.date !== today()) c.appendChild(el("p", { class: "small accent", style: "font-weight:600" }, dayLabel(w.date)));
+    c.appendChild(el("h3", {}, TM.shortName(w.name)));
+    var mins = Math.round((tot.secs || w.moving_time || 0) / 60);
+    c.appendChild(el("p", { class: "dim num", style: "margin-top:4px" }, [mins ? mins + " min" : "", tot.m ? "ca. " + TM.fmtKm(tot.m / 1000) + " km på bånd" : ""].filter(Boolean).join(" · ")));
+    if (st.length > 1) c.appendChild(shapeEl(st));
+    if (w.why) c.appendChild(el("p", { style: st.length > 1 ? "" : "margin-top:14px" }, w.why));
+    if (w.how && w.how.length) {
+      var d = el("details"), ol = el("ol", { class: "how" }); d.appendChild(el("summary", {}, "Sådan gør du"));
+      w.how.forEach(function (h) { ol.appendChild(el("li", {}, h)); }); d.appendChild(ol);
+      if (w.tip) d.appendChild(el("p", { class: "dim small", style: "margin:10px 0" }, w.tip));
+      c.appendChild(d);
+    }
+    if (st.length) { var b = el("button", { class: "primary wide", style: "margin-top:10px" }, "Løb på bånd"); b.onclick = function () { openWorkout(w); }; c.appendChild(b); }
+    return c;
+  }
+
+  function item(title, sub, right, fn, accent) {
+    var b = el(fn ? "button" : "div", { class: "item" }), l = el("div", { class: "grow" });
+    l.appendChild(el("b", {}, title)); if (sub) l.appendChild(el("span", { class: "small dim num" }, sub)); b.appendChild(l);
+    if (right) b.appendChild(el("span", { class: "tag " + (accent ? "accent" : "dim") }, right));
+    if (fn) b.onclick = fn; return b;
+  }
+  function noteTag(r) { return r.note ? (r.note.rpe != null ? r.note.rpe + "/10" : "Noteret") : "Tilføj note"; }
+  function runItem(r) {
+    return item(TM.shortName(r.name), [dayLabel(r.date, true), TM.fmtKm(r.km) + " km", r.min + " min"].filter(Boolean).join(" · "),
+      noteTag(r), function () { openRun(r); }, !r.note);
+  }
+
+  function renderToday() {
+    var v = $("viewToday"); v.textContent = "";
+    if (prof().source !== "intervals") { v.appendChild(ownRow(true)); recent(v, runs()); return; }
+    if (notReady(v)) { v.appendChild(ownRow()); return; }
+    var list = runs(), t = today(), ws = data.workouts.filter(function (w) { return w.date >= monday(t); });
+    v.appendChild(weekStrip(list));
+    var now = ws.filter(function (w) { return w.date === t && !w.doneBy && !list.some(function (r) { return r.workoutIds.indexOf(w.id) >= 0 && r.key === r.sessionIds[0]; }); });
+    var hero = now[0], heading;
+    if (hero) heading = "Dagens pas";
+    else { hero = ws.filter(function (w) { return w.date > t && !w.doneBy; })[0]; heading = list.some(function (r) { return r.date === t; }) ? "Godt løbet. Næste pas" : "Hviledag. Næste pas"; }
+    v.appendChild(el("h2", {}, hero ? heading : "Ingen pas i kalenderen endnu"));
+    if (hero) v.appendChild(heroCard(hero));
+    else v.appendChild(el("p", { class: "dim", style: "margin:0 4px" }, "Næste uges pas kommer her, når du har sagt ja til dem."));
+    var rest = ws.filter(function (w) { return w !== hero && !w.doneBy && hasSteps(w); });
+    if (rest.length) {
+      v.appendChild(el("h2", {}, "Andre pas")); var l = el("div", { class: "list" });
+      rest.forEach(function (w) { l.appendChild(item(TM.shortName(w.name), dayLabel(w.date) + " · " + Math.round((w.moving_time || TM.totals(steps(w)).secs) / 60) + " min", w.date < t ? "Ikke løbet" : "", function () { openWorkout(w); })); });
+      v.appendChild(l);
+    }
+    recent(v, list); v.appendChild(ownRow());
+  }
+  function recent(v, list) {
+    if (!list.length) return;
+    v.appendChild(el("h2", {}, "Seneste løb")); var l = el("div", { class: "list" });
+    list.slice(0, 4).forEach(function (r) { l.appendChild(runItem(r)); }); v.appendChild(l);
+  }
+  function ownRow(first) {
+    var l = el("div", { class: "list", style: first ? "" : "margin-top:28px" });
+    l.appendChild(item("Lav dit eget pas", "Skabeloner og fri tekst til båndet", "", function () { renderTemplates(); show("viewOwn"); })); return l;
+  }
+
+  // =====================================================================
+  // Tab: Plan
+  // =====================================================================
+  function renderPlan() {
+    var v = $("viewPlan"), open = {}; Array.prototype.forEach.call(v.querySelectorAll("details[open]"), function (d) { open[d.id] = 1; });
+    var fresh = !v.querySelector(".wk"); v.textContent = "";
+    if (notReady(v)) return;
+    var list = runs(), t = today(), weeks = data.weeks || [], hasPlan = weeks.some(function (w) { return w.km; });
+    if (data.goal) {
+      var left = diff(data.goal.date, t), g = el("div", { class: "card row between" }), a = el("div", { class: "grow" });
+      a.appendChild(el("h3", { style: "margin:0" }, data.goal.name)); a.appendChild(el("p", { class: "dim" }, dm(data.goal.date) + " " + data.goal.date.slice(0, 4) + (data.goal.target ? " · " + data.goal.target : ""))); g.appendChild(a);
+      if (left >= 0) { var n = el("div", { class: "num", style: "text-align:right" }); n.appendChild(el("h3", { style: "margin:0" }, String(left))); n.appendChild(el("p", { class: "dim" }, left === 1 ? "dag" : "dage")); g.appendChild(n); }
+      v.appendChild(g);
+    }
+    if (!hasPlan) v.appendChild(el("p", { class: "dim", style: "margin:12px 4px" }, "Planen er ikke lagt ind i appen endnu. Her er dine seneste uger."));
+    // chart: planned as track, done on top, same scale
+    var c = el("div", { class: "card" }), top = Math.max.apply(null, weeks.map(function (w) { return Math.max(w.km, w.start <= t ? weekKm(list, w.start) : 0); }).concat([1]));
+    var h = el("div", { class: "row between" }); h.appendChild(el("b", {}, "Km pr. uge"));
+    var lg = el("div", { class: "legend" }); [["", "Planlagt"], ["d", "Løbet"]].forEach(function (x) { if (!hasPlan && !x[0]) return; var s = el("span"); s.appendChild(el("i", { class: x[0] })); s.appendChild(document.createTextNode(x[1])); lg.appendChild(s); });
+    h.appendChild(lg); c.appendChild(h);
+    var bars = el("div", { class: "weeks" }), ticks = el("div", { class: "ticks num" });
+    weeks.forEach(function (w, i) {
+      var done = weekKm(list, w.start), full = Math.max(w.km, done), now = w.start === monday(t);
+      var b = el("button", { class: now ? "now" : "", "aria-label": weekName(w) + ": " + (w.km ? w.km + " km planlagt, " : "") + TM.fmtKm(done) + " km løbet" }), p = el("div", { class: "p" });
+      p.style.height = Math.max(2, 92 * full / top) + "%"; if (!w.km) p.style.background = "none";
+      if (done) { var d = el("div", { class: "d" }); d.style.height = 100 * done / full + "%"; p.appendChild(d); }
+      b.appendChild(p); b.onclick = function () { var r = $("wk" + i); r.open = true; r.scrollIntoView({ behavior: "smooth", block: "center" }); }; bars.appendChild(b);
+      ticks.appendChild(el("span", {}, !w.n ? dm(w.start) : i % 3 === 0 ? String(w.n) : ""));
+    });
+    c.appendChild(bars); c.appendChild(ticks); v.appendChild(c);
+
+    v.appendChild(el("h2", {}, hasPlan ? "Uge for uge" : "Seneste uger")); var l = el("div", { class: "list" });
+    weeks.forEach(function (w, i) {
+      var done = weekKm(list, w.start), now = w.start === monday(t), past = w.start < monday(t);
+      var d = el("details", { class: "wk", id: "wk" + i }); if (open["wk" + i] || (fresh && now)) d.open = true;
+      var s = el("summary"), a = el("div", { class: "grow" });
+      a.appendChild(el("b", {}, weekName(w) + (now ? " · nu" : ""))); a.appendChild(el("div", { class: "small dim" }, dm(w.start) + " – " + dm(plus(w.start, 6)) + (w.label ? " · " + w.label : ""))); s.appendChild(a);
+      s.appendChild(el("span", { class: "tag num" + (now || past ? "" : " dim") }, now || past ? TM.fmtKm(done) + (w.km ? " / " + w.km : "") + " km" : w.km + " km")); d.appendChild(s);
+      var inn = el("div", { class: "in" });
+      (w.sessions || []).forEach(function (x) { var r = el("div", { class: "sess" }); r.appendChild(el("span", { class: "dim" }, x.day)); r.appendChild(el("span", x.kind === "test" || x.kind === "race" ? { style: "font-weight:600" } : {}, x.text)); inn.appendChild(r); });
+      d.appendChild(inn);
+      var rs = list.filter(function (r) { return r.date >= w.start && r.date < plus(w.start, 7); }).reverse();
+      if (rs.length) { if ((w.sessions || []).length) inn.appendChild(el("div", { class: "small dim", style: "margin-top:10px" }, "Løbet")); rs.forEach(function (r) { d.appendChild(runItem(r)); }); }
+      else if (!(w.sessions || []).length) inn.appendChild(el("span", { class: "dim" }, "Ingen løb"));
+      l.appendChild(d);
+    });
+    v.appendChild(l);
+  }
+  function weekName(w) { return w.n ? "Uge " + w.n : "Uge fra " + dm(w.start); }
+
+  // =====================================================================
+  // Tab: Udvikling
+  // =====================================================================
+  var LIGHT = { green: ["Grønt lys", "--green"], yellow: ["Gult lys", "--yellow"], red: ["Rødt lys", "--red"] };
+  function renderProgress() {
+    var v = $("viewProgress"); v.textContent = ""; if (notReady(v)) return;
+    var r = data.review, c = el("div", { class: "card" });
+    if (r && LIGHT[r.light]) {
+      c.appendChild(el("p", { class: "small dim" }, "Efter ugen " + dm(r.week) + " – " + dm(plus(r.week, 6))));
+      var h = el("div", { class: "light", style: "margin-top:6px" }), i = el("i"); i.style.setProperty("--c", "var(" + LIGHT[r.light][1] + ")"); h.appendChild(i); h.appendChild(el("h3", { style: "margin:0" }, LIGHT[r.light][0])); c.appendChild(h);
+      c.appendChild(el("p", { style: "margin-top:10px" }, r.headline));
+      if (r.points && r.points.length) { var u = el("ul", { class: "pts" }); r.points.forEach(function (x) { u.appendChild(el("li", {}, x)); }); c.appendChild(u); }
+      if (r.recommendation) { c.appendChild(el("p", { style: "margin-top:12px;font-weight:600" }, "Anbefaling")); c.appendChild(el("p", {}, r.recommendation)); }
+      c.appendChild(el("p", { class: "small dim", style: "margin-top:12px" }, "Lyset er vejledende. Planen ændres kun, når du siger ja."));
+    } else { c.appendChild(el("h3", {}, "Ugens lys")); c.appendChild(el("p", { class: "dim", style: "margin-top:6px" }, "Efter søndagens gennemgang står der grønt, gult eller rødt lys til næste uge her.")); }
+    v.appendChild(c);
+
+    v.appendChild(el("h2", {}, "Puls ved 10 km/t")); v.appendChild(hrCard(data.hrChecks || []));
+
+    v.appendChild(el("h2", {}, "Test"));
+    if (!data.tests.length) v.appendChild(el("p", { class: "dim", style: "margin:0 4px" }, "Ingen test lagt ind endnu."));
+    else {
+      var l = el("div", { class: "list" });
+      data.tests.forEach(function (x) { l.appendChild(item(x.name, dm(x.date) + " · mål " + x.target, x.result ? x.result + (x.passed === true ? " ✓" : "") : "om " + Math.max(0, Math.ceil(diff(x.date, today()) / 7)) + " uger", null, !!x.result)); });
+      v.appendChild(l);
+    }
+  }
+
+  function hrCard(pts) {
+    var c = el("div", { class: "card" });
+    if (!pts.length) { c.appendChild(el("p", { class: "dim" }, "Løb de første 10 minutter af mandagsturen på 10,0 km/t og 1 % hældning. Så måler appen pulsen i minut 5–10. Falder den over ugerne, bliver du i bedre form.")); return c; }
+    var last = pts[pts.length - 1], big = el("p", { class: "num" }), n = el("span", { class: "hero-num" }), u = el("span", { class: "unit" }, "slag/min"), sub = el("p", { class: "small dim" });
+    big.appendChild(n); big.appendChild(u); c.appendChild(big); c.appendChild(sub);
+    function pick(p) { n.textContent = p.hr; sub.textContent = dayLabel(p.date) + (p.method === "step" ? " · gennemsnit af hele trinnet" : " · minut 5–10"); }
+    pick(last);
+    if (pts.length > 1) c.appendChild(hrChart(pts, pick));
+    else c.appendChild(el("p", { style: "margin-top:12px" }, "Kurven kommer, når der er mindst to målinger."));
+    if (pts.some(function (p) { return p.method === "step"; })) c.appendChild(el("p", { class: "small dim", style: "margin-top:10px" }, (pts.length > 1 ? "Åben cirkel = g" : "G") + "ennemsnit af hele trinnet. Det kan ikke sammenlignes direkte med pulstjekket i minut 5–10."));
+    if (pts.length > 1) {
+      var d = el("details"), t = el("table", { class: "num" }); d.appendChild(el("summary", { style: "padding-bottom:0" }, "Vis alle tal"));
+      pts.slice().reverse().forEach(function (p) { var r = el("tr"); r.appendChild(el("td", {}, dayLabel(p.date))); r.appendChild(el("td", { style: "text-align:right" }, p.hr + (p.method === "step" ? " (hele trinnet)" : ""))); t.appendChild(r); });
+      d.appendChild(t); c.appendChild(d);
+    }
+    return c;
+  }
+  function svg(tag, a, text) { var e = document.createElementNS("http://www.w3.org/2000/svg", tag); Object.keys(a).forEach(function (k) { e.setAttribute(k, a[k]); }); if (text != null) e.textContent = text; return e; }
+  function hrChart(pts, pick) {
+    var W = 330, H = 170, L = 30, R = 12, T = 12, B = 24, hr = pts.map(function (p) { return p.hr; });
+    var lo = Math.floor((Math.min.apply(null, hr) - 3) / 5) * 5, hi = Math.ceil((Math.max.apply(null, hr) + 3) / 5) * 5, d0 = pts[0].date, span = Math.max(1, diff(pts[pts.length - 1].date, d0));
+    var x = function (p) { return L + 6 + (W - L - R - 12) * diff(p.date, d0) / span; }, y = function (v) { return T + (H - T - B) * (hi - v) / (hi - lo); };
+    var s = svg("svg", { viewBox: "0 0 " + W + " " + H, class: "plot num", role: "img", "aria-label": "Puls ved 10 km/t over tid" });
+    [lo, (lo + hi) / 2, hi].forEach(function (v) { s.appendChild(svg("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--line)" })); if (v % 1 === 0) s.appendChild(svg("text", { x: 0, y: y(v) + 4 }, String(v))); });
+    s.appendChild(svg("text", { x: L, y: H - 4 }, dm(d0))); s.appendChild(svg("text", { x: W - R, y: H - 4, "text-anchor": "end" }, dm(pts[pts.length - 1].date)));
+    // only like-for-like measurements are joined
+    var line = pts.filter(function (p) { return p.method !== "step"; });
+    if (line.length > 1) s.appendChild(svg("polyline", { points: line.map(function (p) { return x(p) + "," + y(p.hr); }).join(" "), fill: "none", stroke: "var(--accent)", "stroke-width": 2, "stroke-linejoin": "round" }));
+    var ring = svg("circle", { r: 9, fill: "none", stroke: "var(--text)", "stroke-width": 1.5 }); s.appendChild(ring);
+    pts.forEach(function (p) { var step = p.method === "step"; s.appendChild(svg("circle", { cx: x(p), cy: y(p.hr), r: 4.5, fill: step ? "var(--card)" : "var(--accent)", stroke: step ? "var(--accent)" : "var(--card)", "stroke-width": 2 })); });
+    function mark(p) { ring.setAttribute("cx", x(p)); ring.setAttribute("cy", y(p.hr)); pick(p); }
+    mark(pts[pts.length - 1]);
+    function near(e) { var b = s.getBoundingClientRect(), px = (e.clientX - b.left) * W / b.width; mark(pts.reduce(function (a, p) { return Math.abs(x(p) - px) < Math.abs(x(a) - px) ? p : a; })); }
+    s.addEventListener("pointerdown", near); s.addEventListener("pointermove", near);
+    return s;
+  }
+
+  // =====================================================================
+  // One run: numbers + how it felt
+  // =====================================================================
+  var RPE = ["", "Meget let", "Meget let", "Let", "Let", "Moderat", "Moderat", "Hårdt", "Hårdt", "Meget hårdt", "Alt, hvad du har"];
+  var SPOTS = ["Fod", "Akillessene", "Læg", "Skinneben", "Knæ", "Lår", "Hofte", "Ryg"];
+  function stat(val, name) { var d = el("div"); d.appendChild(el("b", {}, val)); d.appendChild(el("span", {}, name)); return d; }
+
+  function openRun(r, just) {
+    var v = $("viewNote"); v.textContent = ""; show("viewNote", just ? "Godt løbet" : "Dit løb");
+    var f = Object.assign({ rpe: r.watchRpe, legs: null, pain: null, painWhere: "", text: "" }, r.note || {});
+    var c = el("div", { class: "card" });
+    c.appendChild(el("p", { class: "small dim" }, dayLabel(r.date) + (r.indoor ? " · løbebånd" : " · ude"))); c.appendChild(el("h3", {}, TM.shortName(r.name)));
+    var s = el("div", { class: "stats num" }); s.appendChild(stat(TM.fmtKm(r.km), "km")); s.appendChild(stat(String(r.min), "min"));
+    if (r.km > 0) s.appendChild(stat(TM.fmtPace(r.km / (r.min / 60)).replace(" /km", "") || "–", "min/km")); s.appendChild(stat(r.hr ? String(Math.round(r.hr)) : "–", "puls")); c.appendChild(s);
+    if (just) c.appendChild(el("p", { class: "small dim", style: "margin-top:14px" }, "Når uret spørger, så kalibrér til " + (just.meters / 1000).toFixed(2).replace(".", ",") + " km og gem."));
+    v.appendChild(c);
+
+    var q = el("div", { class: "card" });
+    function ask(title) { var d = el("div", { class: "q" }); d.appendChild(el("div", {}, title)); q.appendChild(d); return d; }
+    function picker(box, cls, opts, get, set) {
+      var g = el("div", { class: cls });
+      opts.forEach(function (o) { var b = el("button", { type: "button", "aria-label": o[2] || o[1] }, o[1]); b.onclick = function () { set(get() === o[0] ? null : o[0]); paint(); }; b._v = o[0]; g.appendChild(b); });
+      function paint() { Array.prototype.forEach.call(g.children, function (b) { b.setAttribute("aria-pressed", String(b._v === get())); }); }
+      paint(); box.appendChild(g);
+    }
+    var a = ask("Hvor hårdt var det?"), ends = el("div", { class: "ends", "aria-live": "polite" });
+    picker(a, "pick num", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return [n, String(n), n + ", " + RPE[n]]; }), function () { return f.rpe; }, function (x) { f.rpe = x; word(); });
+    function word() { ends.textContent = ""; (f.rpe ? [RPE[f.rpe]] : ["Let", "Maks"]).forEach(function (x) { ends.appendChild(el("span", {}, x)); }); }
+    a.appendChild(ends); word();
+    if (r.watchRpe && !r.note) a.appendChild(el("p", { class: "small dim", style: "margin-top:6px" }, "Hentet fra uret. Ret det, hvis det ikke passer."));
+    var b = ask("Hvordan var benene?");
+    picker(b, "pick num", [1, 2, 3, 4, 5].map(function (n) { return [n, String(n)]; }), function () { return f.legs; }, function (x) { f.legs = x; });
+    var e2 = el("div", { class: "ends" }); e2.appendChild(el("span", {}, "Tunge")); e2.appendChild(el("span", {}, "Friske")); b.appendChild(e2);
+    var p = ask("Havde du smerter?"), more = el("div", { style: "margin-top:12px" });
+    picker(p, "pick", [["none", "Nej"], ["mild", "Lidt"], ["clear", "Ja"]], function () { return f.pain; }, function (x) { f.pain = x; pain(); });
+    p.appendChild(more);
+    function pain() {
+      more.textContent = ""; if (f.pain !== "mild" && f.pain !== "clear") return;
+      var set = f.painWhere ? f.painWhere.split(", ") : [], g = el("div", { class: "chips", role: "group", "aria-label": "Hvor gjorde det ondt?" });
+      SPOTS.forEach(function (n) { var x = el("button", { type: "button", "aria-pressed": String(set.indexOf(n) >= 0) }, n);
+        x.onclick = function () { var i = set.indexOf(n); if (i >= 0) set.splice(i, 1); else set.push(n); f.painWhere = set.join(", "); x.setAttribute("aria-pressed", String(i < 0)); }; g.appendChild(x); });
+      more.appendChild(g);
+      more.appendChild(el("p", { class: "warn" }, "Ændrer det din løbestil, eller varer det over 3 dage, så hold pause fra løb og kontakt en fysioterapeut. Ved brystsmerter, svimmelhed eller hjertebanken: stop, og kontakt læge."));
+    }
+    pain();
+    var t = ask("Noter"), ta = el("textarea", { "aria-label": "Noter", maxlength: "2000", placeholder: "For let, for hårdt, sko, vejr, søvn …" }); ta.value = f.text; ta.oninput = function () { f.text = this.value; }; t.appendChild(ta);
+    v.appendChild(q);
+    var save = el("button", { class: "primary wide", style: "margin-top:14px" }, "Gem"); v.appendChild(save);
+    if (just) { var later = el("button", { class: "link wide" }, "Senere"); later.onclick = function () { home(); }; v.appendChild(later); }
+    save.onclick = function () {
+      var n = { id: (r.note && r.note.id) || r.key, date: r.note ? r.note.date : r.date, activityId: r.activityId || undefined, sessionId: r.sessionIds[0], workoutId: r.workoutIds[0], name: r.name,
+        rpe: f.rpe, legs: f.legs, pain: f.pain, painWhere: f.pain === "mild" || f.pain === "clear" ? f.painWhere : "", text: f.text.trim(), updatedAt: new Date().toISOString() };
+      if (!hasContent(n) && !r.note) { say("Vælg mindst ét svar, eller skriv en note."); return; }
+      var all = store.get("notes." + activeId, {}); all[r.key] = n; store.set("notes." + activeId, trim(all, online() ? 60 : 400));
+      home();
+      if (!online()) { say("Noten er gemt på telefonen."); return; }
+      enqueue("notes", n.id, n);
+      flush().then(function (ok) { say(ok ? "Noten er gemt, og din coach kan læse den." : "Noten ligger på telefonen og bliver sendt, når der er forbindelse."); });
+    };
+  }
+  function trim(o, n) { var k = Object.keys(o).sort(function (a, b) { return o[a].updatedAt < o[b].updatedAt ? 1 : -1; }), r = {}; k.slice(0, n).forEach(function (x) { r[x] = o[x]; }); return r; }
+
+  // =====================================================================
+  // Navigation
+  // =====================================================================
+  var VIEWS = { viewToday: "I dag", viewPlan: "Plan", viewProgress: "Udvikling", viewNote: "Dit løb", viewOwn: "Eget pas", viewPreview: "Klar?", viewRun: "", viewSettings: "Profil" };
+  var TABS = { viewToday: renderToday, viewPlan: renderPlan, viewProgress: renderProgress };
+  var view = "viewToday", tab = "viewToday", backTo = null;
+  function show(next, title) {
+    var isTab = !!TABS[next];
+    // back from the preview of an own workout returns to the editor
+    backTo = next === "viewPreview" && view === "viewOwn" ? "viewOwn" : next === "viewPreview" && view === "viewPreview" ? backTo : null;
+    view = next; if (isTab) { tab = next; TABS[next](); }
+    Object.keys(VIEWS).forEach(function (v) { $(v).classList.toggle("hidden", v !== next); });
+    $("title").textContent = title != null ? title : VIEWS[next];
+    $("tabs").classList.toggle("hidden", !isTab || prof().source !== "intervals");
+    $("btnBack").classList.toggle("hidden", isTab || next === "viewRun");
+    $("btnSettings").classList.toggle("hidden", !isTab);
+    document.body.classList.toggle("full", !isTab); document.body.classList.toggle("running", next === "viewRun");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"), function (b) { if (b.getAttribute("data-tab") === next) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    $("btnSettings").textContent = prof().name.split(/\s+/).map(function (w) { return w.charAt(0); }).join("").slice(0, 2).toUpperCase();
+    window.scrollTo(0, 0);
+  }
+  function home() { show(tab); }
+  function refreshView() { if (TABS[view]) TABS[view](); }
+  $("btnBack").onclick = function () { if (backTo) show(backTo); else home(); };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"), function (b) { b.onclick = function () { show(b.getAttribute("data-tab")); if (Date.now() - loadedAt > 300000) load(); }; });
+
+  // =====================================================================
+  // Own workouts
+  // =====================================================================
   function renderTemplates() {
     var sel = $("tplSelect"); sel.textContent = "";
     sel.appendChild(el("option", { value: "" }, "Vælg skabelon …"));
@@ -634,44 +1182,6 @@ var TM = (function () {
     preview({ name: "Eget pas", steps: steps });
   };
 
-  var dayNames = ["søn", "man", "tir", "ons", "tor", "fre", "lør"];
-  function dayLabel(iso) {
-    var d = new Date(iso.slice(0, 10) + "T12:00:00"), t = new Date(); t.setHours(12, 0, 0, 0);
-    var diff = Math.round((d - t) / 86400000);
-    return diff === 0 ? "I dag" : diff === 1 ? "I morgen" : dayNames[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1);
-  }
-
-  var icuCtx = {};
-  function loadIcu() {
-    var p = prof(), list = $("icuList");
-    if (p.source !== "intervals") return;
-    if (!p.key) { list.textContent = ""; list.appendChild(el("div", { class: "dim small" }, "Tilføj adgangskoden under ⚙︎ for at hente dine pas.")); return; }
-    list.textContent = ""; list.appendChild(el("div", { class: "dim small" }, "Henter …"));
-    fetch("api/workouts?days=7", { headers: { "x-treadmill-key": p.key } })
-      .then(function (r) { if (r.status === 401) throw new Error("Forkert adgangskode (se ⚙︎)."); if (!r.ok) throw new Error("Kunne ikke hente pas (" + r.status + ")."); return r.json(); })
-      .then(function (data) {
-        icuCtx = { maxHr: data.maxHr, lthr: data.lthr, thresholdPace: data.thresholdPace };
-        list.textContent = "";
-        var ws = (data.workouts || []).filter(function (w) { return w.workout_doc && w.workout_doc.steps && w.workout_doc.steps.length; });
-        if (!ws.length) { list.appendChild(el("div", { class: "dim small" }, "Ingen planlagte løbepas de næste 7 dage.")); return; }
-        ws.forEach(function (w) {
-          var b = el("button", { class: "wo card" });
-          b.appendChild(el("span", { class: "small dim" }, dayLabel(w.date) + " · " + TM.fmtTime(w.workout_doc.duration || w.moving_time || 0)));
-          b.appendChild(el("b", {}, w.name));
-          b.onclick = function () { preview({ id: w.id, name: w.name, steps: TM.fromIcu(w.workout_doc, prof(), icuCtx) }); };
-          list.appendChild(b);
-        });
-      })
-      .catch(function (e) { list.textContent = ""; list.appendChild(el("div", { class: "msg" }, e.message)); });
-  }
-
-  function renderSetup() {
-    renderProfiles(); renderTemplates();
-    $("icuBlock").classList.toggle("hidden", prof().source !== "intervals");
-    loadIcu();
-    show("viewSetup");
-  }
-
   // =====================================================================
   // Preview (editable)
   // =====================================================================
@@ -680,9 +1190,8 @@ var TM = (function () {
     plan = p;
     $("pvTitle").textContent = p.name;
     var tb = $("pvRows"); tb.textContent = "";
-    var tot = 0, km = 0;
+    var tot = TM.totals(p.steps);
     p.steps.forEach(function (st, i) {
-      tot += TM.estSecs(st); km += st.meters || st.secs * st.speed / 3.6;
       var tr = el("tr");
       var name = el("td"); name.appendChild(el("div", {}, (st.rep ? st.rep + " " : "") + st.label));
       if (st.hint || st.src === "puls" || st.src === "standard")
@@ -690,7 +1199,7 @@ var TM = (function () {
       tr.appendChild(name);
       tr.appendChild(el("td", {}, TM.fmtLen(st)));
       ["speed", "incline"].forEach(function (k) {
-        var td = el("td"), inp = el("input", { type: "number", inputmode: "decimal", step: k === "speed" ? "0.1" : "0.5", value: String(st[k]) });
+        var td = el("td"), inp = el("input", { type: "number", inputmode: "decimal", "aria-label": st.label + (k === "speed" ? ", km/t" : ", hældning"), step: k === "speed" ? "0.1" : "0.5", value: String(st[k]) });
         inp.onchange = function () {
           var v = parseFloat(this.value.replace(",", "."));
           if (isNaN(v)) { this.value = st[k]; return; }
@@ -703,10 +1212,9 @@ var TM = (function () {
       });
       tb.appendChild(tr);
     });
-    $("pvSummary").textContent = p.steps.length + " trin · ca. " + TM.fmtTime(tot) + " · ca. " + (km / 1000).toFixed(1).replace(".", ",") + " km";
-    show("viewPreview");
+    $("pvSummary").textContent = p.steps.length + " trin · ca. " + Math.round(tot.secs / 60) + " min · ca. " + TM.fmtKm(tot.m / 1000) + " km";
+    renderConn(); if (view !== "viewPreview") show("viewPreview");
   }
-  $("btnBack").onclick = renderSetup;
 
   // =====================================================================
   // Run engine. Wall-clock based, so a throttled timer catches up.
@@ -736,9 +1244,10 @@ var TM = (function () {
     run = { name: plan.name, steps: plan.steps.map(function (s) { return Object.assign({}, s); }), idx: 0,
       start: now, stepStart: now, pausedInStep: 0, pausedTotal: 0, paused: false, pauseAt: 0,
       dist: 0, stepStartDist: 0, lastTick: now, beeped: {}, sent: {}, devDist0: null,
-      workoutId: plan.id || null, runner: prof().name, log: [], acc: newAcc() };
+      workoutId: plan.id || null, runner: prof().name, log: [], acc: newAcc(),
+      ck: { t: 0, sum: 0, n: 0 }, hrCheck: null };
     run.total = run.steps.reduce(function (a, s) { return a + TM.estSecs(s); }, 0);
-    show("viewRun"); keepAwake();
+    show("viewRun", run.name); keepAwake();
     if (FTMS.connected && FTMS.cp) {
       FTMS.start().then(function () { sendTargets(true); });
     } else if (!FTMS.connected) {
@@ -748,7 +1257,8 @@ var TM = (function () {
     clearInterval(ticker); ticker = setInterval(tick, 250);
     render();
   }
-  $("btnStart").onclick = startRun;
+  $("btnStart").onclick = function () { if (FTMS.connected) startRun(); else if (FTMS.dev) beltSheet(); else connect(false); };
+  $("btnStartNoBelt").onclick = startRun;
 
   // ----- per-step log: what was asked vs. what the belt actually did -----
   function newAcc() { return { n: 0, sp: 0, incN: 0, inc: 0, hrN: 0, hr: 0 }; }
@@ -774,19 +1284,18 @@ var TM = (function () {
     run.acc = newAcc();
   }
   function saveSession(r, secs) {
-    var p = prof();
     var session = {
       id: new Date(r.start).toISOString(), name: r.name, runner: r.runner, workoutId: r.workoutId,
       startedAt: new Date(r.start).toISOString(), date: new Date(r.start).toLocaleDateString("sv-SE"),
       totalSecs: Math.round(secs), meters: Math.round(r.dist), beltConnected: FTMS.connected || r.devDist0 != null,
+      hrCheck: r.hrCheck ? { hr: r.hrCheck, speed: 10, incline: 1, from: 300, to: 600 } : undefined,
       steps: r.log,
     };
     var list = store.get("sessions", []); list.unshift(session); store.set("sessions", list.slice(0, 30));
-    if (!p.key) { $("dSaved").textContent = "Loggen er gemt på telefonen."; return; }
-    $("dSaved").textContent = "Gemmer loggen …";
-    fetch("api/sessions", { method: "POST", headers: { "content-type": "application/json", "x-treadmill-key": p.key }, body: JSON.stringify(session) })
-      .then(function (res) { $("dSaved").textContent = res.ok ? "Loggen er gemt, så Claude kan sammenligne den med uret." : "Kunne ikke gemme loggen online (" + res.status + "). Den ligger på telefonen."; })
-      .catch(function () { $("dSaved").textContent = "Ingen forbindelse: loggen ligger på telefonen."; });
+    if (!online()) { say("Løbet er gemt på telefonen."); return session; }
+    enqueue("sessions", session.id, session);
+    flush().then(function (ok) { say(ok ? "Løbet er gemt." : "Løbet ligger på telefonen og bliver sendt, når der er forbindelse."); if (ok) load(); });
+    return session;
   }
 
   function advance(to, how) {
@@ -814,6 +1323,7 @@ var TM = (function () {
       run.dist += sp / 3.6 * Math.min(dt, 5);
     }
     sample();
+    if (!run.hrCheck) run.hrCheck = TM.hrCheckTick(run.ck, FTMS.connected ? L : null, Math.min(dt, 5));
     var st = cur(), el2 = stepElapsed(now);
     var left = st.meters ? (st.meters - (run.dist - run.stepStartDist)) / Math.max(st.speed / 3.6, 0.5) : st.secs - el2;
     [3, 2, 1].forEach(function (n) { if (left <= n && left > n - 1 && !run.beeped[n]) { run.beeped[n] = 1; beep(660, 120); } });
@@ -829,7 +1339,6 @@ var TM = (function () {
     var elapsed = done + Math.min(stepDone, TM.estSecs(st));
     $("rTotalElapsed").textContent = TM.fmtTime(elapsed);
     $("rTotalLeft").textContent = "−" + TM.fmtTime(run.total - elapsed);
-    $("rName").textContent = run.name;
     $("rBar").style.width = (100 * elapsed / Math.max(run.total, 1)).toFixed(1) + "%";
     $("rRep").textContent = st.rep ? (st.group ? st.group + " · " : "") + st.rep : "";
     $("rStepNo").textContent = "Trin " + (run.idx + 1) + "/" + run.steps.length;
@@ -842,7 +1351,7 @@ var TM = (function () {
     var L = FTMS.last;
     $("aSpeed").textContent = FTMS.connected && L.speed != null ? TM.fmtKmh(L.speed) : "–";
     $("aDist").textContent = (run.dist / 1000).toFixed(2).replace(".", ",") + " km";
-    $("aIncl").textContent = FTMS.connected && L.incline != null ? L.incline + " %" : "–";
+    $("aHr").textContent = FTMS.connected && L.hr ? String(L.hr) : "–";
     var nx = run.steps[run.idx + 1];
     $("rNext").textContent = nx ? "Næste: " + nx.label + " · " + TM.fmtLen(nx) + " · " + TM.fmtKmh(clampSpeed(nx.speed)) + " km/t · " + clampIncline(nx.incline) + " %" : "Sidste trin";
     $("btnPause").textContent = run.paused ? "Fortsæt" : "Pause";
@@ -882,13 +1391,10 @@ var TM = (function () {
     if (run.idx < run.steps.length) { closeStep("stopped"); run.idx = run.steps.length; }
     if (FTMS.connected && FTMS.cp) FTMS.stop();
     var secs = (Date.now() - run.start - run.pausedTotal - (run.paused ? Date.now() - run.pauseAt : 0)) / 1000;
-    $("dTime").textContent = TM.fmtTime(secs);
-    $("dDist").textContent = "Båndets distance: " + (run.dist / 1000).toFixed(2).replace(".", ",") + " km";
     var done = run; run = null; releaseAwake(); beep(880, 500);
-    saveSession(done, secs);
-    show("viewDone");
+    var s = saveSession(done, secs);
+    if (s.totalSecs < 60) home(); else openRun(runFromSession(s), s);
   }
-  $("btnDone").onclick = renderSetup;
 
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "visible" && run) { keepAwake(); tick(); sendTargets(true); }
@@ -941,17 +1447,30 @@ var TM = (function () {
       t.appendChild(tr);
     });
     f.appendChild(t);
-    show("viewSettings");
   }
-  $("btnSettings").onclick = function () { if (run) return; renderSettings(); };
-  $("btnSetCancel").onclick = renderSetup;
+  function renderProfiles() {
+    var box = $("profileChips"); box.textContent = "";
+    profiles.forEach(function (p) {
+      var b = el("button", { "aria-pressed": String(p.id === activeId) }, p.name);
+      b.onclick = function () { activeId = p.id; store.set("active", activeId); data = null; tab = "viewToday"; load(); renderProfiles(); renderSettings(); };
+      box.appendChild(b);
+    });
+  }
+  function openSettings() { if (run) return; renderProfiles(); renderSettings(); show("viewSettings"); }
+  $("btnSettings").onclick = openSettings;
   $("btnSetSave").onclick = function () {
     profiles = profiles.map(function (p) { return p.id === editing.id ? editing : p; });
-    store.set("profiles", profiles); renderSetup(); say("Gemt.");
+    store.set("profiles", profiles); data = null; tab = "viewToday"; home(); load(); say("Gemt.");
   };
 
+  window.addEventListener("online", function () { if (!run) load(); });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && !run && Date.now() - loadedAt > 300000) load();
+  });
+
   renderConn();
-  renderSetup();
+  show("viewToday");
+  load();
 })();
 </script>
 </body>

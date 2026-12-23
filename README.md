@@ -72,6 +72,9 @@ You will see a password page. Enter your `MCP_PASSWORD`. Once connected on web, 
 | `createWorkout` | Writes a structured workout, which syncs to Garmin |
 | `updateWorkout` | Edits an existing planned workout |
 | `deleteEvent` | Removes a planned workout |
+| `getTreadmillSessions` | Belt logs from the running app: target vs. actual speed and incline per step |
+| `getRunNotes` | How each run felt, written in the running app: effort, legs, pain, free text |
+| `getAppBoard` / `updateAppBoard` | Read and publish what the app shows from the coach: season plan, weekly light, tests, HR checks |
 
 ## First prompt to try
 
@@ -90,7 +93,7 @@ Then open Garmin Connect and check tomorrow's date.
 
 ## Tests
 
-`npm test` runs the unit tests for the training summary (`src/summary.ts`). Node 22.18+ needed (runs TypeScript directly).
+`npm test` runs the unit tests for the training summary, the treadmill logic and the running app's API (with an in-memory KV and a fake intervals.icu). Node 22.18+ needed (runs TypeScript directly).
 
 ## Known issues and limits
 
@@ -108,7 +111,22 @@ $0/month. Cloudflare Workers free tier covers 100,000 requests per day. Interval
 
 MIT
 
-## Treadmill control (`/treadmill/`)
+## Running app (`/treadmill/`)
+
+One small web app for the training itself, with three tabs and a treadmill button that is always in the top bar:
+
+- **I dag:** this week, today's workout with its purpose, and a start button for the belt.
+- **Plan:** every week up to the race, planned vs. done km.
+- **Udvikling:** the coach's weekly light, heart rate at 10 km/h, and test results.
+- **Per run:** effort 1-10, legs 1-5, pain and a free note. Shown right after a belt workout, and from any run in the lists.
+
+The page loads everything from `GET /treadmill/api/overview` and saves notes with `POST /treadmill/api/notes` (same `x-treadmill-key` header as below). Logs and notes made offline wait on the phone and are sent later. A watch recording and an overlapping belt log are shown as one run, with the belt's distance.
+
+The plan, reviews and notes live in the worker's KV, never in this repository. The coach publishes them with `updateAppBoard`; the app itself cannot change the plan or the calendar.
+
+The heart rate check is the average for minutes 5-10 of an unbroken stretch at 10.0 km/h and 1 %, and needs a treadmill that reports heart rate. Otherwise the coach can enter it.
+
+## Treadmill control
 
 The worker also serves a small web app at `https://<your-worker>/treadmill/` that drives a Bluetooth treadmill through the standard **FTMS** profile, the same way Runna or Zwift do: each workout step sets the belt speed and incline, with a countdown, beeps at step changes, live ±0.5 km/h and ±1 % buttons, pause and stop.
 
@@ -116,5 +134,5 @@ The worker also serves a small web app at `https://<your-worker>/treadmill/` tha
 - **Speed per step:** a speed in the step text wins (`12 kmt`, `5:00/km`, `hæld 7` or `7%` for incline). Otherwise an HR target is turned into a speed with the profile's zone table (editable under ⚙︎), and `%pace` targets use the threshold pace from intervals.icu.
 - **Browser:** needs Web Bluetooth. Chrome on Android, Mac, Windows or Linux works. On iPhone, Safari has no Web Bluetooth: open the page in the free **Bluefy** browser, and set Auto-Lock to Never while running, since iOS pauses the page when the screen locks (the belt then keeps its last speed until the page is back).
 - **Safety:** the treadmill's own stop button and safety key always work. If the treadmill refuses a command, the app shows the target so you can set it by hand.
-- Settings, profiles and templates are stored only in the browser (`localStorage`).
+- Settings, profiles and templates are stored only in the browser (`localStorage`), together with a copy of the last overview.
 - **Session logs:** when a workout ends, the page saves a log per step (target vs. measured belt speed, incline, metres, seconds, completed/skipped/stopped) on the phone and, for profiles with a key, via `POST /treadmill/api/sessions` in the worker's KV (kept ~13 months). The MCP tool `getTreadmillSessions` returns them, so Claude can compare the belt with the watch.

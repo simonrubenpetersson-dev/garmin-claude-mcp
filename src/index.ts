@@ -3,7 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import OAuthProvider from "@cloudflare/workers-oauth-provider";
 import { summarizeTraining } from "./summary";
-import { handleTreadmill, listTreadmillSessions } from "./treadmill/api";
+import { handleTreadmill, listRunNotes, listTreadmillSessions, readBoard, updateBoard } from "./treadmill/api";
 
 const BASE = "https://intervals.icu/api/v1";
 
@@ -216,6 +216,54 @@ export class MyMCP extends McpAgent {
         const rows = await listTreadmillSessions(this.env, Math.min(400, Math.max(1, days)));
         return { content: [{ type: "text", text: JSON.stringify({ count: rows.length, sessions: rows }) }] };
       },
+    );
+
+    this.server.tool(
+      "getRunNotes",
+      "The athlete's own notes per run from the running app (/treadmill/): rpe 1-10, legs 1 (heavy) to 5 (fresh), pain none/mild/clear with location, and free text. " +
+        "Each note points to its run via activityId (watch) and/or sessionId (treadmill log). Read this for the weekly review.",
+      { days: z.number().optional().describe("Days back, default 14, max 400") },
+      async ({ days = 14 }) => {
+        const rows = await listRunNotes(this.env, Math.min(400, Math.max(1, days)));
+        return { content: [{ type: "text", text: JSON.stringify({ count: rows.length, notes: rows }) }] };
+      },
+    );
+
+    this.server.tool(
+      "getAppBoard",
+      "What the running app (/treadmill/) currently shows from the coach: the season plan, weekly reviews (green/yellow/red), test goals and results, and manual heart rate checks.",
+      {},
+      async () => ({ content: [{ type: "text", text: JSON.stringify(await readBoard(this.env)) }] }),
+    );
+
+    const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+    this.server.tool(
+      "updateAppBoard",
+      "Publish coach content to the running app (/treadmill/). Pass only the parts to change; each part replaces the stored item with the same key. " +
+        "Display only: it never changes the intervals.icu calendar. Change the plan only after the athlete's OK.",
+      {
+        plan: z.object({
+          goal: z.object({ name: z.string(), date: isoDate, target: z.string().optional().describe("e.g. 'under 1:45'") }),
+          weeks: z.array(z.object({
+            n: z.number(), start: isoDate.describe("Monday of the week"), km: z.number(), label: z.string().optional().describe("e.g. 'Let uge'"),
+            sessions: z.array(z.object({ day: z.string().describe("e.g. 'Man'"), text: z.string(), kind: z.enum(["easy", "quality", "long", "test", "race"]).optional() })),
+          })).max(60),
+        }).optional().describe("The whole season plan (replaces the previous one)"),
+        review: z.object({
+          week: isoDate.describe("Monday of the week that was reviewed"),
+          light: z.enum(["green", "yellow", "red"]).describe("Advisory light for the coming week"),
+          headline: z.string().describe("One short sentence"),
+          points: z.array(z.string()).max(6).optional().describe("What the light is based on"),
+          recommendation: z.string().optional(),
+        }).optional(),
+        test: z.object({
+          id: z.string().regex(/^[\w-]{1,40}$/).describe("Stable key, e.g. '5km-uge8'"), name: z.string(), date: isoDate,
+          target: z.string().describe("e.g. 'under 21:50'"), result: z.string().optional(), passed: z.boolean().optional(),
+        }).optional(),
+        hrCheck: z.object({ date: isoDate, hr: z.number().min(60).max(220) }).optional()
+          .describe("Average HR for minutes 5-10 at 10.0 km/h, 1 %. Only needed when the belt log has no HR; overrides it for that date."),
+      },
+      async (u) => ({ content: [{ type: "text", text: JSON.stringify({ updated: await updateBoard(this.env, u) }) }] }),
     );
 
     this.server.tool(
