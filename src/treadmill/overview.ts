@@ -65,11 +65,20 @@ export function splitDescription(desc: unknown): { why: string; how: string[]; t
 // ---------- runs: watch activity + treadmill log + note = one run ----------
 
 export interface Run {
-  key: string; date: string; start: string | null; name: string; km: number | null; min: number; hr: number | null; indoor: boolean;
+  key: string; date: string; start: string | null; name: string; km: number | null; min: number; hr: number | null; maxHr: number | null; elev: number | null;
+  /** seconds in easy (Z1-Z2), moderate (Z3) and hard (Z4+) */
+  zones: [number, number, number] | null; indoor: boolean;
   activityId: string | null; sessionIds: string[]; workoutIds: number[]; watchRpe: number | null; note: RunNote | null;
 }
 
 const MIN = 60000;
+
+function zoneSecs(z: unknown): [number, number, number] | null {
+  if (!Array.isArray(z) || z.length < 4) return null;
+  const sum = (a: number, b?: number) => z.slice(a, b).reduce((t: number, x) => t + (num(x) ?? 0), 0);
+  const out: [number, number, number] = [sum(0, 2), sum(2, 3), sum(3)];
+  return out[0] + out[1] + out[2] > 0 ? out : null;
+}
 
 export function buildRuns(activities: Row[], sessions: Row[], notes: RunNote[]): Run[] {
   const free = sessions.filter((s) => (num(s.totalSecs) ?? 0) >= 60); // drops accidental starts
@@ -95,7 +104,8 @@ export function buildRuns(activities: Row[], sessions: Row[], notes: RunNote[]):
     runs.push({
       key: String(a.id), date: day(a), start: a.start_date ?? null,
       name: logs[0]?.name && logs[0].name !== "Eget pas" ? logs[0].name : a.name || "Løb",
-      km: m == null ? null : r1(m / 1000), min: Math.round((belt > 0 ? logs.reduce((t, s) => t + s.totalSecs, 0) : num(a.moving_time) ?? 0) / 60), hr: num(a.average_heartrate), indoor,
+      km: m == null ? null : r1(m / 1000), min: Math.round((belt > 0 ? logs.reduce((t, s) => t + s.totalSecs, 0) : num(a.moving_time) ?? 0) / 60), hr: num(a.average_heartrate),
+      maxHr: num(a.max_heartrate), elev: indoor || num(a.total_elevation_gain) == null ? null : Math.round(a.total_elevation_gain), zones: zoneSecs(a.icu_hr_zone_times), indoor,
       activityId: String(a.id), sessionIds: logs.map((s) => String(s.id)), workoutIds: logs.map((s) => num(s.workoutId)).filter((x): x is number => x != null),
       watchRpe: num(a.icu_rpe), note: null,
     });
@@ -107,7 +117,8 @@ export function buildRuns(activities: Row[], sessions: Row[], notes: RunNote[]):
     runs.push({
       key: String(s.id), date: String(s.date ?? s.startedAt).slice(0, 10), start: s.startedAt, name: s.name || "Løbebånd",
       km: num(s.meters) == null ? null : r1(s.meters / 1000), min: Math.round(s.totalSecs / 60),
-      hr: secs ? Math.round(hrs.reduce((t: number, x: any) => t + x.hr * x.secs, 0) / secs) : null, indoor: true,
+      hr: secs ? Math.round(hrs.reduce((t: number, x: any) => t + x.hr * x.secs, 0) / secs) : null,
+      maxHr: null, elev: null, zones: null, indoor: true,
       activityId: null, sessionIds: [String(s.id)], workoutIds: num(s.workoutId) != null ? [s.workoutId] : [], watchRpe: null, note: null,
     });
   }
@@ -177,4 +188,45 @@ export function buildHrChecks(sessions: Row[], coach: Row[]) {
   }
   for (const c of coach) put(String(c?.date ?? ""), num(c?.hr), "coach");
   return Object.values(by).sort((a, b) => (a.date < b.date ? -1 : 1));
+}
+
+// ---------- one run in detail: route, km splits and a heart rate curve from the watch streams ----------
+
+export interface RunDetail {
+  route: [number, number][]; // lat, lng
+  splits: { km: number; secs: number; m: number; hr: number | null; elev: number | null }[];
+  curve: [number, number | null, number | null][]; // metres, bpm, altitude
+}
+
+export function buildDetail(raw: unknown): RunDetail {
+  const s: Record<string, any> = {};
+  if (Array.isArray(raw)) for (const x of raw) if (x?.type) s[x.type] = x;
+  const t: number[] = s.time?.data ?? [], d: number[] = s.distance?.data ?? [], hr: number[] = s.heartrate?.data ?? [], alt: number[] = s.altitude?.data ?? [];
+  const n = Math.min(t.length, d.length);
+  const out: RunDetail = { route: [], splits: [], curve: [] };
+
+  // intervals.icu keeps latitudes in data and longitudes in data2; accept [lat, lng] pairs too
+  const ll = s.latlng, pts: [number, number][] = [];
+  for (let i = 0; i < (ll?.data?.length ?? 0); i++) {
+    const p = Array.isArray(ll.data[i]) ? ll.data[i] : [ll.data[i], ll.data2?.[i]];
+    if (Number.isFinite(p[0]) && Number.isFinite(p[1]) && (p[0] !== 0 || p[1] !== 0)) pts.push([Math.round(p[0] * 1e5) / 1e5, Math.round(p[1] * 1e5) / 1e5]);
+  }
+  const every = Math.max(1, Math.ceil(pts.length / 240));
+  out.route = pts.filter((_, i) => i % every === 0 || i === pts.length - 1);
+
+  const mean = (a: number[], i: number, j: number) => {
+    let sum = 0, k = 0;
+    for (let x = i; x < j; x++) if (Number.isFinite(a[x]) && a[x] > 0) { sum += a[x]; k++; }
+    return k ? Math.round(sum / k) : null;
+  };
+  let from = 0;
+  for (let i = 1; i < n; i++) {
+    const m = d[i] - d[from], last = i === n - 1;
+    if (d[i] < (out.splits.length + 1) * 1000 && !last) continue;
+    if (m >= 100) out.splits.push({ km: out.splits.length + 1, secs: t[i] - t[from], m: Math.round(m), hr: mean(hr, from, i + 1), elev: Number.isFinite(alt[i]) && Number.isFinite(alt[from]) ? Math.round(alt[i] - alt[from]) : null });
+    from = i;
+  }
+  const win = Math.max(1, Math.ceil(n / 120));
+  for (let i = 0; i < n; i += win) out.curve.push([Math.round(d[i]), mean(hr, i, Math.min(n, i + win)), Number.isFinite(alt[i]) ? Math.round(alt[i]) : null]);
+  return out;
 }

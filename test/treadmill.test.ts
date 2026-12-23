@@ -115,3 +115,21 @@ test("workout picture: only the hard steps are marked", () => {
   assert.deepEqual(hard([st(10, 1, 600), st(12.8, 1, 2400), st(9.5, 1, 300)]), [false, true, false]);
   assert.equal(TM.shortName("Uge 1: Bakker 6x45s"), "Bakker 6x45s");
 });
+
+test("run kind comes from the name, else from heart rate and length", () => {
+  const k = (n: string, o?: any) => TM.kind(n, o);
+  assert.deepEqual([k("Bakkeintervaller 6x45s"), k("Lang rolig tur"), k("5 km-test"), k("Rolig tur", { min: 40, hr: 175, maxHr: 190 })], ["quality", "long", "race", "easy"]);
+  assert.deepEqual([k("Løb", { min: 30, hr: 170, maxHr: 190 }), k("Løb", { min: 70, hr: 140, maxHr: 190 }), k("", { min: 30 })], ["quality", "long", "easy"]);
+});
+
+test("planned sessions are ticked off by runs of the same kind, once each", () => {
+  const m = plain(TM.matchWeek([{ kind: "easy" }, { kind: "quality" }, { kind: "easy" }], [{ id: 1, kind: "quality" }, { id: 2, kind: "easy" }, { id: 3, kind: "long" }]));
+  assert.deepEqual([m.match.map((r: any) => r && r.id), m.extra.map((r: any) => r.id)], [[2, 1, null], [3]]);
+});
+
+test("route drawing stays inside its box with north up", () => {
+  const r = plain(TM.routePath([[10, 20], [10.01, 20], [10.01, 20.01]], 300, 150, 10));
+  assert.ok(r.start[1] > r.end[1] && r.end[0] > r.start[0]);
+  for (const n of [r.start, r.end]) assert.ok(n[0] >= 10 && n[0] <= 290 && n[1] >= 10 && n[1] <= 140);
+  assert.equal(TM.routePath([[10, 20]], 300, 150, 10), null);
+});

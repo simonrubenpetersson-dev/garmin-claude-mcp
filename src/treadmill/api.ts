@@ -1,8 +1,8 @@
-// Running app: serves the page and its small API (planned runs, belt logs, run notes, overview).
+// Running app: serves the page and its small API (planned runs, belt logs, run notes, overview, one run).
 // The page (app.html) talks to the treadmill over Web Bluetooth (FTMS); this worker never touches the treadmill.
 import page from "./app.html";
 import { weekStart } from "../summary";
-import { addDays, buildHrChecks, buildRuns, buildWeeks, buildWorkouts, cleanNote, type Plan, type RunNote } from "./overview";
+import { addDays, buildDetail, buildHrChecks, buildRuns, buildWeeks, buildWorkouts, cleanNote, type Plan, type RunNote } from "./overview";
 
 const BASE = "https://intervals.icu/api/v1";
 const JSON_HDR = { "content-type": "application/json;charset=utf-8", "cache-control": "no-store" };
@@ -38,7 +38,7 @@ export async function handleTreadmill(request: Request, env: any): Promise<Respo
       },
     });
   }
-  const METHODS: Record<string, string> = { workouts: "GET", overview: "GET", sessions: "POST", notes: "POST" };
+  const METHODS: Record<string, string> = { workouts: "GET", overview: "GET", run: "GET", sessions: "POST", notes: "POST" };
   const route = path.startsWith("/treadmill/api/") ? path.slice("/treadmill/api/".length) : "";
   if (!Object.keys(METHODS).includes(route)) return path.startsWith("/treadmill/") ? new Response("Not found", { status: 404 }) : null;
 
@@ -52,6 +52,7 @@ export async function handleTreadmill(request: Request, env: any): Promise<Respo
   if (route === "sessions") return saveSession(request, env);
   if (route === "notes") return saveNote(request, env);
   if (route === "overview") return overview(env);
+  if (route === "run") return runDetail(url, env);
 
   const days = Math.min(14, Math.max(1, Number(url.searchParams.get("days")) || 7));
   const tz = env.TIMEZONE || "Europe/Copenhagen";
@@ -182,6 +183,10 @@ export async function readBoard(env: any) {
 
 // ---------- overview: everything the app shows, in one call ----------
 
+// Keeps a year of activities small; intervals.icu ignores unknown names
+const ACTIVITY_FIELDS = ["id", "type", "name", "trainer", "start_date", "start_date_local", "moving_time", "elapsed_time", "distance", "total_elevation_gain",
+  "average_heartrate", "max_heartrate", "icu_rpe", "icu_hr_zone_times"].join(",");
+
 async function overview(env: any): Promise<Response> {
   const athlete = env.INTERVALS_ATHLETE_ID;
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: env.TIMEZONE || "Europe/Copenhagen" });
@@ -190,15 +195,14 @@ async function overview(env: any): Promise<Response> {
   const safe = <T,>(what: string, p: Promise<T>, fallback: T) => p.catch((e: any) => { errors.push(`${what}: ${String(e?.message ?? e).slice(0, 120)}`); return fallback; });
 
   const board = await safe("board", readBoard(env), { plan: null, reviews: [], tests: [], hrChecks: [] });
-  // From the start of the plan, at least 4 and at most 30 weeks back
-  const planStart = board.plan?.weeks?.[0]?.start ?? monday;
-  const min = addDays(monday, -28), max = addDays(monday, -210);
-  const from = planStart < max ? max : planStart < min ? planStart : min;
+  // Twelve calendar months including this one, for the week and month totals
+  const first = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 12, 1)).toISOString().slice(0, 10);
+  const from = weekStart(first);
   const days = Math.round((Date.parse(today) - Date.parse(from)) / 86400000) + 1;
 
   const [events, activities, sports, sessions, notes] = await Promise.all([
     safe<any>("events", icu(env, `/athlete/${athlete}/events?oldest=${monday}&newest=${addDays(monday, 13)}`), []),
-    safe<any>("activities", icu(env, `/athlete/${athlete}/activities?oldest=${from}&newest=${today}`), []),
+    safe<any>("activities", icu(env, `/athlete/${athlete}/activities?oldest=${from}&newest=${today}&fields=${ACTIVITY_FIELDS}`), []),
     safe<any>("sport-settings", icu(env, `/athlete/${athlete}/sport-settings`), []),
     safe<any[]>("sessions", listTreadmillSessions(env, days, 200), []),
     safe<RunNote[]>("notes", listRunNotes(env, days), []),
@@ -214,4 +218,23 @@ async function overview(env: any): Promise<Response> {
     review: board.reviews[0] ?? null, tests: board.tests, hrChecks: buildHrChecks(sessions, board.hrChecks),
     errors,
   }), { headers: JSON_HDR });
+}
+
+// ---------- one run: route, splits and curve from the watch, steps from the belt ----------
+
+async function runDetail(url: URL, env: any): Promise<Response> {
+  const activity = url.searchParams.get("activity") ?? "", sessions = url.searchParams.getAll("session").slice(0, 5);
+  if ((activity && !/^i?\d{1,20}$/.test(activity)) || sessions.some((s) => isNaN(Date.parse(s))) || (!activity && !sessions.length)) {
+    return new Response(JSON.stringify({ error: "invalid id" }), { status: 400, headers: JSON_HDR });
+  }
+  try {
+    const [streams, ...logs] = await Promise.all([
+      activity ? icu(env, `/activity/${activity}/streams?types=time,latlng,altitude,heartrate,distance`) : null,
+      ...sessions.map((s) => env.OAUTH_KV.get(SESSION_PREFIX + new Date(s).toISOString(), "json")),
+    ]);
+    const steps = logs.flatMap((l: any) => (Array.isArray(l?.steps) ? l.steps : []));
+    return new Response(JSON.stringify({ ...buildDetail(streams), steps }), { headers: JSON_HDR });
+  } catch (e: any) {
+    return new Response(JSON.stringify({ error: String(e?.message ?? e).slice(0, 200) }), { status: 502, headers: JSON_HDR });
+  }
 }

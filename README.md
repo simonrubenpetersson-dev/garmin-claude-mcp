@@ -113,14 +113,19 @@ MIT
 
 ## Running app (`/treadmill/`)
 
-One small web app for the training itself, with three tabs and a treadmill button that is always in the top bar:
+One small web app for the training itself, with four tabs and a treadmill button that is always in the top bar:
 
-- **I dag:** this week, today's workout with its purpose, and a start button for the belt.
-- **Plan:** every week up to the race, planned vs. done km.
-- **Udvikling:** the coach's weekly light, heart rate at 10 km/h, and test results.
-- **Per run:** effort 1-10, legs 1-5, pain and a free note. Shown right after a belt workout, and from any run in the lists.
+- **I dag:** the next workout with its purpose and a start button for the belt, this week's km and days, and the latest runs with their route.
+- **Plan:** every week up to the race, planned vs. done km, with finished sessions ticked off.
+- **Løb:** total km per week and per month (12 of each), a month calendar, this year's totals, and every run.
+- **Udvikling:** the coach's weekly light, the share of easy running, heart rate at 10 km/h, and test results.
+- **Per run:** effort 1-10, legs 1-5, pain and a free note. Shown right after a belt workout, and from any run in the lists, next to the route, km splits, heart rate curve and belt steps.
 
-The page loads everything from `GET /treadmill/api/overview` and saves notes with `POST /treadmill/api/notes` (same `x-treadmill-key` header as below). Logs and notes made offline wait on the phone and are sent later. A watch recording and an overlapping belt log are shown as one run, with the belt's distance.
+The page loads everything from `GET /treadmill/api/overview` and saves notes with `POST /treadmill/api/notes` (same `x-treadmill-key` header as below). `GET /treadmill/api/run?activity=<id>&session=<start>` adds the details of one run. Routes are drawn from the watch's GPS points without a map service, so no location leaves the worker and the phone.
+
+Workouts and runs are sorted into easy, long, hard and race by their name, or by heart rate and length when the name says nothing.
+
+Logs and notes made offline wait on the phone and are sent later. A watch recording and an overlapping belt log are shown as one run, with the belt's distance.
 
 The plan, reviews and notes live in the worker's KV, never in this repository. The coach publishes them with `updateAppBoard`; the app itself cannot change the plan or the calendar.
 
