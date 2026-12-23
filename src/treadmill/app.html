@@ -10,26 +10,33 @@
 <title>Løb</title>
 <style>
   :root {
-    --bg: #f5f5f6; --card: #fff; --line: #e4e5e8; --fill: #eeeff1; --text: #111214; --dim: #666b74;
-    --accent: #2f5bea; --track: #ccd7fb; --on-ink: #fff;
-    --green: #17804a; --yellow: #a86a00; --red: #cc3232; --radius: 18px;
+    --bg: #f2f2f4; --card: #fff; --line: #e6e7ea; --fill: #ededf0; --text: #0f1012; --dim: #666a73;
+    --track: #dcdde2; --on-ink: #fff; --focus: #257de0;
+    /* workout kinds: the same colour everywhere, always next to a word */
+    --easy: #008f74; --quality: #dd4f0c; --long: #2f7fe6; --race: #0f1012;
+    --green: #17804a; --yellow: #e0a000; --red: #cc3232; --radius: 20px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0c0d0f; --card: #17191c; --line: #292c31; --fill: #23262a; --text: #f3f4f5; --dim: #9ba0a9;
-      --accent: #6f8ffa; --track: #2c3a6b; --on-ink: #0c0d0f;
+      --bg: #0b0c0e; --card: #17181b; --line: #2a2c31; --fill: #25272c; --text: #f5f5f6; --dim: #9ca0a9;
+      --track: #33363d; --on-ink: #0b0c0e; --focus: #338ced;
+      --easy: #00a888; --quality: #ec6a28; --long: #338ced; --race: #f5f5f6;
       --green: #45c281; --yellow: #f0b03f; --red: #ff6f6f;
     }
   }
+  .k-easy { --k: var(--easy); --g: linear-gradient(150deg, #00594a, #00917a); }
+  .k-quality { --k: var(--quality); --g: linear-gradient(150deg, #a32503, #e2570f); }
+  .k-long { --k: var(--long); --g: linear-gradient(150deg, #123f86, #257de0); }
+  .k-race { --k: var(--race); --g: linear-gradient(150deg, #101114, #43464e); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--bg); color: var(--text);
     font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
   body { padding: 0 16px calc(96px + env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
   body.full { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
-  h1 { font-size: 28px; line-height: 1.15; margin: 0; letter-spacing: -.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  h1 { font-size: 30px; line-height: 1.15; margin: 0; letter-spacing: -.8px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   body.running h1 { font-size: 19px; letter-spacing: -.2px; }
-  h2 { font-size: 17px; font-weight: 650; margin: 28px 0 10px; letter-spacing: -.1px; }
-  h3 { font-size: 22px; line-height: 1.2; font-weight: 700; margin: 2px 0 0; letter-spacing: -.3px; }
+  h2 { font-size: 20px; font-weight: 750; margin: 30px 0 12px; letter-spacing: -.4px; }
+  h3 { font-size: 22px; line-height: 1.2; font-weight: 750; margin: 2px 0 0; letter-spacing: -.3px; }
   p { margin: 0; }
   .num { font-variant-numeric: tabular-nums; }
   .row { display: flex; gap: 8px; align-items: center; }
@@ -39,23 +46,23 @@
   .card + .card { margin-top: 10px; }
   .dim { color: var(--dim); }
   .small { font-size: 14px; }
-  .accent { color: var(--accent); }
+  
   .hidden { display: none !important; }
   button, select, input, textarea { font: inherit; color: inherit; }
   button { background: var(--fill); border: 0; border-radius: 14px; padding: 13px 16px; cursor: pointer; font-weight: 600; touch-action: manipulation; }
   button:active { opacity: .7; }
   button:disabled { opacity: .4; }
-  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   button.primary { background: var(--text); color: var(--on-ink); }
   button.danger { background: var(--red); color: var(--on-ink); }
   button.wide { width: 100%; padding: 16px; }
-  button.link { background: none; padding: 10px 0; color: var(--accent); }
+  button.link { background: none; padding: 10px 0; color: var(--text); }
   button.icon { background: none; padding: 0; width: 44px; height: 44px; margin-left: -12px; display: grid; place-items: center; }
   input, select, textarea { background: var(--fill); border: 0; border-radius: 12px; padding: 12px; width: 100%; }
   textarea { min-height: 96px; resize: vertical; display: block; }
   ::placeholder { color: var(--dim); opacity: 1; }
   label, .lbl { display: block; font-size: 14px; color: var(--dim); margin: 14px 0 6px; }
-  details > summary { cursor: pointer; list-style: none; color: var(--accent); font-weight: 600; font-size: 15px; padding: 10px 0; }
+  details > summary { cursor: pointer; list-style: none; font-weight: 650; font-size: 15px; padding: 12px 0; }
   details > summary::-webkit-details-marker { display: none; }
   svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; }
 
@@ -70,51 +77,102 @@
 
   nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--card); border-top: 1px solid var(--line);
     padding: 6px 16px calc(6px + env(safe-area-inset-bottom)); display: flex; justify-content: center; }
-  nav button { background: none; flex: 1; max-width: 170px; padding: 6px 0; font-size: 12px; color: var(--dim); display: grid; justify-items: center; gap: 2px; }
+  nav button { background: none; flex: 1; max-width: 140px; padding: 6px 0; font-size: 12px; color: var(--dim); display: grid; justify-items: center; gap: 2px; }
   nav button[aria-current=page] { color: var(--text); }
 
-  /* today */
-  .days { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; margin: 6px 0 14px; }
+  /* hero: the coloured workout card */
+  .hero { background: var(--g); color: #fff; border-radius: 24px; padding: 20px; position: relative; display: block; width: 100%; text-align: left; font-weight: 400; }
+  .hero .eyebrow { font-size: 14px; font-weight: 650; opacity: .92; }
+  .hero .name { font-size: 30px; line-height: 1.1; font-weight: 800; letter-spacing: -.8px; margin-top: 4px; overflow-wrap: anywhere; }
+  .hero .cta { display: block; background: #fff; color: #0f1012; border-radius: 14px; padding: 15px; text-align: center; font-weight: 700; margin-top: 18px; }
+  .nums { display: flex; gap: 26px; margin-top: 16px; }
+  .nums b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -.6px; line-height: 1.1; }
+  .nums span { font-size: 13px; opacity: .85; }
+  .shape { display: flex; align-items: flex-end; gap: 2px; height: 72px; margin-top: 18px; }
+  .shape i { background: rgba(255, 255, 255, .38); border-radius: 4px 4px 0 0; min-width: 2px; }
+  .shape i.hard { background: #fff; }
+  .how { margin: 0; padding: 0; list-style: none; counter-reset: h; }
+  .how li { position: relative; padding: 0 0 14px 38px; counter-increment: h; }
+  .how li::before { content: counter(h); position: absolute; left: 0; top: -1px; width: 26px; height: 26px; border-radius: 50%; background: var(--fill); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+  .how li:last-child { padding-bottom: 0; }
+
+  /* week */
+  .totals { display: flex; justify-content: space-between; align-items: flex-end; }
+  .huge { font-size: 48px; font-weight: 800; letter-spacing: -2px; line-height: 1; }
+  .huge small { font-size: 20px; font-weight: 700; letter-spacing: -.3px; margin-left: 4px; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; margin: 18px -6px 0; }
   .days span { display: block; font-size: 12px; color: var(--dim); }
-  .days i { font-style: normal; font-size: 15px; font-weight: 600; width: 36px; height: 36px; margin: 4px auto 0; border-radius: 50%; display: grid; place-items: center; border: 2px solid transparent; }
-  .days .plan i { border-color: var(--track); }
-  .days .done i { background: var(--accent); color: var(--on-ink); }
-  .days .today span { color: var(--text); font-weight: 700; }
-  .bar { height: 6px; background: var(--track); border-radius: 3px; overflow: hidden; }
-  .bar > div { height: 100%; background: var(--accent); width: 0; border-radius: 3px; }
-  .shape { display: flex; align-items: flex-end; gap: 2px; height: 56px; margin: 18px 0; }
-  .shape i { background: var(--track); border-radius: 3px 3px 0 0; min-width: 2px; }
-  .shape i.hard { background: var(--accent); }
-  .how { margin: 0 0 6px; padding-left: 20px; }
-  .how li { margin: 8px 0; padding-left: 4px; }
+  .days i { font-style: normal; font-size: 14px; font-weight: 700; width: 36px; height: 36px; margin: 5px auto 0; border-radius: 50%; display: grid; place-items: center; border: 2px solid transparent; color: var(--dim); }
+  .days .plan i { border: 2px dashed var(--k); color: var(--text); }
+  .days .done i { background: var(--k); color: #fff; }
+  .days .done.k-race i { color: var(--on-ink); }
+  .days .today span { color: var(--text); font-weight: 800; }
+  .bar { height: 8px; background: var(--track); border-radius: 4px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--text); width: 0; border-radius: 4px; }
+
   .list { background: var(--card); border-radius: var(--radius); overflow: hidden; }
   .item { width: 100%; text-align: left; background: none; border-radius: 0; padding: 14px 18px; display: flex; gap: 12px; align-items: center; font-weight: 400; position: relative; }
   .item + .item::before { content: ""; position: absolute; top: 0; left: 18px; right: 0; height: 1px; background: var(--line); }
-  .item b { display: block; font-weight: 600; overflow-wrap: anywhere; }
-  .tag { font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .item b { display: block; font-weight: 650; overflow-wrap: anywhere; }
+  .item .pip { width: 5px; align-self: stretch; border-radius: 3px; background: var(--k); flex: none; }
+  .tag { font-size: 14px; font-weight: 650; white-space: nowrap; }
+  .tag.do { background: var(--fill); border-radius: 999px; padding: 6px 12px; }
+  .kind { font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+  .kind::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--k); }
 
-  /* plan */
-  .legend { display: flex; gap: 16px; font-size: 13px; color: var(--dim); }
-  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 6px; background: var(--track); }
-  .legend i.d { background: var(--accent); }
-  .weeks { display: flex; height: 132px; margin: 14px -2px 0; border-bottom: 1px solid var(--line); }
-  .weeks button { flex: 1; min-width: 0; padding: 0 2px; background: none; border-radius: 0; display: flex; align-items: flex-end; height: 100%; }
-  .weeks .p { flex: 1; background: var(--track); border-radius: 4px 4px 0 0; position: relative; }
-  .weeks .d { position: absolute; left: 0; right: 0; bottom: 0; background: var(--accent); border-radius: 4px 4px 0 0; }
-  .weeks .now .p { outline: 2px solid var(--text); outline-offset: 1px; }
-  .ticks { display: flex; margin: 6px -2px 0; font-size: 12px; color: var(--dim); }
-  .ticks span { flex: 1; min-width: 0; text-align: center; white-space: nowrap; display: flex; justify-content: center; }
-  .wk { position: relative; }
-  .wk + .wk { border-top: 1px solid var(--line); }
-  .wk > summary { display: flex; gap: 12px; align-items: center; padding: 14px 18px; color: var(--text); font-weight: 400; font-size: 16px; }
-  .wk[open] > summary { padding-bottom: 6px; }
-  .wk .in { padding: 0 18px 14px; }
-  .sess { display: grid; grid-template-columns: 44px 1fr; gap: 4px 8px; padding: 6px 0; }
+  /* feed */
+  .post { background: var(--card); border-radius: var(--radius); overflow: hidden; width: 100%; padding: 0; text-align: left; font-weight: 400; display: block; }
+  .post + .post { margin-top: 12px; }
+  .post .in { padding: 16px 18px; }
+  .post h3 { font-size: 19px; margin-top: 4px; }
+  .post .nums { margin-top: 12px; gap: 28px; }
+  .post .nums b { font-size: 20px; } .post .nums span { color: var(--dim); opacity: 1; }
+  .map { display: block; width: 100%; background: var(--fill); }
+  .post .foot { border-top: 1px solid var(--line); padding: 12px 18px; font-size: 14px; font-weight: 650; display: flex; justify-content: space-between; gap: 10px; }
+
+  /* km overview and season */
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--track); border-radius: 12px; padding: 3px; margin-bottom: 12px; }
+  .seg button { background: none; padding: 8px; border-radius: 10px; font-size: 15px; }
+  .seg button[aria-pressed=true] { background: var(--card); }
+  .legend { display: flex; gap: 14px; font-size: 13px; color: var(--dim); flex-wrap: wrap; }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 6px; background: var(--k, var(--track)); }
+  .bars { display: flex; height: 150px; margin: 20px -3px 0; }
+  .bars button { flex: 1; min-width: 0; padding: 0 2px; background: none; border-radius: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+  .bars .v { font-size: 12px; font-weight: 700; color: var(--dim); margin-bottom: 4px; line-height: 1; white-space: nowrap; }
+  .bars .on .v { color: var(--text); }
+  .bars .p { width: 100%; max-width: 30px; border-radius: 6px 6px 0 0; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; min-height: 3px; background: var(--track); gap: 2px; }
+  .bars .p i { display: block; background: var(--k); min-height: 2px; }
+  .bars .p { opacity: .45; } .bars .on .p { opacity: 1; }
+  .ticks { display: flex; margin: 8px -3px 0; font-size: 12px; color: var(--dim); }
+  .ticks span { flex: 1; min-width: 0; white-space: nowrap; display: flex; justify-content: center; }
+  .ticks .on { color: var(--text); font-weight: 800; }
+  .season { height: 110px; } .season .p { max-width: none; border-radius: 4px 4px 0 0; } .season.bars button { padding: 0 1.5px; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 6px 0; margin-top: 14px; }
+  .cal span { font-size: 12px; color: var(--dim); }
+  .cal i { font-style: normal; font-size: 13px; width: 38px; height: 38px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; color: var(--dim); }
+  .cal .r { background: var(--k); color: #fff; font-weight: 750; } .cal .r.k-race { color: var(--on-ink); }
+  .cal .t { box-shadow: inset 0 0 0 2px var(--text); }
+  .step { display: flex; align-items: center; justify-content: space-between; margin: 26px 0 12px; }
+  .step h2 { margin: 0; } .step button { width: 44px; height: 44px; padding: 0; background: var(--card); border-radius: 50%; display: grid; place-items: center; }
+  .sess { background: var(--card); border-radius: 18px; padding: 14px 16px; display: flex; gap: 14px; align-items: center; width: 100%; text-align: left; font-weight: 400; margin-top: 8px; }
+  .sess .d { width: 48px; font-size: 14px; font-weight: 700; color: var(--dim); }
+  .sess .pip { width: 5px; align-self: stretch; border-radius: 3px; background: var(--k); }
+  .sess .ok { width: 26px; height: 26px; border-radius: 50%; background: var(--k); color: #fff; display: grid; place-items: center; }
+  .sess .ok svg { width: 16px; height: 16px; stroke-width: 3; }
+
+  /* one run */
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 10px; margin-top: 18px; }
+  .grid3 b { display: block; font-size: 25px; font-weight: 800; letter-spacing: -.7px; line-height: 1.1; }
+  .grid3 span { font-size: 13px; color: var(--dim); }
+  .splits { display: grid; gap: 6px; font-size: 15px; }
+  .splits div { display: grid; grid-template-columns: 34px 46px 1fr 38px; gap: 8px; align-items: center; }
+  .splits .h { font-size: 13px; color: var(--dim); }
+  .splits u { height: 18px; border-radius: 5px; background: var(--k); display: block; }
+  .splits em { font-style: normal; text-align: right; }
+  .mix { display: flex; gap: 2px; height: 16px; border-radius: 6px; overflow: hidden; margin: 14px 0 12px; }
+  .mix i { background: var(--k); min-width: 2px; }
 
   /* note form */
-  .stats { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 8px; margin-top: 16px; }
-  .stats b { display: block; font-size: 22px; letter-spacing: -.4px; line-height: 1.2; }
-  .stats span { font-size: 13px; color: var(--dim); }
   .pick { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
   .pick button { padding: 0; height: 46px; border-radius: 12px; min-width: 0; }
   .pick button[aria-pressed=true], .chips button[aria-pressed=true] { background: var(--text); color: var(--on-ink); }
@@ -127,11 +185,11 @@
 
   /* progress */
   .light { display: flex; gap: 12px; align-items: center; }
-  .light i { width: 22px; height: 22px; border-radius: 50%; flex: none; background: var(--c); }
+  .light i { width: 40px; height: 40px; border-radius: 50%; flex: none; background: var(--c); box-shadow: 0 0 0 8px color-mix(in srgb, var(--c) 18%, transparent); margin: 8px; }
   ul.pts { margin: 12px 0 0; padding-left: 20px; } ul.pts li { margin: 4px 0; }
   .plot { width: 100%; height: auto; display: block; margin-top: 10px; touch-action: pan-y; }
   .plot text { font-size: 12px; fill: var(--dim); }
-  .hero-num { font-size: 40px; font-weight: 700; letter-spacing: -1px; line-height: 1.1; }
+  .hero-num { font-size: 48px; font-weight: 800; letter-spacing: -1px; line-height: 1.1; }
 
   table { width: 100%; border-collapse: collapse; font-size: 15px; }
   td, th { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: left; }
@@ -140,10 +198,10 @@
   td input { padding: 8px 6px; width: 64px; text-align: right; }
 
   /* running */
-  .step-label { font-size: 24px; font-weight: 700; margin-top: 4px; letter-spacing: -.3px; }
-  .count { font-size: 76px; font-weight: 700; line-height: 1.05; letter-spacing: -3px; margin: 4px 0; }
+  .step-label { font-size: 26px; font-weight: 800; margin-top: 4px; letter-spacing: -.3px; }
+  .count { font-size: 84px; font-weight: 800; line-height: 1.05; letter-spacing: -3px; margin: 4px 0; }
   .targets { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
-  .big { font-size: 40px; font-weight: 700; line-height: 1.05; letter-spacing: -1px; }
+  .big { font-size: 42px; font-weight: 800; line-height: 1.05; letter-spacing: -1px; }
   .unit { font-size: 16px; font-weight: 600; color: var(--dim); margin-left: 3px; letter-spacing: 0; }
   .adj { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
   .adj button { padding: 16px 0; font-size: 18px; }
@@ -152,10 +210,18 @@
   .ctrl { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 10px -16px 0; /* always in reach, also on small phones */
     position: sticky; bottom: 0; background: var(--bg); padding: 8px 16px calc(12px + env(safe-area-inset-bottom)); }
   .ctrl button { padding: 18px 0; }
-  body.running { padding-bottom: 0; }
+  body.running { padding-bottom: 0; --card: rgba(255, 255, 255, .12); --fill: rgba(255, 255, 255, .16); --text: #fff; --dim: rgba(255, 255, 255, .82); --on-ink: #0f1012; --green: #7dffbe; color: #fff; }
+  body.running.k-easy { --bg: #00594a; } body.running.k-quality { --bg: #b53104; }
+  body.running, body.running header, body.running .ctrl { background: var(--bg); transition: background .5s; }
+  body.running .ctrl button.danger { background: #fff; color: #b3140f; }
+  body.running .shape { height: 48px; margin: 6px 0 14px; } body.running .shape i { opacity: .45; } body.running .shape i.past { opacity: 1; }
+  body.running .shape i.cur { opacity: 1; outline: 2px solid #fff; outline-offset: 1px; }
   body.running .card { padding: 14px 18px; }
   .flash { animation: flash .6s ease-out 2; }
-  @keyframes flash { 50% { background: var(--track); } }
+  @keyframes flash { 50% { background: rgba(255, 255, 255, .4); } }
+
+  .dock { position: sticky; bottom: 0; background: var(--bg); margin: 0 -16px calc(-24px - env(safe-area-inset-bottom)); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+  .dock .primary { padding: 18px; font-size: 17px; }
 
   /* toast + belt sheet */
   #msg { position: fixed; left: 16px; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 8; max-width: 528px; margin: 0 auto;
@@ -166,6 +232,7 @@
   .scrim { position: fixed; inset: 0; z-index: 10; background: rgba(0, 0, 0, .45); display: flex; align-items: flex-end; justify-content: center; }
   .sheet { background: var(--card); width: 100%; max-width: 560px; border-radius: 24px 24px 0 0; padding: 24px 20px calc(20px + env(safe-area-inset-bottom)); }
   .sheet button { margin-top: 10px; }
+  body.running .sheet { background: var(--bg); }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
 </head>
@@ -183,6 +250,7 @@
 
 <section id="viewToday"></section>
 <section id="viewPlan" class="hidden"></section>
+<section id="viewRuns" class="hidden"></section>
 <section id="viewProgress" class="hidden"></section>
 <section id="viewNote" class="hidden"></section>
 
@@ -200,20 +268,23 @@
 
 <!-- ============ GENNEMSE ============ -->
 <section id="viewPreview" class="hidden">
-  <h3 id="pvTitle"></h3>
-  <p class="dim" id="pvSummary" style="margin:4px 0 14px"></p>
-  <button id="btnStart" class="primary wide">Start pas</button>
-  <button id="btnStartNoBelt" class="link wide">Start uden bånd</button>
-  <div class="card" style="margin-top:8px">
+  <div id="pvHero"></div>
+  <div class="card" id="pvWhy" style="margin-top:12px"></div>
+  <h2>Trin på båndet</h2>
+  <div class="card">
     <table class="num"><thead><tr><th>Trin</th><th>Længde</th><th>km/t</th><th>%</th></tr></thead><tbody id="pvRows"></tbody></table>
   </div>
   <p class="small dim" style="margin:12px 4px">Tryk på et tal for at rette det. Det gælder kun dette pas. Start også løbebånds-aktiviteten på uret, så puls bliver gemt.</p>
+  <div class="dock">
+    <button id="btnStart" class="primary wide">Start pas</button>
+    <button id="btnStartNoBelt" class="link wide">Start uden bånd</button>
+  </div>
 </section>
 
 <!-- ============ KØRER ============ -->
 <section id="viewRun" class="hidden">
   <div class="row between small dim num"><span id="rTotalElapsed">0:00</span><span id="rTotalLeft">0:00</span></div>
-  <div class="bar" style="margin:6px 0 14px"><div id="rBar"></div></div>
+  <div class="shape" id="rShape" aria-hidden="true"></div>
 
   <div class="card" id="rCard">
     <div class="row between small dim"><span id="rRep"></span><span id="rStepNo"></span></div>
@@ -257,6 +328,7 @@
 <nav id="tabs" aria-label="Faner">
   <button data-tab="viewToday"><svg class="i" viewBox="0 0 24 24"><circle cx="15" cy="4.5" r="1.8"/><path d="M6 11l3.5-3 4 .5 2 3.5 3 .8M13 9l-2.5 5 3.5 2.5V21M10 15l-1.5 2.5H5"/></svg>I dag</button>
   <button data-tab="viewPlan"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg>Plan</button>
+  <button data-tab="viewRuns"><svg class="i" viewBox="0 0 24 24"><path d="M5 20v-6M10 20V9M15 20v-8M20 20V4"/></svg>Løb</button>
   <button data-tab="viewProgress"><svg class="i" viewBox="0 0 24 24"><path d="M4 17l5-5.5 4 3L20 7M15.5 7H20v4.5"/></svg>Udvikling</button>
 </nav>
 
@@ -475,9 +547,41 @@ var TM = (function () {
     return steps.map(function (s, i) { return { w: Math.max(1, estSecs(s)), h: hi > lo ? 0.3 + 0.7 * (eff[i] - lo) / (hi - lo) : 0.5, hard: eff[i] >= easy * 1.12 }; });
   }
 
+  // What sort of run is it? The name decides; without a telling name heart rate and length do. o: { min, hr, maxHr }
+  function kind(name, o) {
+    var n = String(name || "").toLowerCase(); o = o || {};
+    if (/\btest\b|\brace\b|marathon|maraton|\d+ ?km-løb|simulation/.test(n)) return "race";
+    if (/bakke|interval|tærskel|tempo|sprint|fartleg|hurtig|\bz[45]\b|\d+ ?[x×] ?\d+/.test(n)) return "quality";
+    if (/lang/.test(n)) return "long";
+    if (!/rolig|\bz2\b|restitution/.test(n) && o.hr && o.hr >= 0.81 * (o.maxHr || 190)) return "quality";
+    return o.min >= 60 ? "long" : "easy";
+  }
+
+  // Greedy match of a week's planned sessions with its runs: same kind first, then the rest of the easy ones by length
+  function matchWeek(sessions, runs) {
+    var left = runs.slice(), out = sessions.map(function () { return null; });
+    sessions.forEach(function (s, i) {
+      var k = s.kind === "test" ? "race" : s.kind || "easy";
+      var j = left.findIndex(function (r) { return r.kind === k; });
+      if (j >= 0) out[i] = left.splice(j, 1)[0];
+    });
+    return { match: out, extra: left };
+  }
+
+  // GPS points -> SVG path inside w x h (pad on every side), north up, true proportions
+  function routePath(pts, w, h, pad) {
+    if (!pts || pts.length < 2) return null;
+    var c = Math.cos(pts[0][0] * Math.PI / 180), xs = pts.map(function (p) { return p[1] * c; }), ys = pts.map(function (p) { return -p[0]; });
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    var k = Math.min((w - 2 * pad) / Math.max(x1 - x0, 1e-6), (h - 2 * pad) / Math.max(y1 - y0, 1e-6));
+    var ox = (w - (x1 - x0) * k) / 2, oy = (h - (y1 - y0) * k) / 2;
+    var q = pts.map(function (_, i) { return [round1(ox + (xs[i] - x0) * k), round1(oy + (ys[i] - y0) * k)]; });
+    return { d: "M" + q.map(function (p) { return p.join(" "); }).join("L"), start: q[0], end: q[q.length - 1] };
+  }
+
   return { parseSpeed: parseSpeed, parseIncline: parseIncline, fromIcu: fromIcu, parseText: parseText,
     parseTreadmillData: parseTreadmillData, zoneForPct: zoneForPct, fmtTime: fmtTime, fmtKmh: fmtKmh,
-    fmtPace: fmtPace, fmtLen: fmtLen, estSecs: estSecs, hrCheckTick: hrCheckTick, fmtKm: fmtKm, shortName: shortName, totals: totals, shape: shape, clamp: clamp, round1: round1 };
+    fmtPace: fmtPace, fmtLen: fmtLen, estSecs: estSecs, hrCheckTick: hrCheckTick, fmtKm: fmtKm, shortName: shortName, totals: totals, shape: shape, kind: kind, matchWeek: matchWeek, routePath: routePath, clamp: clamp, round1: round1 };
 })();
 </script>
 
@@ -813,19 +917,41 @@ var TM = (function () {
     var notes = store.get("notes." + activeId, {});
     list = list.map(function (r) {
       var n = [r.key].concat(r.sessionIds).map(function (k) { return notes[k]; }).filter(Boolean)[0];
-      return n && (!r.note || n.updatedAt > r.note.updatedAt) ? Object.assign({}, r, { note: hasContent(n) ? n : null }) : r;
+      return Object.assign({}, r, { kind: TM.kind(r.name, { min: r.min, hr: r.hr, maxHr: data && data.maxHr || p.maxHr }) },
+        n && (!r.note || n.updatedAt > r.note.updatedAt) ? { note: hasContent(n) ? n : null } : {});
     });
     return list.sort(function (a, b) { return (a.start || a.date) < (b.start || b.date) ? 1 : -1; });
   }
   function runFromSession(s) {
     var t = 0, h = 0; s.steps.forEach(function (x) { if (x.hr) { t += x.secs; h += x.hr * x.secs; } });
     return { key: s.id, date: s.date, start: s.startedAt, name: s.name, km: Math.round(s.meters / 100) / 10, min: Math.round(s.totalSecs / 60),
-      hr: t ? Math.round(h / t) : null, indoor: true, activityId: null, sessionIds: [s.id], workoutIds: s.workoutId ? [s.workoutId] : [], watchRpe: null, note: null };
+      hr: t ? Math.round(h / t) : null, maxHr: null, elev: null, zones: null, indoor: true, activityId: null, sessionIds: [s.id], workoutIds: s.workoutId ? [s.workoutId] : [], watchRpe: null, note: null };
   }
   function hasContent(n) { return !!n && (n.rpe != null || n.legs != null || n.pain != null || !!n.text); }
 
+  // Route, splits and curve of one run, kept on the phone (a finished run does not change)
+  var details = {};
+  function detail(r) {
+    var id = r.key; if (details[id]) return details[id];
+    var kept = store.get("runs." + activeId, []), hit = kept.find(function (x) { return x.id === id && x.n === r.sessionIds.length; });
+    if (hit) return details[id] = Promise.resolve(hit.d);
+    if (!online()) { var s = store.get("sessions", []).find(function (x) { return x.id === id; }); return Promise.resolve({ route: [], splits: [], curve: [], steps: s ? s.steps : [] }); }
+    var q = (r.activityId ? ["activity=" + encodeURIComponent(r.activityId)] : []).concat(r.sessionIds.map(function (x) { return "session=" + encodeURIComponent(x); })).join("&"), who = activeId;
+    return details[id] = fetch("api/run?" + q, { headers: { "x-treadmill-key": prof().key } })
+      .then(function (x) { if (!x.ok) throw new Error(String(x.status)); return x.json(); })
+      .then(function (d) {
+        if (r.activityId) { // before the watch has synced there is more to come
+          kept = store.get("runs." + who, []).filter(function (x) { return x.id !== id; }); kept.unshift({ id: id, n: r.sessionIds.length, d: d });
+          try { store.set("runs." + who, kept.slice(0, 25)); } catch (e) { /* storage full: just fetch again next time */ }
+        }
+        return d;
+      })
+      .catch(function (e) { delete details[id]; throw e; });
+  }
+
   // ---------- dates ----------
   var DAYS = ["søndag", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag"];
+  var MONTH = ["januar", "februar", "marts", "april", "maj", "juni", "juli", "august", "september", "oktober", "november", "december"];
   var MONTHS = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
   function at(iso) { return new Date(iso.slice(0, 10) + "T12:00:00"); }
   function isoOf(d) { return d.toLocaleDateString("sv-SE"); }
@@ -845,7 +971,7 @@ var TM = (function () {
   // =====================================================================
   function steps(w) { return TM.fromIcu(w.workout_doc, prof(), data || {}); }
   function hasSteps(w) { return !!(w.workout_doc && w.workout_doc.steps && w.workout_doc.steps.length); }
-  function openWorkout(w) { preview({ id: w.id, name: TM.shortName(w.name), steps: steps(w) }); }
+  function openWorkout(w) { preview({ id: w.id, name: TM.shortName(w.name), steps: steps(w), why: w.why, how: w.how, tip: w.tip, date: w.date }); }
 
   function emptyCard(title, text, btn, fn) {
     var c = el("div", { class: "card" }); c.appendChild(el("h3", {}, title)); c.appendChild(el("p", { class: "dim", style: "margin-top:6px" }, text));
@@ -860,64 +986,67 @@ var TM = (function () {
     return false;
   }
 
-  function weekStrip(list) {
-    var box = el("div"), t = today(), m = monday(t), wk = (data.weeks || []).find(function (w) { return w.start === m; });
-    box.appendChild(el("p", { class: "dim small", style: "margin:0 4px 12px" },
-      cap(DAYS[at(t).getDay()]) + " " + dm(t) + (wk && wk.n ? " · Uge " + wk.n + " af " + data.weeks[data.weeks.length - 1].n : "")));
-    var c = el("div", { class: "card" }), g = el("div", { class: "days num" });
+  var KIND = { easy: "Rolig", quality: "Hård", long: "Lang", race: "Test/løb" };
+  function kindTag(k, text) { return el("span", { class: "kind k-" + k }, text || KIND[k]); }
+  function nums(list) { var n = el("div", { class: "nums num" }); list.filter(Boolean).forEach(function (x) { var d = el("div"); d.appendChild(el("b", {}, x[0])); d.appendChild(el("span", {}, x[1])); n.appendChild(d); }); return n; }
+  function dur(min) { return min < 60 ? min + " min" : Math.floor(min / 60) + " t " + String(min % 60).padStart(2, "0") + " min"; }
+  function durPair(min) { return min < 60 ? [String(min), "min"] : [Math.floor(min / 60) + ":" + String(min % 60).padStart(2, "0"), "timer"]; }
+  function pace(r) { return r.km > 0 && r.min > 0 ? TM.fmtPace(r.km / (r.min / 60)).replace(" /km", "") : "–"; }
+  function huge(val, unit) { var h = el("div", { class: "huge num" }, val); h.appendChild(el("small", {}, unit)); return h; }
+  function wkind(w) { return TM.kind(w.name, { min: Math.round((w.moving_time || 0) / 60) }); }
+
+  function weekCard(list) {
+    var t = today(), m = monday(t), wk = (data.weeks || []).find(function (w) { return w.start === m; }), km = weekKm(list, m);
+    var c = el("button", { class: "post", style: "padding:18px" }); c.onclick = function () { mode = "week"; sel = 0; show("viewRuns"); };
+    var a = el("div", { class: "totals" }); a.appendChild(huge(TM.fmtKm(km), "km"));
+    if (wk && wk.km) a.appendChild(el("span", { class: "dim num" }, "af " + wk.km + " km")); c.appendChild(a);
+    if (wk && wk.km) { var b = el("div", { class: "bar", style: "margin-top:14px" }), f = el("div"); f.style.width = Math.min(100, 100 * km / wk.km) + "%"; b.appendChild(f); c.appendChild(b); }
+    var g = el("div", { class: "days num" });
     for (var i = 0; i < 7; i++) {
-      var d = plus(m, i), done = list.some(function (r) { return r.date === d; });
-      var plan = !done && data.workouts.some(function (w) { return w.date === d && !w.doneBy; });
-      var x = el("div", { class: (done ? "done " : plan ? "plan " : "") + (d === t ? "today" : ""), role: "img",
+      var d = plus(m, i), done = longest(list.filter(function (r) { return r.date === d; }));
+      var plan = !done && data.workouts.filter(function (w) { return w.date === d && !w.doneBy; })[0];
+      var x = el("div", { class: (done ? "done k-" + done.kind : plan ? "plan k-" + wkind(plan) : "") + (d === t ? " today" : ""), role: "img",
         "aria-label": DAYS[at(d).getDay()] + (done ? ", løbet" : plan ? ", planlagt pas" : "") });
       x.appendChild(el("span", {}, DAYS[at(d).getDay()].charAt(0).toUpperCase())); x.appendChild(el("i", {}, String(at(d).getDate()))); g.appendChild(x);
     }
-    c.appendChild(g);
-    var km = weekKm(list, m), row = el("div", { class: "row between small num" });
-    row.appendChild(el("b", {}, TM.fmtKm(km) + " km løbet")); if (wk && wk.km) row.appendChild(el("span", { class: "dim" }, "Plan: " + wk.km + " km"));
-    c.appendChild(row);
-    if (wk && wk.km) { var b = el("div", { class: "bar", style: "margin-top:8px" }), f = el("div"); f.style.width = Math.min(100, 100 * km / wk.km) + "%"; b.appendChild(f); c.appendChild(b); }
-    box.appendChild(c); return box;
+    c.appendChild(g); return c;
   }
+  function longest(rs) { return rs.reduce(function (a, r) { return !a || (r.km || 0) > (a.km || 0) ? r : a; }, null); }
   function weekKm(list, start) {
     var end = plus(start, 7);
     return list.reduce(function (a, r) { return r.date >= start && r.date < end ? a + (r.km || 0) : a; }, 0);
   }
 
-  function shapeEl(st) {
-    var s = el("div", { class: "shape", "aria-hidden": "true" });
+  function shapeEl(st, box) {
+    var s = box || el("div", { class: "shape", "aria-hidden": "true" }); s.textContent = "";
     TM.shape(st).forEach(function (b) { var i = el("i", b.hard ? { class: "hard" } : {}); i.style.flex = b.w + " 1 0"; i.style.height = Math.round(b.h * 100) + "%"; s.appendChild(i); });
     return s;
   }
 
-  function heroCard(w) {
-    var c = el("div", { class: "card" }), st = hasSteps(w) ? steps(w) : [], tot = TM.totals(st);
-    if (w.date !== today()) c.appendChild(el("p", { class: "small accent", style: "font-weight:600" }, dayLabel(w.date)));
-    c.appendChild(el("h3", {}, TM.shortName(w.name)));
-    var mins = Math.round((tot.secs || w.moving_time || 0) / 60);
-    c.appendChild(el("p", { class: "dim num", style: "margin-top:4px" }, [mins ? mins + " min" : "", tot.m ? "ca. " + TM.fmtKm(tot.m / 1000) + " km på bånd" : ""].filter(Boolean).join(" · ")));
+  // The coloured card. w: { name, date, why } plus its steps; onTap makes the whole card a button
+  function hero(w, st, eyebrow, onTap) {
+    var tot = TM.totals(st), k = TM.kind(w.name, { min: tot.secs / 60 }), hard = TM.shape(st).reduce(function (a, b, i) { return b.hard ? a + TM.estSecs(st[i]) : a; }, 0);
+    var c = el(onTap ? "button" : "div", { class: "hero k-" + k });
+    c.appendChild(el("div", { class: "eyebrow" }, eyebrow + " · " + (k === "quality" ? "Hårdt pas" : k === "race" ? "Test" : k === "long" ? "Lang tur" : "Rolig tur")));
+    c.appendChild(el("div", { class: "name" }, w.name));
     if (st.length > 1) c.appendChild(shapeEl(st));
-    if (w.why) c.appendChild(el("p", { style: st.length > 1 ? "" : "margin-top:14px" }, w.why));
-    if (w.how && w.how.length) {
-      var d = el("details"), ol = el("ol", { class: "how" }); d.appendChild(el("summary", {}, "Sådan gør du"));
-      w.how.forEach(function (h) { ol.appendChild(el("li", {}, h)); }); d.appendChild(ol);
-      if (w.tip) d.appendChild(el("p", { class: "dim small", style: "margin:10px 0" }, w.tip));
-      c.appendChild(d);
-    }
-    if (st.length) { var b = el("button", { class: "primary wide", style: "margin-top:10px" }, "Løb på bånd"); b.onclick = function () { openWorkout(w); }; c.appendChild(b); }
+    c.appendChild(nums([[String(Math.round(tot.secs / 60)), "min"], [TM.fmtKm(tot.m / 1000), "km på bånd"], hard ? [hard % 60 ? TM.fmtTime(hard) : String(hard / 60), "min hårdt"] : null]));
+    if (onTap) { c.appendChild(el("span", { class: "cta" }, "Se og start pas")); c.onclick = onTap; }
     return c;
   }
 
-  function item(title, sub, right, fn, accent) {
-    var b = el(fn ? "button" : "div", { class: "item" }), l = el("div", { class: "grow" });
+  function item(title, sub, right, fn, accent, k) {
+    var b = el(fn ? "button" : "div", { class: "item" + (k ? " k-" + k : "") }), l = el("div", { class: "grow" });
+    if (k) b.appendChild(el("span", { class: "pip" }));
     l.appendChild(el("b", {}, title)); if (sub) l.appendChild(el("span", { class: "small dim num" }, sub)); b.appendChild(l);
-    if (right) b.appendChild(el("span", { class: "tag " + (accent ? "accent" : "dim") }, right));
+    if (right) b.appendChild(el("span", { class: "tag " + (accent ? "do" : "dim") }, right));
     if (fn) b.onclick = fn; return b;
   }
-  function noteTag(r) { return r.note ? (r.note.rpe != null ? r.note.rpe + "/10" : "Noteret") : "Tilføj note"; }
+  function noteTag(r) { return r.note ? (r.note.rpe != null ? r.note.rpe + "/10" : "Noteret") : fresh(r) ? "Notér" : ""; }
+  function fresh(r) { return diff(today(), r.date) < 14; } // older runs are not nagged about a note
   function runItem(r) {
     return item(TM.shortName(r.name), [dayLabel(r.date, true), TM.fmtKm(r.km) + " km", r.min + " min"].filter(Boolean).join(" · "),
-      noteTag(r), function () { openRun(r); }, !r.note);
+      noteTag(r), function () { openRun(r); }, !r.note && fresh(r), r.kind);
   }
 
   function renderToday() {
@@ -925,85 +1054,178 @@ var TM = (function () {
     if (prof().source !== "intervals") { v.appendChild(ownRow(true)); recent(v, runs()); return; }
     if (notReady(v)) { v.appendChild(ownRow()); return; }
     var list = runs(), t = today(), ws = data.workouts.filter(function (w) { return w.date >= monday(t); });
-    v.appendChild(weekStrip(list));
+    var wk = (data.weeks || []).find(function (w) { return w.start === monday(t) && w.n; });
+    v.appendChild(el("p", { class: "dim", style: "margin:0 0 14px" }, cap(DAYS[at(t).getDay()]) + " " + dm(t) + (wk ? " · Uge " + wk.n + " af " + data.weeks[data.weeks.length - 1].n : "")));
     var now = ws.filter(function (w) { return w.date === t && !w.doneBy && !list.some(function (r) { return r.workoutIds.indexOf(w.id) >= 0 && r.key === r.sessionIds[0]; }); });
-    var hero = now[0], heading;
-    if (hero) heading = "Dagens pas";
-    else { hero = ws.filter(function (w) { return w.date > t && !w.doneBy; })[0]; heading = list.some(function (r) { return r.date === t; }) ? "Godt løbet. Næste pas" : "Hviledag. Næste pas"; }
-    v.appendChild(el("h2", {}, hero ? heading : "Ingen pas i kalenderen endnu"));
-    if (hero) v.appendChild(heroCard(hero));
-    else v.appendChild(el("p", { class: "dim", style: "margin:0 4px" }, "Næste uges pas kommer her, når du har sagt ja til dem."));
-    var rest = ws.filter(function (w) { return w !== hero && !w.doneBy && hasSteps(w); });
+    var h = now[0] || ws.filter(function (w) { return w.date > t && !w.doneBy; })[0], ran = longest(list.filter(function (r) { return r.date === t; }));
+    if (ran && !now[0]) v.appendChild(post(ran, "Godt løbet i dag"));
+    if (h && hasSteps(h)) {
+      var c = hero({ name: TM.shortName(h.name) }, steps(h), h.date === t ? "I dag" : "Næste pas · " + dayLabel(h.date), function () { openWorkout(h); });
+      if (ran && !now[0]) c.style.marginTop = "12px"; v.appendChild(c);
+    } else if (h) v.appendChild(emptyCard(TM.shortName(h.name), dayLabel(h.date) + (h.why ? ". " + h.why : "")));
+    else if (!ran) v.appendChild(emptyCard("Ingen pas i kalenderen", "De næste pas kommer her, når du har sagt ja til dem."));
+    v.appendChild(el("h2", {}, "Denne uge")); v.appendChild(weekCard(list));
+    var rest = ws.filter(function (w) { return w !== h && !w.doneBy && hasSteps(w); });
     if (rest.length) {
       v.appendChild(el("h2", {}, "Andre pas")); var l = el("div", { class: "list" });
-      rest.forEach(function (w) { l.appendChild(item(TM.shortName(w.name), dayLabel(w.date) + " · " + Math.round((w.moving_time || TM.totals(steps(w)).secs) / 60) + " min", w.date < t ? "Ikke løbet" : "", function () { openWorkout(w); })); });
+      rest.forEach(function (w) { l.appendChild(item(TM.shortName(w.name), dayLabel(w.date) + " · " + Math.round((w.moving_time || TM.totals(steps(w)).secs) / 60) + " min", w.date < t ? "Ikke løbet" : "", function () { openWorkout(w); }, false, wkind(w))); });
       v.appendChild(l);
     }
-    recent(v, list); v.appendChild(ownRow());
+    recent(v, list.filter(function (r) { return r !== ran || now[0]; })); v.appendChild(ownRow());
   }
   function recent(v, list) {
     if (!list.length) return;
-    v.appendChild(el("h2", {}, "Seneste løb")); var l = el("div", { class: "list" });
-    list.slice(0, 4).forEach(function (r) { l.appendChild(runItem(r)); }); v.appendChild(l);
+    v.appendChild(el("h2", {}, "Seneste løb")); list.slice(0, 3).forEach(function (r) { v.appendChild(post(r)); });
+    if (list.length > 3 && online()) { var b = el("button", { class: "link wide" }, "Se alle løb"); b.onclick = function () { show("viewRuns"); }; v.appendChild(b); }
+  }
+
+  // One run in the feed, with its route drawn from the watch's GPS
+  function post(r, eyebrow) {
+    var c = el("button", { class: "post k-" + r.kind }), box = el("div"), i = el("div", { class: "in" }); c.onclick = function () { openRun(r); };
+    if (!r.indoor) { box.appendChild(mapEl(null, 150)); detail(r).then(function (d) { box.textContent = ""; if (d.route.length > 1) box.appendChild(mapEl(d.route, 150)); }).catch(function () { box.textContent = ""; }); }
+    c.appendChild(box);
+    var top = el("div", { class: "row between" }); top.appendChild(kindTag(r.kind)); top.appendChild(el("span", { class: "small dim" }, dayLabel(r.date) + (r.indoor ? " · bånd" : ""))); i.appendChild(top);
+    i.appendChild(el("h3", {}, eyebrow || TM.shortName(r.name)));
+    i.appendChild(nums([[TM.fmtKm(r.km), "km"], [pace(r), "min/km"], durPair(r.min), r.hr ? [String(Math.round(r.hr)), "puls"] : null])); c.appendChild(i);
+    var f = el("div", { class: "foot" }), n = r.note;
+    f.appendChild(el("span", n ? { class: "dim" } : {}, n ? noteLine(n) : "Hvordan gik det?")); f.appendChild(el("span", {}, n ? "" : "Notér ›")); c.appendChild(f);
+    return c;
+  }
+  function noteLine(n) {
+    return [n.rpe != null ? "Anstrengelse " + n.rpe + "/10" : "", n.legs != null ? "Ben " + n.legs + "/5" : "", n.pain === "mild" || n.pain === "clear" ? "Smerte" + (n.painWhere ? ": " + n.painWhere.toLowerCase() : "") : ""].filter(Boolean).join(" · ") || "Noteret";
+  }
+  function mapEl(route, h) {
+    var W = 360, s = svg("svg", { viewBox: "0 0 " + W + " " + h, class: "map", role: "img", "aria-label": route ? "Ruten" : "Henter ruten" }), p = TM.routePath(route, W, h, 20);
+    if (!p) return s;
+    s.appendChild(svg("path", { d: p.d, fill: "none", stroke: "var(--card)", "stroke-width": 8, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    s.appendChild(svg("path", { d: p.d, fill: "none", stroke: "var(--k)", "stroke-width": 3.5, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    s.appendChild(svg("circle", { cx: p.end[0], cy: p.end[1], r: 5, fill: "var(--text)", stroke: "var(--card)", "stroke-width": 2 }));
+    s.appendChild(svg("circle", { cx: p.start[0], cy: p.start[1], r: 5, fill: "var(--card)", stroke: "var(--text)", "stroke-width": 2.5 }));
+    return s;
   }
   function ownRow(first) {
     var l = el("div", { class: "list", style: first ? "" : "margin-top:28px" });
-    l.appendChild(item("Lav dit eget pas", "Skabeloner og fri tekst til båndet", "", function () { renderTemplates(); show("viewOwn"); })); return l;
+    l.appendChild(item("Lav dit eget pas", "Skabeloner og fri tekst til båndet", "›", function () { renderTemplates(); show("viewOwn"); })); return l;
   }
 
   // =====================================================================
-  // Tab: Plan
+  // Tab: Løb. Totals per week and month
   // =====================================================================
-  function renderPlan() {
-    var v = $("viewPlan"), open = {}; Array.prototype.forEach.call(v.querySelectorAll("details[open]"), function (d) { open[d.id] = 1; });
-    var fresh = !v.querySelector(".wk"); v.textContent = "";
-    if (notReady(v)) return;
-    var list = runs(), t = today(), weeks = data.weeks || [], hasPlan = weeks.some(function (w) { return w.km; });
-    if (data.goal) {
-      var left = diff(data.goal.date, t), g = el("div", { class: "card row between" }), a = el("div", { class: "grow" });
-      a.appendChild(el("h3", { style: "margin:0" }, data.goal.name)); a.appendChild(el("p", { class: "dim" }, dm(data.goal.date) + " " + data.goal.date.slice(0, 4) + (data.goal.target ? " · " + data.goal.target : ""))); g.appendChild(a);
-      if (left >= 0) { var n = el("div", { class: "num", style: "text-align:right" }); n.appendChild(el("h3", { style: "margin:0" }, String(left))); n.appendChild(el("p", { class: "dim" }, left === 1 ? "dag" : "dage")); g.appendChild(n); }
-      v.appendChild(g);
+  var mode = "week", sel = 0; // sel: periods back from now
+  function period(back, m) {
+    var t = today(), a, b;
+    if (m === "week") { a = plus(monday(t), -7 * back); b = plus(a, 7); }
+    else { var d = at(t.slice(0, 8) + "01"); d.setMonth(d.getMonth() - back); a = isoOf(d); d.setMonth(d.getMonth() + 1); b = isoOf(d); }
+    return { start: a, end: b };
+  }
+  function sum(rs) { return rs.reduce(function (a, r) { a.km += r.km || 0; a.min += r.min; a.elev += r.elev || 0; a[r.kind] = (a[r.kind] || 0) + (r.km || 0); return a; }, { km: 0, min: 0, elev: 0, n: rs.length }); }
+  function within(list, p) { return list.filter(function (r) { return r.date >= p.start && r.date < p.end; }); }
+  function stack(box, s) { ["race", "quality", "long", "easy"].forEach(function (k) { if (s[k]) { var i = el("i", { class: "k-" + k }); i.style.flex = s[k] + " 0 0"; box.appendChild(i); } }); }
+  function isoWeek(iso) { var d = at(plus(monday(iso), 3)), j = at(d.getFullYear() + "-01-04"); return 1 + Math.round((d - at(monday(isoOf(j))) - 3 * 86400000) / 604800000); }
+  function kindLegend(s) { var l = el("div", { class: "legend", style: "margin-top:14px" }); ["easy", "long", "quality", "race"].forEach(function (k) { if (!s[k]) return; var x = el("span"); x.appendChild(el("i", { class: "k-" + k })); x.appendChild(document.createTextNode(KIND[k])); l.appendChild(x); }); return l; }
+
+  function renderRuns() {
+    var v = $("viewRuns"); v.textContent = ""; if (notReady(v)) return;
+    var list = runs(), wk = mode === "week", N = 12, t = today();
+    var seg = el("div", { class: "seg" });
+    [["week", "Uge"], ["month", "Måned"]].forEach(function (m) { var b = el("button", { "aria-pressed": String(mode === m[0]) }, m[1]); b.onclick = function () { mode = m[0]; sel = 0; renderRuns(); }; seg.appendChild(b); });
+    v.appendChild(seg);
+    var ps = []; for (var i = N - 1; i >= 0; i--) { var p = period(i, mode); p.back = i; p.runs = within(list, p); p.s = sum(p.runs); ps.push(p); }
+    var cur = ps[N - 1 - sel], before = ps[N - 2 - sel], c = el("div", { class: "card" }), top = Math.max.apply(null, ps.map(function (x) { return x.s.km; }).concat([1]));
+    var name = wk ? (sel === 0 ? "Denne uge" : sel === 1 ? "Sidste uge" : "Uge " + isoWeek(cur.start)) : cap(MONTH[at(cur.start).getMonth()]) + " " + cur.start.slice(0, 4);
+    c.appendChild(el("p", { style: "font-weight:650" }, name)); if (wk) c.appendChild(el("p", { class: "small dim", style: "margin-bottom:8px" }, dm(cur.start) + " – " + dm(plus(cur.end, -1)))); else c.lastChild.style.marginBottom = "8px";
+    c.appendChild(huge(TM.fmtKm(cur.s.km), "km"));
+    if (before && (before.s.km || cur.s.km)) {
+      var df = cur.s.km - before.s.km, running = sel === 0;
+      c.appendChild(el("p", { class: "small dim num", style: "margin-top:6px" }, running ? (wk ? "Sidste uge: " : "Sidste måned: ") + TM.fmtKm(before.s.km) + " km" : (df >= 0 ? "+" : "−") + TM.fmtKm(Math.abs(df)) + " km ift. " + (wk ? "ugen" : "måneden") + " før"));
     }
-    if (!hasPlan) v.appendChild(el("p", { class: "dim", style: "margin:12px 4px" }, "Planen er ikke lagt ind i appen endnu. Her er dine seneste uger."));
-    // chart: planned as track, done on top, same scale
-    var c = el("div", { class: "card" }), top = Math.max.apply(null, weeks.map(function (w) { return Math.max(w.km, w.start <= t ? weekKm(list, w.start) : 0); }).concat([1]));
+    c.appendChild(nums([[String(cur.s.n), "løb"], durPair(cur.s.min), cur.s.elev ? [String(cur.s.elev), "højdemeter"] : null]));
+    var bars = el("div", { class: "bars num" }), ticks = el("div", { class: "ticks num" });
+    ps.forEach(function (x, i) {
+      var on = x === cur, b = el("button", { class: on ? "on" : "", "aria-pressed": String(on), "aria-label": (wk ? "Uge " + isoWeek(x.start) : MONTH[at(x.start).getMonth()]) + ": " + TM.fmtKm(x.s.km) + " km" }), bar = el("div", { class: "p" });
+      b.appendChild(el("span", { class: "v" }, x.s.km ? String(Math.round(x.s.km)) : "")); bar.style.height = 86 * x.s.km / top + "%"; if (x.s.km) { bar.style.background = "none"; stack(bar, x.s); } b.appendChild(bar);
+      b.onclick = function () { sel = x.back; var y = window.scrollY; renderRuns(); window.scrollTo(0, y); }; bars.appendChild(b);
+      ticks.appendChild(el("span", { class: on ? "on" : "" }, wk ? String(isoWeek(x.start)) : MONTHS[at(x.start).getMonth()]));
+    });
+    c.appendChild(bars); c.appendChild(ticks); c.appendChild(kindLegend(sum([].concat.apply([], ps.map(function (x) { return x.runs; }))))); v.appendChild(c);
+
+    if (!wk) v.appendChild(calendar(cur));
+    v.appendChild(el("h2", {}, wk ? "Ugens løb" : "Løb i " + MONTH[at(cur.start).getMonth()]));
+    if (!cur.runs.length) v.appendChild(el("p", { class: "dim", style: "margin:0 4px" }, "Ingen løb."));
+    else { var l = el("div", { class: "list" }); cur.runs.forEach(function (r) { l.appendChild(runItem(r)); }); v.appendChild(l); }
+
+    // the year, and every total as a table
+    var y = t.slice(0, 4), ys = list.filter(function (r) { return r.date.slice(0, 4) === y; }), a = sum(ys), far = longest(ys), four = [1, 2, 3, 4].reduce(function (z, i) { return z + sum(within(list, period(i, "week"))).km; }, 0) / 4;
+    v.appendChild(el("h2", {}, "I " + y)); var yc = el("div", { class: "card" }); yc.appendChild(huge(String(Math.round(a.km)), "km"));
+    yc.appendChild(nums([[String(a.n), "løb"], [String(Math.round(a.min / 60)) + " t", "tid"], far ? [TM.fmtKm(far.km), "længste, km"] : null, [TM.fmtKm(four), "km/uge, 4 uger"]]));
+    yc.lastChild.style.justifyContent = "space-between"; yc.lastChild.style.gap = "10px"; v.appendChild(yc);
+    var d = el("details", { style: "margin-top:8px" }), tb = el("table", { class: "num" }), hd = el("tr"); d.appendChild(el("summary", { style: "text-align:center" }, wk ? "Alle 12 uger i tal" : "Alle 12 måneder i tal"));
+    [wk ? "Uge" : "Måned", "Løb", "Tid", "Km"].forEach(function (x, i) { hd.appendChild(el("th", i ? { style: "text-align:right" } : {}, x)); }); tb.appendChild(hd);
+    ps.slice().reverse().forEach(function (x) { var r = el("tr"); [wk ? isoWeek(x.start) + " · " + dm(x.start) : cap(MONTH[at(x.start).getMonth()]) + " " + x.start.slice(0, 4), String(x.s.n), dur(x.s.min), TM.fmtKm(x.s.km)].forEach(function (q, i) { r.appendChild(el("td", i ? { style: "text-align:right" } : {}, q)); }); tb.appendChild(r); });
+    var tc = el("div", { class: "card" }); tc.appendChild(tb); d.appendChild(tc); v.appendChild(d);
+  }
+  function calendar(p) {
+    var c = el("div", { class: "card" }), g = el("div", { class: "cal num" }), lead = (at(p.start).getDay() + 6) % 7, n = diff(p.end, p.start);
+    ["M", "T", "O", "T", "F", "L", "S"].forEach(function (x) { g.appendChild(el("span", {}, x)); });
+    for (var i = 0; i < lead; i++) g.appendChild(el("i"));
+    for (i = 0; i < n; i++) (function (d) {
+      var rs = p.runs.filter(function (r) { return r.date === d; }), r = longest(rs), x = el("i", { class: (r ? "r k-" + r.kind : "") + (d === today() ? " t" : "") }, r ? String(Math.round(sum(rs).km)) : String(at(d).getDate()));
+      if (r) { x.setAttribute("role", "button"); x.setAttribute("tabindex", "0"); x.setAttribute("aria-label", dm(d) + ": " + TM.fmtKm(sum(rs).km) + " km"); x.onclick = function () { openRun(r); }; x.onkeydown = function (e) { if (e.key === "Enter") openRun(r); }; }
+      g.appendChild(x);
+    })(plus(p.start, i));
+    c.appendChild(g); c.appendChild(el("p", { class: "small dim", style: "margin-top:12px" }, "Tallet i en farvet cirkel er dagens km.")); return c;
+  }
+
+  // =====================================================================
+  // Tab: Plan. The season, one week at a time
+  // =====================================================================
+  var planSel = null;
+  function renderPlan() {
+    var v = $("viewPlan"); v.textContent = ""; if (notReady(v)) return;
+    var list = runs(), t = today(), weeks = data.weeks || [], last = weeks[weeks.length - 1];
+    if (!weeks.some(function (w) { return w.km; })) { v.appendChild(emptyCard("Planen er på vej", "Din coach har ikke lagt ugerne ind i appen endnu. Dine løb ligger under Løb.")); return; }
+    if (data.goal) {
+      var left = diff(data.goal.date, t), g = el("div", { class: "hero k-race" }), n = weeks.filter(function (w) { return w.start <= t; }).length;
+      g.appendChild(el("div", { class: "eyebrow" }, dm(data.goal.date) + " " + data.goal.date.slice(0, 4))); g.appendChild(el("div", { class: "name" }, data.goal.name));
+      g.appendChild(nums([left >= 0 ? [String(left), left === 1 ? "dag tilbage" : "dage tilbage"] : null, [n + " / " + weeks.length, "uge"], data.goal.target ? [data.goal.target.replace(/^mål\s*/i, ""), "mål"] : null])); v.appendChild(g);
+    }
+    var cur = Math.max(0, weeks.findIndex(function (w) { return w.start === monday(t); })), i = planSel == null ? cur : planSel, w = weeks[i];
+    var c = el("div", { class: "card", style: "margin-top:12px" }), kms = weeks.map(function (x) { return x.start <= t ? weekKm(list, x.start) : 0; }), top = Math.max.apply(null, weeks.map(function (x, j) { return Math.max(x.km, kms[j]); }));
     var h = el("div", { class: "row between" }); h.appendChild(el("b", {}, "Km pr. uge"));
-    var lg = el("div", { class: "legend" }); [["", "Planlagt"], ["d", "Løbet"]].forEach(function (x) { if (!hasPlan && !x[0]) return; var s = el("span"); s.appendChild(el("i", { class: x[0] })); s.appendChild(document.createTextNode(x[1])); lg.appendChild(s); });
-    h.appendChild(lg); c.appendChild(h);
-    var bars = el("div", { class: "weeks" }), ticks = el("div", { class: "ticks num" });
-    weeks.forEach(function (w, i) {
-      var done = weekKm(list, w.start), full = Math.max(w.km, done), now = w.start === monday(t);
-      var b = el("button", { class: now ? "now" : "", "aria-label": weekName(w) + ": " + (w.km ? w.km + " km planlagt, " : "") + TM.fmtKm(done) + " km løbet" }), p = el("div", { class: "p" });
-      p.style.height = Math.max(2, 92 * full / top) + "%"; if (!w.km) p.style.background = "none";
-      if (done) { var d = el("div", { class: "d" }); d.style.height = 100 * done / full + "%"; p.appendChild(d); }
-      b.appendChild(p); b.onclick = function () { var r = $("wk" + i); r.open = true; r.scrollIntoView({ behavior: "smooth", block: "center" }); }; bars.appendChild(b);
-      ticks.appendChild(el("span", {}, !w.n ? dm(w.start) : i % 3 === 0 ? String(w.n) : ""));
+    var lg = el("div", { class: "legend" }); [["var(--track)", "Planlagt"], ["var(--text)", "Løbet"]].forEach(function (x) { var s = el("span"), q = el("i"); q.style.background = x[0]; s.appendChild(q); s.appendChild(document.createTextNode(x[1])); lg.appendChild(s); }); h.appendChild(lg); c.appendChild(h);
+    var bars = el("div", { class: "bars season num" }), ticks = el("div", { class: "ticks num" });
+    weeks.forEach(function (x, j) {
+      var on = j === i, b = el("button", { class: on ? "on" : "", "aria-pressed": String(on), "aria-label": weekName(x) + ": " + x.km + " km planlagt, " + TM.fmtKm(kms[j]) + " km løbet" }), p = el("div", { class: "p" }), full = Math.max(x.km, kms[j]);
+      if (on) b.appendChild(el("span", { class: "v" }, String(x.km))); p.style.height = 82 * full / top + "%"; p.style.opacity = 1;
+      if (on) p.style.boxShadow = "inset 0 0 0 2px var(--text)";
+      if (kms[j]) { var d = el("i"); d.style.cssText = "background:var(--text);height:" + 100 * kms[j] / full + "%"; p.appendChild(d); }
+      b.appendChild(p); b.onclick = function () { pick(j); }; bars.appendChild(b); ticks.appendChild(el("span", { class: on ? "on" : "" }, on || (j % 3 === 0 && Math.abs(j - i) > 1) ? String(x.n) : ""));
     });
     c.appendChild(bars); c.appendChild(ticks); v.appendChild(c);
+    function pick(j) { planSel = j; var y = window.scrollY; renderPlan(); window.scrollTo(0, y); }
 
-    v.appendChild(el("h2", {}, hasPlan ? "Uge for uge" : "Seneste uger")); var l = el("div", { class: "list" });
-    weeks.forEach(function (w, i) {
-      var done = weekKm(list, w.start), now = w.start === monday(t), past = w.start < monday(t);
-      var d = el("details", { class: "wk", id: "wk" + i }); if (open["wk" + i] || (fresh && now)) d.open = true;
-      var s = el("summary"), a = el("div", { class: "grow" });
-      a.appendChild(el("b", {}, weekName(w) + (now ? " · nu" : ""))); a.appendChild(el("div", { class: "small dim" }, dm(w.start) + " – " + dm(plus(w.start, 6)) + (w.label ? " · " + w.label : ""))); s.appendChild(a);
-      s.appendChild(el("span", { class: "tag num" + (now || past ? "" : " dim") }, now || past ? TM.fmtKm(done) + (w.km ? " / " + w.km : "") + " km" : w.km + " km")); d.appendChild(s);
-      var inn = el("div", { class: "in" });
-      (w.sessions || []).forEach(function (x) { var r = el("div", { class: "sess" }); r.appendChild(el("span", { class: "dim" }, x.day)); r.appendChild(el("span", x.kind === "test" || x.kind === "race" ? { style: "font-weight:600" } : {}, x.text)); inn.appendChild(r); });
-      d.appendChild(inn);
-      var rs = list.filter(function (r) { return r.date >= w.start && r.date < plus(w.start, 7); }).reverse();
-      if (rs.length) { if ((w.sessions || []).length) inn.appendChild(el("div", { class: "small dim", style: "margin-top:10px" }, "Løbet")); rs.forEach(function (r) { d.appendChild(runItem(r)); }); }
-      else if (!(w.sessions || []).length) inn.appendChild(el("span", { class: "dim" }, "Ingen løb"));
-      l.appendChild(d);
+    var s = el("div", { class: "step" }), mid = el("div", { style: "text-align:center" }), arrows = [[-1, "Forrige uge", "M15 5l-7 7 7 7"], [1, "Næste uge", "M9 5l7 7-7 7"]].map(function (a) {
+      var b = el("button", { "aria-label": a[1] }), ic = svg("svg", { class: "i", viewBox: "0 0 24 24" }); ic.appendChild(svg("path", { d: a[2] })); b.appendChild(ic); b.disabled = !weeks[i + a[0]]; b.onclick = function () { pick(i + a[0]); }; return b; });
+    mid.appendChild(el("h2", {}, weekName(w) + (i === cur ? " · nu" : ""))); mid.appendChild(el("p", { class: "small dim num" }, dm(w.start) + " – " + dm(plus(w.start, 6)) + (w.label ? " · " + w.label : "")));
+    s.appendChild(arrows[0]); s.appendChild(mid); s.appendChild(arrows[1]); v.appendChild(s);
+    v.appendChild(el("p", { class: "num", style: "text-align:center;font-weight:650;margin-bottom:14px" }, w.start <= t ? TM.fmtKm(kms[i]) + " af " + w.km + " km" : w.km + " km planlagt"));
+    var rs = list.filter(function (r) { return r.date >= w.start && r.date < plus(w.start, 7); }).reverse(), m = TM.matchWeek(w.sessions || [], rs);
+    (w.sessions || []).forEach(function (x, j) {
+      var r = m.match[j], k = x.kind === "test" ? "race" : x.kind || "easy", b = el(r ? "button" : "div", { class: "sess k-" + k }), a = el("div", { class: "grow" });
+      b.appendChild(el("span", { class: "pip" })); a.appendChild(el("div", { class: "small dim" }, x.day + " · " + KIND[k].toLowerCase())); a.appendChild(el("div", { style: "font-weight:650" }, x.text));
+      if (r) a.appendChild(el("div", { class: "small dim num", style: "margin-top:2px" }, "Løbet " + dayLabel(r.date, true).toLowerCase() + " · " + TM.fmtKm(r.km) + " km")); b.appendChild(a);
+      if (r) { var o = el("span", { class: "ok" }), ic = svg("svg", { class: "i", viewBox: "0 0 24 24" }); ic.appendChild(svg("path", { d: "M5 12.5l4.5 4.5L19 7.5" })); o.appendChild(ic); b.appendChild(o); b.onclick = function () { openRun(r); }; }
+      v.appendChild(b);
     });
-    v.appendChild(l);
+    if (m.extra.length) { v.appendChild(el("h2", {}, "Ekstra løb")); var l = el("div", { class: "list" }); m.extra.forEach(function (r) { l.appendChild(runItem(r)); }); v.appendChild(l); }
   }
   function weekName(w) { return w.n ? "Uge " + w.n : "Uge fra " + dm(w.start); }
 
   // =====================================================================
   // Tab: Udvikling
   // =====================================================================
+  // Before a test is run its date is only a plan, so show the week
+  function testWeek(d) { var w = data.weeks.filter(function (x) { return d >= x.start && diff(d, x.start) < 7; })[0]; return w ? "uge " + w.n : dm(d); }
   var LIGHT = { green: ["Grønt lys", "--green"], yellow: ["Gult lys", "--yellow"], red: ["Rødt lys", "--red"] };
   function renderProgress() {
     var v = $("viewProgress"); v.textContent = ""; if (notReady(v)) return;
@@ -1018,21 +1240,34 @@ var TM = (function () {
     } else { c.appendChild(el("h3", {}, "Ugens lys")); c.appendChild(el("p", { class: "dim", style: "margin-top:6px" }, "Efter søndagens gennemgang står der grønt, gult eller rødt lys til næste uge her.")); }
     v.appendChild(c);
 
+    v.appendChild(el("h2", {}, "Rolig andel")); v.appendChild(mixCard(runs().filter(function (x) { return x.zones && x.date > plus(today(), -28); })));
     v.appendChild(el("h2", {}, "Puls ved 10 km/t")); v.appendChild(hrCard(data.hrChecks || []));
 
     v.appendChild(el("h2", {}, "Test"));
     if (!data.tests.length) v.appendChild(el("p", { class: "dim", style: "margin:0 4px" }, "Ingen test lagt ind endnu."));
     else {
       var l = el("div", { class: "list" });
-      data.tests.forEach(function (x) { l.appendChild(item(x.name, dm(x.date) + " · mål " + x.target, x.result ? x.result + (x.passed === true ? " ✓" : "") : "om " + Math.max(0, Math.ceil(diff(x.date, today()) / 7)) + " uger", null, !!x.result)); });
+      data.tests.forEach(function (x) { l.appendChild(item(x.name, (x.result ? dm(x.date) : testWeek(x.date)) + " · mål " + x.target, x.result ? x.result + (x.passed === true ? " ✓" : "") : "om " + Math.max(0, Math.ceil(diff(x.date, today()) / 7)) + " uger", null, !!x.result)); });
       v.appendChild(l);
     }
+  }
+
+  function mix(z) { // seconds in easy, moderate, hard
+    var t = z[0] + z[1] + z[2], w = el("div"), m = el("div", { class: "mix" }), l = el("div", { class: "legend num" });
+    [["easy", "Rolig"], ["long", "Moderat"], ["quality", "Hård"]].forEach(function (k, i) {
+      if (!z[i]) return; var c = i === 1 ? "var(--yellow)" : "var(--" + k[0] + ")", b = el("i"), s = el("span"), q = el("i"); b.style.flex = z[i] + " 0 0"; b.style.background = q.style.background = c; m.appendChild(b); s.appendChild(q); s.appendChild(document.createTextNode(k[1] + " " + Math.round(100 * z[i] / t) + " %")); l.appendChild(s); });
+    w.appendChild(m); w.appendChild(l); return w;
+  }
+  function mixCard(rs) {
+    var c = el("div", { class: "card" }), z = rs.reduce(function (a, r) { return a.map(function (x, i) { return x + r.zones[i]; }); }, [0, 0, 0]), t = z[0] + z[1] + z[2];
+    if (!t) { c.appendChild(el("p", { class: "dim" }, "Ingen løb med puls de sidste 4 uger.")); return c; }
+    c.appendChild(huge(String(Math.round(100 * z[0] / t)), "%")); c.appendChild(el("p", { class: "small dim", style: "margin-top:6px" }, "af løbetiden de sidste 4 uger. Målet er ca. 80 %.")); c.appendChild(mix(z)); return c;
   }
 
   function hrCard(pts) {
     var c = el("div", { class: "card" });
     if (!pts.length) { c.appendChild(el("p", { class: "dim" }, "Løb de første 10 minutter af mandagsturen på 10,0 km/t og 1 % hældning. Så måler appen pulsen i minut 5–10. Falder den over ugerne, bliver du i bedre form.")); return c; }
-    var last = pts[pts.length - 1], big = el("p", { class: "num" }), n = el("span", { class: "hero-num" }), u = el("span", { class: "unit" }, "slag/min"), sub = el("p", { class: "small dim" });
+    c.classList.add("k-long"); var last = pts[pts.length - 1], big = el("p", { class: "num" }), n = el("span", { class: "hero-num" }), u = el("span", { class: "unit" }, "slag/min"), sub = el("p", { class: "small dim" });
     big.appendChild(n); big.appendChild(u); c.appendChild(big); c.appendChild(sub);
     function pick(p) { n.textContent = p.hr; sub.textContent = dayLabel(p.date) + (p.method === "step" ? " · gennemsnit af hele trinnet" : " · minut 5–10"); }
     pick(last);
@@ -1056,9 +1291,9 @@ var TM = (function () {
     s.appendChild(svg("text", { x: L, y: H - 4 }, dm(d0))); s.appendChild(svg("text", { x: W - R, y: H - 4, "text-anchor": "end" }, dm(pts[pts.length - 1].date)));
     // only like-for-like measurements are joined
     var line = pts.filter(function (p) { return p.method !== "step"; });
-    if (line.length > 1) s.appendChild(svg("polyline", { points: line.map(function (p) { return x(p) + "," + y(p.hr); }).join(" "), fill: "none", stroke: "var(--accent)", "stroke-width": 2, "stroke-linejoin": "round" }));
+    if (line.length > 1) s.appendChild(svg("polyline", { points: line.map(function (p) { return x(p) + "," + y(p.hr); }).join(" "), fill: "none", stroke: "var(--k)", "stroke-width": 2, "stroke-linejoin": "round" }));
     var ring = svg("circle", { r: 9, fill: "none", stroke: "var(--text)", "stroke-width": 1.5 }); s.appendChild(ring);
-    pts.forEach(function (p) { var step = p.method === "step"; s.appendChild(svg("circle", { cx: x(p), cy: y(p.hr), r: 4.5, fill: step ? "var(--card)" : "var(--accent)", stroke: step ? "var(--accent)" : "var(--card)", "stroke-width": 2 })); });
+    pts.forEach(function (p) { var step = p.method === "step"; s.appendChild(svg("circle", { cx: x(p), cy: y(p.hr), r: 4.5, fill: step ? "var(--card)" : "var(--k)", stroke: step ? "var(--k)" : "var(--card)", "stroke-width": 2 })); });
     function mark(p) { ring.setAttribute("cx", x(p)); ring.setAttribute("cy", y(p.hr)); pick(p); }
     mark(pts[pts.length - 1]);
     function near(e) { var b = s.getBoundingClientRect(), px = (e.clientX - b.left) * W / b.width; mark(pts.reduce(function (a, p) { return Math.abs(x(p) - px) < Math.abs(x(a) - px) ? p : a; })); }
@@ -1071,17 +1306,22 @@ var TM = (function () {
   // =====================================================================
   var RPE = ["", "Meget let", "Meget let", "Let", "Let", "Moderat", "Moderat", "Hårdt", "Hårdt", "Meget hårdt", "Alt, hvad du har"];
   var SPOTS = ["Fod", "Akillessene", "Læg", "Skinneben", "Knæ", "Lår", "Hofte", "Ryg"];
-  function stat(val, name) { var d = el("div"); d.appendChild(el("b", {}, val)); d.appendChild(el("span", {}, name)); return d; }
 
   function openRun(r, just) {
-    var v = $("viewNote"); v.textContent = ""; show("viewNote", just ? "Godt løbet" : "Dit løb");
+    var v = $("viewNote"); v.textContent = ""; r = r.kind ? r : Object.assign({ kind: TM.kind(r.name, { min: r.min, hr: r.hr, maxHr: prof().maxHr }) }, r); show("viewNote", just ? "Godt løbet" : "Dit løb");
     var f = Object.assign({ rpe: r.watchRpe, legs: null, pain: null, painWhere: "", text: "" }, r.note || {});
-    var c = el("div", { class: "card" });
-    c.appendChild(el("p", { class: "small dim" }, dayLabel(r.date) + (r.indoor ? " · løbebånd" : " · ude"))); c.appendChild(el("h3", {}, TM.shortName(r.name)));
-    var s = el("div", { class: "stats num" }); s.appendChild(stat(TM.fmtKm(r.km), "km")); s.appendChild(stat(String(r.min), "min"));
-    if (r.km > 0) s.appendChild(stat(TM.fmtPace(r.km / (r.min / 60)).replace(" /km", "") || "–", "min/km")); s.appendChild(stat(r.hr ? String(Math.round(r.hr)) : "–", "puls")); c.appendChild(s);
-    if (just) c.appendChild(el("p", { class: "small dim", style: "margin-top:14px" }, "Når uret spørger, så kalibrér til " + (just.meters / 1000).toFixed(2).replace(".", ",") + " km og gem."));
-    v.appendChild(c);
+    if (just) {
+      var h = el("div", { class: "hero k-" + r.kind }); h.appendChild(el("div", { class: "eyebrow" }, TM.shortName(r.name))); h.appendChild(el("div", { class: "huge num", style: "margin-top:10px;font-size:64px" }, TM.fmtKm(r.km))).appendChild(el("small", {}, "km"));
+      h.appendChild(nums([durPair(r.min), [pace(r), "min/km"], r.hr ? [String(r.hr), "puls"] : null])); v.appendChild(h);
+      v.appendChild(el("p", { class: "small dim", style: "margin:12px 4px" }, "Når uret spørger, så kalibrér til " + (just.meters / 1000).toFixed(2).replace(".", ",") + " km og gem."));
+    } else {
+      var c = el("div", { class: "post k-" + r.kind, style: "margin-bottom:12px" }), map = el("div"), inn = el("div", { class: "in" }); if (!r.indoor) map.appendChild(mapEl(null, 230)); c.appendChild(map); c.appendChild(inn);
+      var top = el("div", { class: "row between" }); top.appendChild(kindTag(r.kind)); top.appendChild(el("span", { class: "small dim" }, dayLabel(r.date) + (r.indoor ? " · løbebånd" : " · ude"))); inn.appendChild(top);
+      inn.appendChild(el("h3", { style: "font-size:24px" }, TM.shortName(r.name)));
+      var g = el("div", { class: "grid3 num" }); [[TM.fmtKm(r.km), "km"], [pace(r), "min/km"], durPair(r.min), [r.hr ? String(Math.round(r.hr)) : "–", "puls, snit"], r.maxHr ? [String(Math.round(r.maxHr)), "puls, højest"] : null, r.elev ? [String(r.elev), "højdemeter"] : null]
+        .filter(Boolean).forEach(function (x) { var d = el("div"); d.appendChild(el("b", {}, x[0])); d.appendChild(el("span", {}, x[1])); g.appendChild(d); }); inn.appendChild(g);
+      if (r.zones) inn.appendChild(mix(r.zones)); v.appendChild(c);
+    }
 
     var q = el("div", { class: "card" });
     function ask(title) { var d = el("div", { class: "q" }); d.appendChild(el("div", {}, title)); q.appendChild(d); return d; }
@@ -1112,8 +1352,12 @@ var TM = (function () {
     }
     pain();
     var t = ask("Noter"), ta = el("textarea", { "aria-label": "Noter", maxlength: "2000", placeholder: "For let, for hårdt, sko, vejr, søvn …" }); ta.value = f.text; ta.oninput = function () { f.text = this.value; }; t.appendChild(ta);
+    var extra = el("div", { class: "k-" + r.kind }); if (r.note) { q.style.marginTop = "28px"; v.appendChild(extra); }
     v.appendChild(q);
     var save = el("button", { class: "primary wide", style: "margin-top:14px" }, "Gem"); v.appendChild(save);
+    if (!just) { if (!r.note) v.appendChild(extra); detail(r).then(function (d) {
+      map.textContent = ""; if (d.route.length > 1) map.appendChild(mapEl(d.route, 230)); runCharts(extra, d, r);
+    }).catch(function () { map.textContent = ""; extra.appendChild(el("p", { class: "small dim", style: "margin:16px 4px" }, "Rute og splits kunne ikke hentes lige nu.")); }); }
     if (just) { var later = el("button", { class: "link wide" }, "Senere"); later.onclick = function () { home(); }; v.appendChild(later); }
     save.onclick = function () {
       var n = { id: (r.note && r.note.id) || r.key, date: r.note ? r.note.date : r.date, activityId: r.activityId || undefined, sessionId: r.sessionIds[0], workoutId: r.workoutIds[0], name: r.name,
@@ -1126,25 +1370,48 @@ var TM = (function () {
       flush().then(function (ok) { say(ok ? "Noten er gemt, og din coach kan læse den." : "Noten ligger på telefonen og bliver sendt, når der er forbindelse."); });
     };
   }
+  // Splits (outdoors) or belt steps (treadmill), and the heart rate curve
+  function runCharts(box, d, r) {
+    var rows = d.steps.length ? d.steps.filter(function (x) { return x.secs >= 5; }).map(function (x, i) { return { n: String(i + 1), secs: x.beltSpeed || x.targetSpeed ? 3600 / (x.beltSpeed || x.targetSpeed) : 0, val: TM.fmtKmh(x.beltSpeed || x.targetSpeed), hr: x.hr }; })
+      : r.indoor ? [] : d.splits.map(function (x) { return { n: x.m >= 950 ? String(x.km) : (x.m / 1000).toFixed(1).replace(".", ","), secs: x.secs * 1000 / x.m, val: TM.fmtPace(3600 / (x.secs * 1000 / x.m)).replace(" /km", ""), hr: x.hr }; });
+    rows = rows.filter(function (x) { return x.secs > 0; });
+    if (rows.length > 1) {
+      box.appendChild(el("h2", {}, d.steps.length ? "Trin på båndet" : "Tempo pr. km")); var c = el("div", { class: "card" }), g = el("div", { class: "splits num" }), h = el("div", { class: "h" }), fast = Math.max.apply(null, rows.map(function (x) { return 1 / x.secs; })), slow = Math.min.apply(null, rows.map(function (x) { return 1 / x.secs; }));
+      [d.steps.length ? "Trin" : "Km", d.steps.length ? "km/t" : "Tempo", "", "Puls"].forEach(function (x, i) { h.appendChild(el(i === 3 ? "em" : "span", {}, x)); }); g.appendChild(h);
+      rows.forEach(function (x) { var e = el("div"), u = el("u"); u.style.width = 30 + 70 * (fast > slow ? (1 / x.secs - slow) / (fast - slow) : 1) + "%"; e.appendChild(el("span", { class: "dim" }, x.n)); e.appendChild(el("span", { style: "font-weight:650" }, x.val)); e.appendChild(u); e.appendChild(el("em", { class: "dim" }, x.hr ? String(x.hr) : "–")); g.appendChild(e); });
+      c.appendChild(g); box.appendChild(c);
+    }
+    var pts = d.curve.filter(function (p) { return p[1]; }); if (pts.length < 10) return;
+    box.appendChild(el("h2", {}, "Puls")); var k = el("div", { class: "card" }), W = 330, H = 150, L = 30, lo = Math.floor(Math.min.apply(null, pts.map(function (p) { return p[1]; })) / 20) * 20, hi = Math.ceil(Math.max.apply(null, pts.map(function (p) { return p[1]; })) / 20) * 20, end = pts[pts.length - 1][0] || 1;
+    var X = function (m) { return L + (W - L) * m / end; }, Y = function (v) { return 8 + (H - 32) * (hi - v) / Math.max(1, hi - lo); }, s = svg("svg", { viewBox: "0 0 " + W + " " + H, class: "plot num", role: "img", "aria-label": "Puls gennem løbet" }), read = el("p", { class: "num", style: "font-weight:650" });
+    for (var v = lo; v <= hi; v += hi - lo > 80 ? 40 : 20) { s.appendChild(svg("line", { x1: L, x2: W, y1: Y(v), y2: Y(v), stroke: "var(--line)" })); s.appendChild(svg("text", { x: 0, y: Y(v) + 4 }, String(v))); }
+    var line = pts.map(function (p) { return X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1); }).join("L");
+    s.appendChild(svg("path", { d: "M" + line + "L" + W + " " + (H - 24) + "L" + X(pts[0][0]) + " " + (H - 24) + "Z", fill: "var(--k)", opacity: 0.12 })); s.appendChild(svg("path", { d: "M" + line, fill: "none", stroke: "var(--k)", "stroke-width": 2, "stroke-linejoin": "round" }));
+    s.appendChild(svg("text", { x: L, y: H - 4 }, "0 km")); s.appendChild(svg("text", { x: W, y: H - 4, "text-anchor": "end" }, TM.fmtKm(end / 1000) + " km"));
+    var cur = svg("line", { y1: 8, y2: H - 24, stroke: "var(--text)", "stroke-width": 1.5, visibility: "hidden" }); s.appendChild(cur);
+    read.textContent = r.hr ? "Snit " + Math.round(r.hr) : "";
+    function near(e) { var b = s.getBoundingClientRect(), m = ((e.clientX - b.left) * W / b.width - L) / (W - L) * end, p = pts.reduce(function (a, q) { return Math.abs(q[0] - m) < Math.abs(a[0] - m) ? q : a; }); cur.setAttribute("x1", X(p[0])); cur.setAttribute("x2", X(p[0])); cur.setAttribute("visibility", "visible"); read.textContent = p[1] + " ved " + TM.fmtKm(p[0] / 1000) + " km"; }
+    s.addEventListener("pointerdown", near); s.addEventListener("pointermove", near); k.appendChild(read); k.appendChild(s); box.appendChild(k);
+  }
   function trim(o, n) { var k = Object.keys(o).sort(function (a, b) { return o[a].updatedAt < o[b].updatedAt ? 1 : -1; }), r = {}; k.slice(0, n).forEach(function (x) { r[x] = o[x]; }); return r; }
 
   // =====================================================================
   // Navigation
   // =====================================================================
-  var VIEWS = { viewToday: "I dag", viewPlan: "Plan", viewProgress: "Udvikling", viewNote: "Dit løb", viewOwn: "Eget pas", viewPreview: "Klar?", viewRun: "", viewSettings: "Profil" };
-  var TABS = { viewToday: renderToday, viewPlan: renderPlan, viewProgress: renderProgress };
+  var VIEWS = { viewToday: "I dag", viewPlan: "Plan", viewRuns: "Løb", viewProgress: "Udvikling", viewNote: "Dit løb", viewOwn: "Eget pas", viewPreview: "Dit pas", viewRun: "", viewSettings: "Profil" };
+  var TABS = { viewToday: renderToday, viewPlan: renderPlan, viewRuns: renderRuns, viewProgress: renderProgress };
   var view = "viewToday", tab = "viewToday", backTo = null;
   function show(next, title) {
     var isTab = !!TABS[next];
     // back from the preview of an own workout returns to the editor
     backTo = next === "viewPreview" && view === "viewOwn" ? "viewOwn" : next === "viewPreview" && view === "viewPreview" ? backTo : null;
-    view = next; if (isTab) { tab = next; TABS[next](); }
+    view = next; if (isTab) { if (next !== tab) planSel = null; tab = next; TABS[next](); }
     Object.keys(VIEWS).forEach(function (v) { $(v).classList.toggle("hidden", v !== next); });
     $("title").textContent = title != null ? title : VIEWS[next];
     $("tabs").classList.toggle("hidden", !isTab || prof().source !== "intervals");
     $("btnBack").classList.toggle("hidden", isTab || next === "viewRun");
     $("btnSettings").classList.toggle("hidden", !isTab);
-    document.body.classList.toggle("full", !isTab); document.body.classList.toggle("running", next === "viewRun");
+    document.body.classList.toggle("full", !isTab); document.body.classList.toggle("running", next === "viewRun"); if (next !== "viewRun") document.body.classList.remove("k-easy", "k-quality");
     Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"), function (b) { if (b.getAttribute("data-tab") === next) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("btnSettings").textContent = prof().name.split(/\s+/).map(function (w) { return w.charAt(0); }).join("").slice(0, 2).toUpperCase();
     window.scrollTo(0, 0);
@@ -1188,9 +1455,12 @@ var TM = (function () {
   var plan = null;
   function preview(p) {
     plan = p;
-    $("pvTitle").textContent = p.name;
+    $("pvHero").textContent = ""; $("pvHero").appendChild(hero(p, p.steps, p.date ? dayLabel(p.date) : "Eget pas"));
+    var w = $("pvWhy"); w.textContent = ""; w.classList.toggle("hidden", !p.why && !(p.how && p.how.length));
+    if (p.why) { w.appendChild(el("b", {}, "Hvorfor")); w.appendChild(el("p", { style: "margin-top:4px" }, p.why)); }
+    if (p.how && p.how.length) { var ol = el("ol", { class: "how" }); w.appendChild(el("b", { style: "display:block;margin:18px 0 12px" }, "Sådan gør du")); p.how.forEach(function (h) { ol.appendChild(el("li", {}, h)); }); w.appendChild(ol); }
+    if (p.tip) w.appendChild(el("p", { class: "dim small", style: "margin-top:14px" }, p.tip));
     var tb = $("pvRows"); tb.textContent = "";
-    var tot = TM.totals(p.steps);
     p.steps.forEach(function (st, i) {
       var tr = el("tr");
       var name = el("td"); name.appendChild(el("div", {}, (st.rep ? st.rep + " " : "") + st.label));
@@ -1212,7 +1482,6 @@ var TM = (function () {
       });
       tb.appendChild(tr);
     });
-    $("pvSummary").textContent = p.steps.length + " trin · ca. " + Math.round(tot.secs / 60) + " min · ca. " + TM.fmtKm(tot.m / 1000) + " km";
     renderConn(); if (view !== "viewPreview") show("viewPreview");
   }
 
@@ -1339,7 +1608,11 @@ var TM = (function () {
     var elapsed = done + Math.min(stepDone, TM.estSecs(st));
     $("rTotalElapsed").textContent = TM.fmtTime(elapsed);
     $("rTotalLeft").textContent = "−" + TM.fmtTime(run.total - elapsed);
-    $("rBar").style.width = (100 * elapsed / Math.max(run.total, 1)).toFixed(1) + "%";
+    if (run.drawn !== run.idx) { // picture of the workout with the current step marked; the colour says easy or hard
+      run.drawn = run.idx; shapeEl(run.steps, $("rShape")); var hard = false;
+      Array.prototype.forEach.call($("rShape").children, function (b, i) { if (i === run.idx) { hard = b.classList.contains("hard"); b.classList.add("cur"); } else if (i < run.idx) b.classList.add("past"); });
+      document.body.classList.toggle("k-quality", hard); document.body.classList.toggle("k-easy", !hard);
+    }
     $("rRep").textContent = st.rep ? (st.group ? st.group + " · " : "") + st.rep : "";
     $("rStepNo").textContent = "Trin " + (run.idx + 1) + "/" + run.steps.length;
     $("rLabel").textContent = st.label;

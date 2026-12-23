@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fakeIcu, fakeKv } from "./worker-env.ts";
 
-const { buildHrChecks, buildRuns, buildWeeks, buildWorkouts, cleanNote, splitDescription } = await import("../src/treadmill/overview.ts");
+const { buildDetail, buildHrChecks, buildRuns, buildWeeks, buildWorkouts, cleanNote, splitDescription } = await import("../src/treadmill/overview.ts");
 const { handleTreadmill, listRunNotes, listTreadmillSessions, readBoard, updateBoard } = await import("../src/treadmill/api.ts");
 
 const watch = (id: string, start: string, x: any = {}) => ({
@@ -106,4 +106,35 @@ test("API: key required, note round trip, board and overview, degraded upstream"
   await call("api/notes", { id: "i1", date: today });
   assert.equal((await listRunNotes(env, 7)).length, 0, "an emptied note is removed");
   assert.equal((await listTreadmillSessions(env, 1)).length, 1);
+});
+
+test("runs carry climb outdoors and time in easy, moderate and hard zones", () => {
+  const x = { total_elevation_gain: 41.6, max_heartrate: 170, icu_hr_zone_times: [600, 300, 120, 60, 30, 0, 0] };
+  const [out, inside, none] = buildRuns([watch("i3", "2030-01-09T10:00:00Z", { type: "Run", ...x }), watch("i2", "2030-01-08T10:00:00Z", x), watch("i1", "2030-01-07T10:00:00Z")], [], []);
+  assert.deepEqual([out.elev, out.maxHr, out.zones], [42, 170, [900, 120, 90]]);
+  assert.equal(inside.elev, null, "no climb on a treadmill");
+  assert.deepEqual([none.zones, none.maxHr], [null, null]);
+});
+
+test("run detail: km splits, thinned route and curve; missing streams give empty parts", () => {
+  const n = 751, i = Array.from({ length: n }, (_, k) => k); // 2.5 km at 3.33 m/s, one sample every second
+  const d = buildDetail([
+    { type: "time", data: i }, { type: "distance", data: i.map((k) => (k * 10) / 3) }, { type: "heartrate", data: i.map(() => 150) }, { type: "altitude", data: i.map((k) => k / 30) },
+    { type: "latlng", data: i.map((k) => (k ? 10 + k / 1e4 : 0)), data2: i.map((k) => (k ? 20 : 0)) },
+  ]);
+  assert.deepEqual(d.splits.map((s) => [s.km, s.m, s.secs, s.hr]), [[1, 1000, 300, 150], [2, 1000, 300, 150], [3, 500, 150, 150]]);
+  assert.ok(d.route.length > 100 && d.route.length <= 241);
+  assert.deepEqual([d.route[0], d.route.at(-1)], [[10.0001, 20], [10.075, 20]], "0,0 is no position; the last point is kept");
+  assert.ok(d.curve.length <= 120 && d.curve[0][1] === 150);
+  assert.deepEqual(buildDetail(null), { route: [], splits: [], curve: [] });
+});
+
+test("API: one run", async () => {
+  const start = "2030-01-07T10:00:00.000Z", env: any = { TREADMILL_KEY: "k", INTERVALS_ATHLETE_ID: "i0", INTERVALS_API_KEY: "x", OAUTH_KV: fakeKv() };
+  const get = async (q: string, key = "k") => { const r = await handleTreadmill(new Request("https://x/treadmill/api/run?" + q, { headers: { "x-treadmill-key": key } }), env); return { status: r!.status, json: await r!.json().catch(() => null) as any }; };
+  await env.OAUTH_KV.put("treadmill:session:" + start, JSON.stringify(belt(start, { steps: [{ label: "Rolig" }] })));
+  assert.equal((await get("activity=i1", "no")).status, 401);
+  for (const q of ["", "activity=../x", "session=nope"]) assert.equal((await get(q)).status, 400, q);
+  const r = await get("session=" + start);
+  assert.deepEqual([r.status, r.json.steps.length, r.json.route], [200, 1, []]);
 });
