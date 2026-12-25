@@ -606,13 +606,14 @@ var TM = (function () {
   function paceOf(v) { return fmtPace(v).replace(" /km", ""); }
   function both(v) { return v >= 1 ? kmh1(v) + " km/t (" + paceOf(v) + "/km)" : "–"; }
   function bothRange(a, b) { return Math.abs(a - b) < 0.05 ? both(a) : kmh1(a) + "–" + kmh1(b) + " km/t (" + paceOf(a) + "–" + paceOf(b) + "/km)"; }
-  // Fills in the missing half of every speed in the coach's text: "10,5 km/t" and "5:43/km" both become "10,5 km/t (5:43/km)"
+  // Fills in the missing half of every speed in the coach's text: "10,5 km/t" and "5:43/km" both become "10,5 km/t (5:43/km)".
+  // Below 3 km/h it is a change of speed ("0,5 km/t ned"), which has no pace.
   function addPace(text) {
     var parts = String(text == null ? "" : text).split(/(\([^)]*\))/); // what stands in brackets is already the other half
     return parts.map(function (t, i) {
       if (i % 2) return t;
       var bare = t.replace(/(^|[^\d:–-])(\d{1,2}):(\d{2})\s*\/\s*km/g, function (_, pre, m, s) { return pre + kmh1(60 / (+m + +s / 60)) + " km/t"; }), end = bare.trimEnd().length;
-      return bare.replace(/(\d+(?:[.,]\d+)?)(?:\s*[-–]\s*(\d+(?:[.,]\d+)?))?\s*km\/t/g, function (all, a, b, at) { return parts[i + 1] && at + all.length === end ? all : b ? bothRange(num(a), num(b)) : both(num(a)); });
+      return bare.replace(/(\d+(?:[.,]\d+)?)(?:\s*[-–]\s*(\d+(?:[.,]\d+)?))?\s*km\/t/g, function (all, a, b, at) { return num(a) < 3 || (parts[i + 1] && at + all.length === end) ? all : b ? bothRange(num(a), num(b)) : both(num(a)); });
     }).join("");
   }
 

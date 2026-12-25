@@ -18,6 +18,7 @@ test("a speed is written as km/h and pace, also for walking and in the coach's t
   assert.equal(TM.bothRange(9.5, 10), "9,5–10 km/t (6:19–6:00/km)");
   assert.equal(TM.addPace("Løb 5 min ved 10,5 km/t."), "Løb 5 min ved 10,5 km/t (5:43/km).");
   assert.equal(TM.addPace("Hold 5:00/km til sidst"), "Hold 12 km/t (5:00/km) til sidst");
+  assert.equal(TM.addPace("Bliv på farten, eller gå 0,5 km/t ned."), "Bliv på farten, eller gå 0,5 km/t ned.");
   const twice = TM.addPace(TM.addPace("Gå 6 km/t, løb 9,5-10 km/t (6:19–6:00/km)."));
   assert.equal(twice, "Gå 6 km/t (10:00/km), løb 9,5-10 km/t (6:19–6:00/km).");
 });
