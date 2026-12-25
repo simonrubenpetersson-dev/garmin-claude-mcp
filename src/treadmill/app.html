@@ -223,7 +223,7 @@
   .sub { font-size: min(6.6vw, 4.2vh, 34px); font-weight: 750; line-height: 1.15; letter-spacing: -.02em; }
   .adj { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .adj button { padding: 0; height: clamp(44px, 7.6vh, 60px); font-size: 18px; font-weight: 750; }
-  .live { display: flex; justify-content: space-between; align-items: baseline; font-size: clamp(14px, 2.3vh, 17px); }
+  .live { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; white-space: nowrap; font-size: min(clamp(13px, 2.3vh, 17px), 3.75vw); }
   .live b { font-size: 1.45em; font-weight: 800; letter-spacing: -.02em; margin-left: 5px; }
   .next { font-size: clamp(14px, 2.4vh, 18px); font-weight: 650; border-top: 1px solid var(--line); padding-top: clamp(5px, 1vh, 10px); min-height: 2.9em; line-height: 1.35; }
   .ctrl { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
@@ -1657,7 +1657,7 @@ var TM = (function () {
   // Preview (editable)
   // =====================================================================
   var plan = null;
-  function pctText(x) { return String(x).replace(".", ",") + " %"; }
+  function pctText(x) { return String(x).replace(".", ",") + "\u00a0%"; }
   function preview(p) {
     plan = p;
     $("pvHero").textContent = ""; $("pvHero").appendChild(hero(p, p.steps, p.date ? dayLabel(p.date) : "Eget pas"));
@@ -1877,7 +1877,7 @@ var TM = (function () {
     var going = live && run.ramp.ready == null, dir = t.speed > run.ramp.from.speed + 0.05 || (Math.abs(t.speed - run.ramp.from.speed) <= 0.05 && t.incline > run.ramp.from.incline) ? "op" : "ned";
     $("rState").textContent = run.paused ? (run.auto ? "Båndet er stoppet. Tryk Fortsæt, når du er klar" : "Pause")
       : !on ? (FTMS.dev ? "Ingen kontakt til båndet. Indstil selv farten" : "Indstil selv fart og hældning")
-      : going ? "Båndet kører " + dir + ": " + TM.both(L.speed) + (L.incline != null ? " · " + pctText(TM.round1(L.incline)) : "")
+      : going ? "Kører " + dir + ": " + TM.both(L.speed) + (L.incline != null ? " · " + pctText(TM.round1(L.incline)) : "")
       : run.ramp.wait && run.ramp.how === "timeout" ? "Tæller nu. Båndet nåede ikke helt op"
       : run.ramp.wait && run.ramp.how === "reached" && run.eff < 8 ? "Nu tæller det. Båndet brugte " + Math.round(run.ramp.ready) + " s"
       : st.hint ? cap(st.hint) : "";
