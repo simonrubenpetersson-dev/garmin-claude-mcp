@@ -73,8 +73,9 @@ You will see a password page. Enter your `MCP_PASSWORD`. Once connected on web, 
 | `updateWorkout` | Edits an existing planned workout |
 | `deleteEvent` | Removes a planned workout |
 | `getTreadmillSessions` | Belt logs from the running app: target vs. actual speed and incline per step |
+| `getStrengthSessions` | What was lifted, from the strength app: kg, reps and reps in reserve per set, effort, legs, pain, notes |
 | `getRunNotes` | How each run felt, written in the running app: effort, legs, pain, free text |
-| `getAppBoard` / `updateAppBoard` | Read and publish what the app shows from the coach: season plan, weekly light, tests, HR checks |
+| `getAppBoard` / `updateAppBoard` | Read and publish what the app shows from the coach: season plan with phases, weekly light, tests, HR checks |
 
 ## First prompt to try
 
@@ -93,7 +94,7 @@ Then open Garmin Connect and check tomorrow's date.
 
 ## Tests
 
-`npm test` runs the unit tests for the training summary, the treadmill logic and the running app's API (with an in-memory KV and a fake intervals.icu). Node 22.18+ needed (runs TypeScript directly).
+`npm test` runs the unit tests for the training summary, the treadmill and strength logic and both apps' APIs (with an in-memory KV and a fake intervals.icu). Node 22.18+ needed (runs TypeScript directly).
 
 ## Known issues and limits
 
@@ -115,13 +116,15 @@ MIT
 
 One small web app for the training itself, with four tabs and a treadmill button that is always in the top bar:
 
-- **I dag:** the next workout with its purpose and a start button for the belt, this week's km and days, and the latest runs with their route.
-- **Plan:** every week up to the race, planned vs. done km, with finished sessions ticked off.
+- **I dag:** today's workout drawn as a profile (height = speed, width = time), its purpose and a start button, this week's km and days, and the latest run.
+- **Plan:** every week up to the race with its phase and purpose, planned vs. done km, strength sessions, with finished sessions ticked off.
 - **Løb:** total km per week and per month (12 of each), a month calendar, this year's totals, and every run.
-- **Udvikling:** the coach's weekly light, the share of easy running, heart rate at 10 km/h, and test results.
+- **Udvikling:** "am I on my way?" with what the answer is based on, tests and what each result changes, the coach's weekly light, the share of easy running, heart rate at 10 km/h, and how fast the belt changes.
 - **Per run:** effort 1-10, legs 1-5, pain and a free note. Shown right after a belt workout, and from any run in the lists, next to the route, km splits, heart rate curve and belt steps.
 
 The page loads everything from `GET /treadmill/api/overview` and saves notes with `POST /treadmill/api/notes` (same `x-treadmill-key` header as below). `GET /treadmill/api/run?activity=<id>&session=<start>` adds the details of one run. Routes are drawn from the watch's GPS points without a map service, so no location leaves the worker and the phone.
+
+Every speed is shown as km/h with the pace next to it (`10,5 km/t (5:43/km)`). A speed the coach wrote in only one of them gets the other half added.
 
 Workouts and runs are sorted into easy, long, hard and race by their name, or by heart rate and length when the name says nothing.
 
@@ -137,7 +140,30 @@ The worker also serves a small web app at `https://<your-worker>/treadmill/` tha
 
 - **Workouts:** planned runs for the next 7 days come from intervals.icu (`GET /treadmill/api/workouts`, protected by the header `x-treadmill-key`, which must equal `TREADMILL_KEY` if set, else `MCP_PASSWORD`). Each profile can instead use its own free-text workouts and saved templates, e.g. `Opvarmning 10m 9,5kmt 1%`, a `5x` line followed by `- 3m 5:00/km` lines, `Nedløb 1,5km 9kmt`.
 - **Speed per step:** a speed in the step text wins (`12 kmt`, `5:00/km`, `hæld 7` or `7%` for incline). Otherwise an HR target is turned into a speed with the profile's zone table (editable under ⚙︎), and `%pace` targets use the threshold pace from intervals.icu.
+- **Time at full speed:** a belt may need half a minute to reach a hill. On hard steps that are faster or steeper than the step before, the step's clock starts when both the measured speed (±0.3 km/h) and incline (±0.5) have been at the target for 2 s, so a 2 minute hill is 2 minutes of hill. It starts anyway after 90 s, or at once when the belt sends no data. The result page splits every interval into time up, time at full speed and time down. From five changes on, the total time of a workout includes the belt's own pace. "Måling af båndet" measures it with nobody on the belt. A workout whose description says `inkl. båndets omstilling` counts from the start of the step, because its repeats already allow for the belt; the same can be chosen per workout.
+- **Only ever faster on purpose:** the belt speeds up in a planned step or after a tap. If it was stopped by hand, the app pauses. After a lost connection, a higher speed needs a tap. Stop stops the belt first and asks afterwards.
 - **Browser:** needs Web Bluetooth. Chrome on Android, Mac, Windows or Linux works. On iPhone, Safari has no Web Bluetooth: open the page in the free **Bluefy** browser, and set Auto-Lock to Never while running, since iOS pauses the page when the screen locks (the belt then keeps its last speed until the page is back).
 - **Safety:** the treadmill's own stop button and safety key always work. If the treadmill refuses a command, the app shows the target so you can set it by hand.
 - Settings, profiles and templates are stored only in the browser (`localStorage`), together with a copy of the last overview.
 - **Session logs:** when a workout ends, the page saves a log per step (target vs. measured belt speed, incline, metres, seconds, completed/skipped/stopped) on the phone and, for profiles with a key, via `POST /treadmill/api/sessions` in the worker's KV (kept ~13 months). The MCP tool `getTreadmillSessions` returns them, so Claude can compare the belt with the watch.
+
+## Strength app (`/styrke/`)
+
+A second small page for strength sessions, with the same key as the running app. It reads planned sessions from the intervals.icu calendar (events of type `WeightTraining`) and turns the description into a workout. One exercise per line; exercises with the same letter form a superset or giant set:
+
+```
+FORMÅL: Why this session.
+A. Tungt løft
+A1 Dødløft: 3×5-6, 2-3 i reserve, 70-75 %, start 60 kg
+Pause 2:45
+B. Superset
+B1 Bulgarsk split squat: 2×6-8/ben, 2-3 i reserve, start 2×10 kg
+B2 Bencurl med glidere: 2×8, kropsvægt
+Pause 75 s
+C1 Sideplanke: 2×30 s/side, kropsvægt
+```
+
+- **During the workout:** one series on the screen, round by round, last time's weights filled in, warm-up sets before the heavy lift, a rest timer that starts after the last exercise of the round, and "how many more could you have done?" (reps in reserve) while you rest. An exercise can be swapped or skipped. A closed page loses nothing.
+- **Next weight:** a percentage is taken of the estimated max (Brzycki with the reps in reserve added, sets of 2-6 reps only, best of the last three sessions) and never jumps more than four steps. Without a percentage: one step up when every set reached the top of the range with reps in reserve, one step down when it was too heavy, else the same.
+- **Afterwards:** effort, legs, pain and a note. Sets can be corrected later. `getStrengthSessions` lets Claude read it all.
+- API: `GET /styrke/api/overview` and `POST /styrke/api/sessions`. Sessions live in the worker's KV (kept ~13 months), never in this repository.

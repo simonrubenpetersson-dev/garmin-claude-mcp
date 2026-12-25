@@ -13,8 +13,8 @@
      The kinds borrow the colours of a topographic map: forest, water, contour line, ink, building. */
   :root {
     --bg: #f3f3f0; --card: #fff; --line: #e3e3de; --fill: #edede8; --text: #121311; --dim: #5f625b; --track: #d9dad4; --on-ink: #fff; --on-k: #fff;
-    --easy: #1f7a57; --long: #2b66b8; --quality: #c2410c; --race: #121311; --strength: #7a4a8f;
-    --green: #1f7a57; --yellow: #a96f00; --red: #c02626; --r: 28px;
+    --easy: #1b7251; --long: #2b66b8; --quality: #b93c09; --race: #121311; --strength: #7a4a8f;
+    --green: #1b7251; --yellow: #a96f00; --red: #c02626; --r: 28px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -175,6 +175,7 @@
 
   /* note form */
   .pick { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+  .pick:has(button:nth-child(6)) { grid-auto-flow: row; grid-template-columns: repeat(5, 1fr); }
   .pick button { padding: 0; height: 48px; border-radius: 14px; min-width: 0; }
   .pick button[aria-pressed=true], .chips button[aria-pressed=true] { background: var(--text); color: var(--on-ink); }
   .ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); margin-top: 6px; }
@@ -1122,12 +1123,12 @@ var TM = (function () {
   function nums(list) { var n = el("div", { class: "facts num" }); list.filter(Boolean).forEach(function (x) { var d = el("div"); d.appendChild(el("b", {}, x[0])); d.appendChild(el("span", {}, x[1])); n.appendChild(d); }); return n; }
   function dur(min) { return min < 60 ? min + " min" : Math.floor(min / 60) + " t " + String(min % 60).padStart(2, "0") + " min"; }
   function durPair(min) { return min < 60 ? [String(min), "min"] : [Math.floor(min / 60) + ":" + String(min % 60).padStart(2, "0"), "timer"]; }
-  // Speed of a run, both ways: km/h first on the belt, pace first outside
+  // Speed of a run: always km/h with the pace next to it, outdoors too
   function speedPair(r) {
     if (!(r.km > 0 && r.min > 0)) return ["–", "fart"];
-    var v = r.km / (r.min / 60), k = TM.fmtKmh(v), p = TM.paceOf(v) + "/km"; return r.indoor ? [k, "km/t (" + p + ")"] : [p, k + " km/t"];
+    var v = r.km / (r.min / 60), k = TM.fmtKmh(v), p = TM.paceOf(v) + "/km"; return [k, "km/t (" + p + ")"];
   }
-  function speedText(r) { var v = r.km > 0 && r.min > 0 ? r.km / (r.min / 60) : 0; return !v ? "" : r.indoor ? TM.both(v) : TM.paceOf(v) + "/km (" + TM.fmtKmh(v) + " km/t)"; }
+  function speedText(r) { var v = r.km > 0 && r.min > 0 ? r.km / (r.min / 60) : 0; return v ? TM.both(v) : ""; }
   function huge(val, unit) { var h = el("div", { class: "huge num" }, val); h.appendChild(el("small", {}, unit)); return h; }
   function wkind(w) { return TM.kind(w.name, { min: Math.round((w.moving_time || 0) / 60) }); }
   function longest(rs) { return rs.reduce(function (a, r) { return !a || (r.km || 0) > (a.km || 0) ? r : a; }, null); }
@@ -1487,7 +1488,7 @@ var TM = (function () {
     var W = 330, H = 170, L = 30, R = 12, T = 12, B = 24, hr = pts.map(function (p) { return p.hr; });
     var lo = Math.floor((Math.min.apply(null, hr) - 3) / 5) * 5, hi = Math.ceil((Math.max.apply(null, hr) + 3) / 5) * 5, d0 = pts[0].date, span = Math.max(1, diff(pts[pts.length - 1].date, d0));
     var x = function (p) { return L + 6 + (W - L - R - 12) * diff(p.date, d0) / span; }, y = function (v) { return T + (H - T - B) * (hi - v) / (hi - lo); };
-    var s = svg("svg", { viewBox: "0 0 " + W + " " + H, class: "plot num", role: "img", "aria-label": "Puls ved 10 km/t over tid" });
+    var s = svg("svg", { viewBox: "0 0 " + W + " " + H, class: "plot num", role: "img", "aria-label": "Puls ved 10 km/t (6:00/km) over tid" });
     [lo, (lo + hi) / 2, hi].forEach(function (v) { s.appendChild(svg("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--line)" })); if (v % 1 === 0) s.appendChild(svg("text", { x: 0, y: y(v) + 4 }, String(v))); });
     s.appendChild(svg("text", { x: L, y: H - 4 }, dm(d0))); s.appendChild(svg("text", { x: W - R, y: H - 4, "text-anchor": "end" }, dm(pts[pts.length - 1].date)));
     // only like-for-like measurements are joined
@@ -1575,11 +1576,11 @@ var TM = (function () {
   // Splits (outdoors) or belt steps (treadmill), and the heart rate curve
   function runCharts(box, d, r) {
     var rows = d.steps.length ? d.steps.filter(function (x) { return x.secs >= 5; }).map(function (x, i) { return { n: String(i + 1), secs: x.beltSpeed || x.targetSpeed ? 3600 / (x.beltSpeed || x.targetSpeed) : 0, val: TM.fmtKmh(x.beltSpeed || x.targetSpeed) + " (" + TM.paceOf(x.beltSpeed || x.targetSpeed) + ")", hr: x.hr }; })
-      : r.indoor ? [] : d.splits.map(function (x) { return { n: x.m >= 950 ? String(x.km) : (x.m / 1000).toFixed(1).replace(".", ","), secs: x.secs * 1000 / x.m, val: TM.paceOf(3600 / (x.secs * 1000 / x.m)) + " (" + TM.fmtKmh(3600 / (x.secs * 1000 / x.m)) + ")", hr: x.hr }; });
+      : r.indoor ? [] : d.splits.map(function (x) { return { n: x.m >= 950 ? String(x.km) : (x.m / 1000).toFixed(1).replace(".", ","), secs: x.secs * 1000 / x.m, val: TM.fmtKmh(3600 / (x.secs * 1000 / x.m)) + " (" + TM.paceOf(3600 / (x.secs * 1000 / x.m)) + ")", hr: x.hr }; });
     rows = rows.filter(function (x) { return x.secs > 0; });
     if (rows.length > 1) {
       box.appendChild(el("h2", {}, d.steps.length ? "Trin på båndet" : "Tempo pr. km")); var c = el("div", { class: "card" }), g = el("div", { class: "splits num" }), h = el("div", { class: "h" }), fast = Math.max.apply(null, rows.map(function (x) { return 1 / x.secs; })), slow = Math.min.apply(null, rows.map(function (x) { return 1 / x.secs; }));
-      [d.steps.length ? "Trin" : "Km", d.steps.length ? "km/t (min/km)" : "min/km (km/t)", "", "Puls"].forEach(function (x, i) { h.appendChild(el(i === 3 ? "em" : "span", {}, x)); }); g.appendChild(h);
+      [d.steps.length ? "Trin" : "Km", "km/t (min/km)", "", "Puls"].forEach(function (x, i) { h.appendChild(el(i === 3 ? "em" : "span", {}, x)); }); g.appendChild(h);
       rows.forEach(function (x) { var e = el("div"), u = el("u"); u.style.width = 30 + 70 * (fast > slow ? (1 / x.secs - slow) / (fast - slow) : 1) + "%"; e.appendChild(el("span", { class: "dim" }, x.n)); e.appendChild(el("span", { style: "font-weight:650" }, x.val)); e.appendChild(u); e.appendChild(el("em", { class: "dim" }, x.hr ? String(x.hr) : "–")); g.appendChild(e); });
       c.appendChild(g); box.appendChild(c);
     }

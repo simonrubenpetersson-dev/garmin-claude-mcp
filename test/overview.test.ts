@@ -3,8 +3,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fakeIcu, fakeKv } from "./worker-env.ts";
 
-const { buildDetail, buildHrChecks, buildRuns, buildWeeks, buildWorkouts, cleanNote, splitDescription } = await import("../src/treadmill/overview.ts");
+const { buildDetail, buildHrChecks, buildRuns, buildWeeks, buildWorkouts, cleanNote, rampLog, splitDescription } = await import("../src/treadmill/overview.ts");
 const { handleTreadmill, listRunNotes, listTreadmillSessions, readBoard, updateBoard } = await import("../src/treadmill/api.ts");
+const { handleStrength, listStrengthSessions } = await import("../src/strength/api.ts");
 
 const watch = (id: string, start: string, x: any = {}) => ({
   id, type: "VirtualRun", start_date: start, start_date_local: start.slice(0, 19), name: "Løbebånd", moving_time: 1800, elapsed_time: 1800, distance: 4000, average_heartrate: 140, ...x,
@@ -137,4 +138,43 @@ test("API: one run", async () => {
   for (const q of ["", "activity=../x", "session=nope"]) assert.equal((await get(q)).status, 400, q);
   const r = await get("session=" + start);
   assert.deepEqual([r.status, r.json.steps.length, r.json.route], [200, 1, []]);
+});
+
+test("a belt measurement is no run, but its changes of speed are used", () => {
+  const ramp = (how: string) => ({ from: { speed: 6, incline: 1 }, speedSecs: 12, inclineSecs: 30, readySecs: 30, how });
+  const cal = belt("2030-01-07T10:00:00.000Z", { kind: "calibration", steps: [{ targetSpeed: 6, targetIncline: 1 }, { targetSpeed: 10.5, targetIncline: 7, ramp: ramp("reached") }, { targetSpeed: 10.5, targetIncline: 7, ramp: ramp("timeout") }] });
+  assert.equal(buildRuns([], [cal], []).length, 0);
+  assert.deepEqual(rampLog([cal, belt("2030-01-06T10:00:00.000Z")]), [{ date: "2030-01-07", dv: 4.5, di: 6, speedSecs: 12, inclineSecs: 30 }]);
+});
+
+test("a workout whose repeats already allow for the belt says so", () => {
+  const e = (id: number, description: string) => ({ id, category: "WORKOUT", type: "Run", name: "Bakker", start_date_local: "2030-01-07T00:00:00", description });
+  assert.deepEqual(buildWorkouts([e(1, "6 gange 75 s inkl. båndets omstilling"), e(2, "6 gange 75 s")], []).map((w) => w.beltIncluded), [true, false]);
+});
+
+test("strength API: key required, save, correct, delete, planned sessions and a calendar that fails", async () => {
+  const env: any = { TREADMILL_KEY: "k", INTERVALS_ATHLETE_ID: "i0", INTERVALS_API_KEY: "x", OAUTH_KV: fakeKv() };
+  const call = async (path: string, body?: any, key = "k") => {
+    const r = await handleStrength(new Request("https://x/styrke/" + path, { method: body ? "POST" : "GET", headers: { "x-treadmill-key": key }, body: body && JSON.stringify(body) }), env);
+    return { status: r!.status, json: await r!.clone().json().catch(() => null) as any };
+  };
+  assert.equal(await handleStrength(new Request("https://x/mcp"), env), null);
+  assert.equal((await call("")).status, 200);
+  assert.deepEqual([(await call("api/overview", undefined, "wrong")).status, (await call("api/sessions")).status, (await call("api/nope")).status, (await call("api/sessions", { id: "x" })).status], [401, 405, 404, 400]);
+
+  const now = new Date(), today = now.toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" }), startedAt = now.toISOString();
+  const s = (kg: number) => ({ startedAt, date: today, name: "Styrke 1", eventId: 5, totalSecs: 1800, exercises: [{ slot: "A1", name: "Goblet squat", sets: [{ kg, reps: 6, rir: 2 }] }] });
+  assert.equal((await call("api/sessions", s(20))).status, 200);
+  assert.equal((await call("api/sessions", s(22))).status, 200);
+  const event = (id: number, type: string) => ({ id, category: "WORKOUT", type, name: "Styrke 1", start_date_local: today + "T00:00:00", description: "A1 Goblet squat: 3×6" });
+  fakeIcu({ events: [event(5, "WeightTraining"), event(6, "Run")] });
+  let o = (await call("api/overview")).json;
+  assert.deepEqual([o.sessions.length, o.sessions[0].exercises[0].sets[0].kg, o.planned.length, o.planned[0].doneBy, o.runs.length, o.errors], [1, 22, 1, startedAt, 1, []]);
+
+  fakeIcu({});
+  o = (await call("api/overview")).json;
+  assert.deepEqual([o.sessions.length, o.planned.length, o.errors.length], [1, 0, 1]);
+
+  assert.equal((await call("api/sessions", { id: startedAt, deleted: true })).status, 200);
+  assert.equal((await listStrengthSessions(env, 7)).length, 0);
 });
