@@ -9,12 +9,15 @@ export interface RunNote {
   id: string; date: string; activityId?: string; sessionId?: string; workoutId?: number; name?: string;
   rpe: number | null; legs: number | null; pain: "none" | "mild" | "clear" | null; painWhere: string; text: string; updatedAt: string;
 }
-export interface PlanSession { day: string; text: string; kind?: string }
+export interface PlanSession { day: string; text: string; kind?: string; km?: number; min?: number }
 export interface PlanWeek { n: number; start: string; km: number; label?: string; sessions: PlanSession[] }
-export interface Plan { goal: { name: string; date: string; target?: string }; weeks: PlanWeek[] }
+export interface PlanPhase { name: string; from: number; to: number; purpose?: string }
+export interface Plan { goal: { name: string; date: string; target?: string }; phases?: PlanPhase[]; weeks: PlanWeek[] }
 
 const num = (x: unknown): number | null => (typeof x === "number" && Number.isFinite(x) ? x : null);
 const r1 = (x: number) => Math.round(x * 10) / 10;
+/** A belt measurement (nobody on the belt) is stored like a session but is not a run. */
+const isRun = (s: Row) => s?.kind !== "calibration";
 const RUN_TYPES = new Set(["Run", "VirtualRun", "TrailRun"]);
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -81,7 +84,7 @@ function zoneSecs(z: unknown): [number, number, number] | null {
 }
 
 export function buildRuns(activities: Row[], sessions: Row[], notes: RunNote[]): Run[] {
-  const free = sessions.filter((s) => (num(s.totalSecs) ?? 0) >= 60); // drops accidental starts
+  const free = sessions.filter((s) => isRun(s) && (num(s.totalSecs) ?? 0) >= 60); // drops accidental starts
   const runs: Run[] = [];
   const day = (a: Row) => String(a.start_date_local ?? "").slice(0, 10);
 
@@ -147,6 +150,8 @@ export function buildWorkouts(events: Row[], runs: Run[]) {
       if (by) taken.add(by.key);
       return {
         id: e.id, date, name: e.name ?? "Pas", moving_time: e.moving_time ?? null, ...splitDescription(e.description),
+        // "75 sek. inkl. båndets omstilling": the coach already allowed for the belt, so the clock must not wait for it
+        beltIncluded: /inkl(\.|usiv)?\s+båndets/i.test(String(e.description ?? "")),
         doneBy: by?.key ?? null,
         workout_doc: e.workout_doc ? { steps: e.workout_doc.steps ?? [], duration: e.workout_doc.duration ?? null } : null,
       };
@@ -228,5 +233,20 @@ export function buildDetail(raw: unknown): RunDetail {
   }
   const win = Math.max(1, Math.ceil(n / 120));
   for (let i = 0; i < n; i += win) out.curve.push([Math.round(d[i]), mean(hr, i, Math.min(n, i + win)), Number.isFinite(alt[i]) ? Math.round(alt[i]) : null]);
+  return out;
+}
+
+// ---------- how fast the belt changes ----------
+
+/** Every measured belt change, newest first: size of the change and seconds until the belt was there. */
+export function rampLog(sessions: Row[], max = 80) {
+  const out: { date: string; dv: number; di: number; speedSecs: number | null; inclineSecs: number | null }[] = [];
+  for (const s of sessions) for (const st of Array.isArray(s.steps) ? s.steps : []) {
+    const r = st?.ramp;
+    if (!r || r.how !== "reached" || !r.from) continue;
+    const dv = r1((num(st.targetSpeed) ?? 0) - (num(r.from.speed) ?? 0)), di = r1((num(st.targetIncline) ?? 0) - (num(r.from.incline) ?? 0));
+    out.push({ date: String(s.date ?? s.startedAt).slice(0, 10), dv, di, speedSecs: num(r.speedSecs), inclineSecs: num(r.inclineSecs) });
+    if (out.length >= max) return out;
+  }
   return out;
 }

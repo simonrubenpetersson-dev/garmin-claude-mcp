@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f3f3f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0e0c" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Styrke</title>
+<style>
+  /* Sister of the running app: same paper, ink and round shapes. One colour, plum, and it only ever means strength. */
+  :root {
+    --bg: #f3f3f0; --card: #fff; --line: #e3e3de; --fill: #edede8; --text: #121311; --dim: #5f625b; --track: #d9dad4; --on-ink: #fff;
+    --k: #7a4a8f; --on-k: #fff; --soft: #f1e9f4; --red: #c02626; --r: 28px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0d0e0c; --card: #191a17; --line: #2c2e29; --fill: #272924; --text: #f3f3ee; --dim: #a6a99f; --track: #3a3d36; --on-ink: #0d0e0c; --k: #bf90d4; --on-k: #0d0e0c; --soft: #2a2030; --red: #ff7d74; }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+  body { padding: 0 20px calc(110px + env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; font-variant-numeric: tabular-nums; }
+  h1 { font-size: 32px; line-height: 1.1; margin: 0; letter-spacing: -1px; font-weight: 800; }
+  h2 { font-size: 20px; font-weight: 750; margin: 34px 0 12px; letter-spacing: -.4px; }
+  h3 { font-size: 22px; line-height: 1.2; font-weight: 750; margin: 0; letter-spacing: -.4px; }
+  p { margin: 0; } .dim { color: var(--dim); } .small { font-size: 14px; } .hidden { display: none !important; }
+  .row { display: flex; gap: 10px; align-items: center; } .between { justify-content: space-between; } .grow { flex: 1; min-width: 0; }
+  .card { background: var(--card); border-radius: var(--r); padding: 20px; } .card + .card { margin-top: 12px; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button, .btn { background: var(--fill); border: 0; border-radius: 999px; padding: 13px 18px; cursor: pointer; font-weight: 650; touch-action: manipulation; color: inherit; text-decoration: none; }
+  button:active { opacity: .7; } button:disabled { opacity: .35; }
+  :is(button, input, textarea, summary, a):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .primary { background: var(--text); color: var(--on-ink); } .wide { width: 100%; min-height: 54px; display: block; text-align: center; }
+  .link { background: none; } .icon { background: none; padding: 0; width: 44px; height: 44px; display: grid; place-items: center; flex: none; }
+  input, textarea { background: var(--fill); border: 0; border-radius: 16px; padding: 13px 14px; width: 100%; } textarea { min-height: 90px; resize: vertical; display: block; }
+  ::placeholder { color: var(--dim); opacity: 1; }
+  svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); margin: 0 -20px; padding: calc(12px + env(safe-area-inset-top)) 20px 12px; min-height: 68px; display: flex; align-items: center; gap: 8px; }
+  header h1 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } header .btn { background: var(--card); height: 44px; padding: 0 16px; font-size: 14px; display: flex; align-items: center; gap: 7px; } header .btn svg { width: 18px; height: 18px; }
+  nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--card); border-top: 1px solid var(--line); padding: 6px 16px calc(6px + env(safe-area-inset-bottom)); display: flex; justify-content: center; }
+  nav button { background: none; flex: 1; max-width: 160px; min-height: 50px; padding: 5px 0; font-size: 12px; color: var(--dim); display: grid; justify-items: center; gap: 2px; border-radius: 14px; }
+  nav button[aria-current=page] { color: var(--text); } nav button[aria-current=page] svg { stroke-width: 2.4; }
+
+  .kind { font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 7px; color: var(--k); } .kind::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--k); }
+  .name { font-size: 32px; line-height: 1.08; font-weight: 800; letter-spacing: -1px; margin-top: 8px; overflow-wrap: anywhere; }
+  .facts { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 18px; } .facts b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -.6px; line-height: 1.1; } .facts span { font-size: 13px; color: var(--dim); }
+  .huge { font-size: 52px; font-weight: 800; letter-spacing: -2.2px; line-height: 1; } .huge small { font-size: 20px; font-weight: 700; letter-spacing: -.3px; margin-left: 5px; }
+
+  /* the session as a profile: one bar per set, heavier = taller, a gap between the series */
+  .prof { display: flex; align-items: flex-end; gap: 3px; height: 100px; margin-top: 22px; border-bottom: 2px solid var(--line); }
+  .prof i { flex: 1 1 0; background: var(--k); opacity: .3; border-radius: 5px 5px 0 0; min-width: 2px; } .prof i.on { opacity: 1; } .prof i.gap { background: none; flex: .7 1 0; }
+  .prof.plan i { opacity: 1; }
+  .axis { display: flex; font-size: 13px; font-weight: 700; color: var(--dim); margin-top: 6px; gap: 3px; } .axis span { overflow: hidden; }
+
+  .ser { margin-top: 12px; } .ser .hd { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+  .ex { display: grid; grid-template-columns: 34px 1fr auto; gap: 2px 10px; padding: 12px 0; border-top: 1px solid var(--line); align-items: baseline; } .ser .hd + .ex { border-top: 0; }
+  .ex .s { font-weight: 800; color: var(--k); } .ex b { font-weight: 650; overflow-wrap: anywhere; } .ex .n { font-weight: 700; white-space: nowrap; text-align: right; } .ex .w { grid-column: 2 / 4; font-size: 14px; color: var(--dim); }
+  .list { background: var(--card); border-radius: var(--r); overflow: hidden; }
+  .item { width: 100%; text-align: left; background: none; border-radius: 0; padding: 15px 20px; min-height: 60px; display: flex; gap: 14px; align-items: center; font-weight: 400; position: relative; } .item + .item::before { content: ""; position: absolute; top: 0; left: 20px; right: 0; height: 1px; background: var(--line); } .item b { display: block; font-weight: 650; overflow-wrap: anywhere; }
+  .pip { width: 5px; align-self: stretch; border-radius: 3px; background: var(--k); flex: none; }
+  .note { background: var(--soft); border-radius: 20px; padding: 14px 18px; font-size: 15px; margin-top: 12px; }
+
+  /* the workout: one series on the screen, everything you press sits at the bottom */
+  body.live { padding-bottom: 0; } body.live header, body.live nav { display: none; }
+  #viewLive { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding-top: calc(8px + env(safe-area-inset-top)); }
+  .ltop { display: flex; align-items: center; gap: 6px; margin: 0 -10px; font-weight: 650; font-size: 15px; } .ltop span { flex: 1; text-align: center; }
+  #viewLive .prof { height: 40px; margin: 2px 0 14px; gap: 2px; border: 0; } #viewLive .prof i.cur { opacity: 1; box-shadow: 0 5px 0 0 var(--text); }
+  .lhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; } .lhead h1 { font-size: 26px; } .lhead span { font-weight: 700; white-space: nowrap; }
+  .turn { background: var(--card); border-radius: 24px; padding: 14px 18px; margin-bottom: 8px; border: 2px solid transparent; }
+  .turn.now { border-color: var(--k); padding: 16px 18px 18px; } .turn .t { display: flex; gap: 10px; align-items: baseline; } .turn .s { font-weight: 800; color: var(--k); } .turn b { font-weight: 700; overflow-wrap: anywhere; } .turn.now b { font-size: 21px; letter-spacing: -.4px; line-height: 1.2; }
+  .turn .sets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; } .chip { background: var(--soft); border-radius: 999px; padding: 0 14px; font-size: 14px; font-weight: 650; min-height: 44px; display: inline-flex; align-items: center; } .chip.todo { background: var(--fill); color: var(--dim); }
+  .dial { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; margin-top: 12px; text-align: center; } .dial button { width: 56px; height: 56px; padding: 0; font-size: 26px; font-weight: 500; line-height: 1; }
+  .dial .v { background: none; padding: 0; border-radius: 16px; font-size: 46px; font-weight: 800; letter-spacing: -2px; line-height: 1.05; min-height: 52px; width: 100%; } .dial .u { font-size: 14px; color: var(--dim); font-weight: 600; }
+  .dockp { position: sticky; bottom: 0; margin: auto -20px 0; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); z-index: 3; }
+  .dockp .primary { min-height: 64px; font-size: 19px; font-weight: 750; }
+  .restp { background: var(--text); color: var(--on-ink); border-radius: 28px; padding: 18px 18px 16px; animation: up .2s ease-out; } @keyframes up { from { transform: translateY(16px); opacity: 0; } }
+  .restp .tm { font-size: 60px; font-weight: 800; letter-spacing: -3px; line-height: 1; } .restp .bar { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--on-ink) 25%, transparent); margin: 12px 0 14px; overflow: hidden; } .restp .bar i { display: block; height: 100%; background: var(--on-ink); border-radius: 3px; }
+  .restp button { background: color-mix(in srgb, var(--on-ink) 16%, transparent); color: inherit; min-height: 48px; padding: 0 16px; } .restp button.go { background: var(--on-ink); color: var(--text); }
+  .rirq { border-top: 1px solid color-mix(in srgb, var(--on-ink) 22%, transparent); margin-top: 14px; padding-top: 12px; font-size: 15px; font-weight: 600; } .rirq .r { display: grid; grid-template-columns: 34px repeat(5, 1fr); gap: 6px; margin-top: 8px; align-items: center; } .rirq .r button { padding: 0; min-height: 46px; } .rirq .r button[aria-pressed=true] { background: var(--on-ink); color: var(--text); }
+  @media (max-width: 350px) { .restp { padding: 16px 12px 14px; } .rirq .r { grid-template-columns: 22px repeat(5, 1fr); gap: 4px; } .dial .v { font-size: 40px; } .restp .tm { font-size: 46px; } .lhead h1 { font-size: 22px; } }
+  .warm { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; } .warm button { padding: 0 14px; min-height: 44px; font-size: 14px; } .warm button[aria-pressed=true] { background: var(--soft); color: var(--k); }
+
+  .pick { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; } .pick:has(button:nth-child(6)) { grid-auto-flow: row; grid-template-columns: repeat(5, 1fr); } .pick button { padding: 0; height: 48px; border-radius: 14px; min-width: 0; } .pick button[aria-pressed=true], .chips button[aria-pressed=true] { background: var(--text); color: var(--on-ink); }
+  .ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); margin-top: 6px; } .chips { display: flex; gap: 6px; flex-wrap: wrap; } .chips button { padding: 11px 16px; font-size: 15px; min-height: 44px; }
+  .q { margin-top: 26px; } .q:first-child { margin-top: 0; } .q > div:first-child { font-weight: 650; margin-bottom: 10px; } .warn { color: var(--red); font-size: 14px; margin-top: 10px; }
+  .edit { display: grid; grid-template-columns: 26px 1fr 1fr 1fr 44px; gap: 8px; align-items: center; margin-top: 8px; } .edit input { padding: 11px 6px; text-align: center; font-weight: 650; border-radius: 14px; } .edit .h { font-size: 13px; color: var(--dim); text-align: center; }
+  .plot { width: 100%; height: auto; display: block; margin-top: 12px; touch-action: pan-y; } .plot text { font-size: 12px; fill: var(--dim); }
+  .mus { display: grid; grid-template-columns: 74px 1fr 34px; gap: 10px; align-items: center; margin-top: 10px; font-size: 15px; } .mus > div { height: 14px; border-radius: 5px; background: var(--fill); overflow: hidden; } .mus i { display: block; height: 100%; background: var(--k); border-radius: 5px; } .mus span:last-child { text-align: right; font-weight: 650; }
+  .wks { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin-top: 18px; } .wks div { text-align: center; font-size: 12px; letter-spacing: -.3px; color: var(--dim); font-weight: 600; } .wks i { display: block; height: 20px; border-radius: 7px; background: var(--fill); margin-bottom: 4px; } .wks i.on { background: var(--k); }
+
+  #msg { position: fixed; left: 20px; right: 20px; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 12; max-width: 520px; margin: 0 auto; background: var(--text); color: var(--on-ink); border-radius: 20px; padding: 14px 18px; font-size: 15px; } #msg:empty { display: none; }
+  body.live #msg { top: calc(56px + env(safe-area-inset-top)); bottom: auto; }
+  .scrim { position: fixed; inset: 0; z-index: 10; background: rgba(0, 0, 0, .5); display: flex; align-items: flex-end; justify-content: center; }
+  .sheet { background: var(--card); width: 100%; max-width: 560px; max-height: 88vh; overflow: auto; border-radius: 28px 28px 0 0; padding: 26px 20px calc(20px + env(safe-area-inset-bottom)); animation: up .2s ease-out; } .sheet button.wide, .sheet .btn.wide { margin-top: 10px; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <button class="icon hidden" id="back" aria-label="Tilbage" style="margin-left:-12px"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1 id="title">I dag</h1>
+  <a class="btn" href="/treadmill/" id="toRun"><svg class="i" viewBox="0 0 24 24"><circle cx="15" cy="4.5" r="1.8"/><path d="M6 11l3.5-3 4 .5 2 3.5 3 .8M13 9l-2.5 5 3.5 2.5V21M10 15l-1.5 2.5H5"/></svg>Løb</a>
+</header>
+<div id="msg" role="status"></div>
+<main id="view"></main>
+<section id="viewLive" class="hidden"></section>
+<nav aria-label="Faner">
+  <button data-tab="today"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h2M19 12h2M7.5 12h9M5 8.5v7M7.5 6v12M16.5 6v12M19 8.5v7"/></svg>I dag</button>
+  <button data-tab="log"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Historik</button>
+  <button data-tab="now"><svg class="i" viewBox="0 0 24 24"><path d="M4 17l5-5.5 4 3L20 7M15.5 7H20v4.5"/></svg>Styrke nu</button>
+</nav>
+<div class="scrim hidden" id="scrim"><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+
+<script id="core">
+// Pure logic, no DOM. Tested by test/strength.test.ts.
+var ST = (function () {
+  const num = (s) => parseFloat(String(s).replace(",", "."));
+  const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+  const fmt = (x) => (x == null ? "–" : String(Math.round(x * 100) / 100).replace(".", ","));
+  const clock = (s) => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+
+  // What the app knows about an exercise. step: smallest useful change in kg. muscles: 1 = trained directly, 0.5 = helps
+  // (indirect sets counted as halves, Pelland 2026). bar: lifted from the floor or a rack, so it gets warm-up sets.
+  const EX = [
+    ["Dødløft", { step: 2.5, bar: 1, m: { baglår: 1, balder: 1, ryg: 0.5 }, cue: "Spænd op, før stangen letter. Ro ned, fart op", alt: ["Trapbar-dødløft", "Rumænsk dødløft", "Frontsquat"] }],
+    ["Trapbar-dødløft", { step: 2.5, bar: 1, m: { forlår: 0.5, baglår: 0.5, balder: 1 }, cue: "Skub gulvet væk. Ro ned, fart op", alt: ["Dødløft", "Frontsquat"] }],
+    ["Frontsquat", { step: 2.5, bar: 1, m: { forlår: 1, balder: 0.5 }, cue: "Albuer højt, brystet oppe", alt: ["Goblet squat", "Trapbar-dødløft"] }],
+    ["Rumænsk dødløft", { step: 2.5, m: { baglår: 1, balder: 1 }, cue: "Hoften bagud, vægten tæt på benene", alt: ["Bencurl med glidere", "Hoftestræk på ét ben"] }],
+    ["Bulgarsk split squat", { step: 2, pair: 1, m: { forlår: 1, balder: 1 }, cue: "Hele foden i gulvet, rolig vej ned", alt: ["Udfald bagud", "Goblet squat", "Step-up"] }],
+    ["Udfald bagud", { step: 2, pair: 1, m: { forlår: 1, balder: 1 }, alt: ["Bulgarsk split squat"] }],
+    ["Step-up", { step: 2, pair: 1, m: { forlår: 1, balder: 1 }, alt: ["Bulgarsk split squat"] }],
+    ["Goblet squat", { step: 2, m: { forlår: 1, balder: 0.5 }, cue: "Albuer mellem knæene", alt: ["Bulgarsk split squat"] }],
+    ["Bencurl med glidere", { body: 1, step: 0, m: { baglår: 1 }, cue: "Hoften oppe hele vejen", alt: ["Hoftestræk på ét ben", "Rumænsk dødløft"] }],
+    ["Hoftestræk på ét ben", { body: 1, step: 2.5, m: { balder: 1, baglår: 0.5 }, alt: ["Bencurl med glidere"] }],
+    ["Pull-ups", { body: 1, step: 2.5, m: { ryg: 1, biceps: 0.5 }, cue: "Fuldt stræk i bunden", alt: ["Chin-ups", "Lat pulldown"] }],
+    ["Chin-ups", { body: 1, step: 2.5, m: { ryg: 1, biceps: 0.5 }, alt: ["Pull-ups", "Lat pulldown"] }],
+    ["Lat pulldown", { step: 2.5, m: { ryg: 1, biceps: 0.5 }, alt: ["Pull-ups"] }],
+    ["Enarmet roning", { step: 2, m: { ryg: 1, biceps: 0.5 }, cue: "Træk albuen mod hoften", alt: ["Lat pulldown", "Pull-ups"] }],
+    ["Skulderpres med håndvægte", { step: 2, pair: 1, m: { skuldre: 1, triceps: 0.5 }, cue: "Ribbenene nede", alt: ["Bænkpres med håndvægte", "Armstrækninger"] }],
+    ["Bænkpres med håndvægte", { step: 2, pair: 1, m: { bryst: 1, triceps: 0.5, skuldre: 0.5 }, cue: "Skulderbladene samlet", alt: ["Armstrækninger", "Skulderpres med håndvægte"] }],
+    ["Armstrækninger", { body: 1, step: 2.5, m: { bryst: 1, triceps: 0.5 }, alt: ["Bænkpres med håndvægte"] }],
+    ["Sidehævninger", { step: 1, pair: 1, m: { skuldre: 1 }, alt: ["Skulderpres med håndvægte"] }],
+    ["Bicepscurl", { step: 1, pair: 1, m: { biceps: 1 }, alt: [] }],
+    ["Triceps over hovedet", { step: 1, m: { triceps: 1 }, alt: ["Armstrækninger"] }],
+    ["Tåhævninger", { step: 2, m: { læg: 1 }, cue: "Tungt og langsomt, helt op og helt ned", alt: ["Tåhævninger på ét ben"] }],
+    ["Tåhævninger på ét ben", { step: 2, m: { læg: 1 }, cue: "Tungt og langsomt, helt op og helt ned", alt: ["Tåhævninger"] }],
+    ["Sideplanke", { body: 1, step: 0, m: { mave: 1 }, alt: ["Planke"] }],
+    ["Planke", { body: 1, step: 0, m: { mave: 1 }, alt: ["Sideplanke"] }],
+    ["Boksspring", { body: 1, step: 0, jump: 1, m: {}, cue: "Land blødt, og gå ned igen", alt: ["Små hop på stedet"] }],
+    ["Små hop på stedet", { body: 1, step: 0, jump: 1, m: {}, cue: "Korte, hurtige hop med stive ankler", alt: [] }],
+  ];
+  const norm = (s) => String(s || "").toLowerCase().replace(/[^a-zæøå0-9]+/g, " ").trim();
+  const BY = new Map(EX.map(([n, x]) => [norm(n), { name: n, ...x }]));
+  const info = (name) => BY.get(norm(name)) || { name, step: 2.5, m: {}, alt: [] };
+
+  // The coach's calendar text -> a session. One exercise per line:
+  //   A. Tungt løft
+  //   A1 Dødløft: 3×5-6, 2-3 i reserve, 70-75 %, start 100 kg
+  //   Pause 2:45
+  //   B1 Bulgarsk split squat: 3×6/ben, 2×16 kg        B2 Sideplanke: 3×30 s/side, kropsvægt
+  function parse(text) {
+    const out = { why: "", series: [], tip: "", light: /\blet uge\b/i.test(String(text || "")) }, why = [], tip = [];
+    const serie = (k) => { let s = out.series.find((x) => x.key === k); if (!s) out.series.push(s = { key: k, title: "", rest: 0, ex: [] }); return s; };
+    let cur = null;
+    for (const raw of String(text || "").split(/\r?\n/)) {
+      const l = raw.trim().replace(/^[-*]\s+/, ""); if (!l) continue;
+      let m = /^([A-H])(\d)[.):]?\s+(.+?):\s*(\d+)\s*[x×]\s*(\d+)(?:\s*[-–]\s*(\d+))?\s*(s|sek)?\b\.?\s*(?:\/\s*(ben|arm|side))?(.*)$/i.exec(l);
+      if (m) {
+        cur = serie(m[1].toUpperCase()); const rest = m[9] || "", i = info(m[3]);
+        const rir = /(\d+)(?:\s*[-–]\s*(\d+))?\s*(?:i reserve|rir)/i.exec(rest), pct = /(\d+)(?:\s*[-–]\s*(\d+))?\s*%/.exec(rest), kg = /(?:(2)\s*[x×]\s*)?(\d+(?:[.,]\d+)?)\s*kg/i.exec(rest);
+        cur.ex.push({ slot: m[1].toUpperCase() + m[2], name: i.name === m[3] ? m[3] : BY.has(norm(m[3])) ? i.name : m[3].trim(), sets: clamp(+m[4], 1, 12), lo: +m[5], hi: +(m[6] || m[5]), timed: !!m[7], side: m[8] ? m[8].toLowerCase() : "",
+          rir: rir ? [+rir[1], +(rir[2] || rir[1])] : null, pct: pct ? [+pct[1], +(pct[2] || pct[1])] : null, kg: kg ? num(kg[2]) : null, pair: kg ? !!kg[1] : !!i.pair, body: /kropsvægt/i.test(rest) || (!kg && !pct && !!i.body) });
+        continue;
+      }
+      m = /^([A-H])[.):]\s*(.*)$/.exec(l); if (m) { cur = serie(m[1]); cur.title = m[2].trim(); continue; }
+      m = /^pause:?\s*(?:(\d+):(\d{2})|(\d+(?:[.,]\d+)?)\s*(min|s|sek))/i.exec(l);
+      if (m && cur) { cur.rest = m[1] ? +m[1] * 60 + +m[2] : /min/i.test(m[4]) ? num(m[3]) * 60 : num(m[3]); continue; }
+      if (/^samlet:/i.test(l)) { const t = /(\d+)\s*min/i.exec(l); if (t) out.min = +t[1]; continue; }
+      (out.series.length ? tip : why).push(l.replace(/^FORMÅL:\s*/i, ""));
+    }
+    out.series = out.series.filter((s) => s.ex.length);
+    for (const s of out.series) { if (!s.title) s.title = ["", "Enkeltøvelse", "Superset"][s.ex.length] || "Giant set"; if (!s.rest) s.rest = s.ex.length === 1 && s.ex[0].hi <= 6 ? 165 : 75; }
+    out.why = why.join(" "); out.tip = tip.join(" ");
+    if (!out.min) out.min = minutes(out);
+    return out;
+  }
+  // Own estimate: 4 s per repetition, both sides counted, 15 s to change exercise, 8 min to warm up
+  function minutes(p) {
+    let s = 480;
+    for (const x of p.series) { const rounds = Math.max(...x.ex.map((e) => e.sets)); for (const e of x.ex) s += e.sets * ((e.timed ? e.hi : e.hi * 4) * (e.side ? 2 : 1) + 15); s += rounds * x.rest; }
+    return Math.round(s / 60);
+  }
+
+  // The order of the sets: round by round through a series, rest after the last exercise of each round
+  function flow(p) {
+    const out = [];
+    p.series.forEach((s, si) => {
+      const rounds = Math.max(...s.ex.map((e) => e.sets));
+      for (let r = 1; r <= rounds; r++) {
+        const now = s.ex.map((e, ei) => ei).filter((ei) => s.ex[ei].sets >= r && !s.ex[ei].skip);
+        now.forEach((ei, k) => out.push({ s: si, e: ei, r, rounds, rest: k === now.length - 1 ? s.rest : 0 }));
+      }
+    });
+    if (out.length) out[out.length - 1].rest = 0;
+    return out;
+  }
+
+  // Estimated one-rep max: Brzycki with the repetitions in reserve added (that extension is our own). Only 2-6 hard repetitions count.
+  function e1rm(set) {
+    const n = (set.reps || 0) + (set.rir == null ? 0 : set.rir);
+    if (!set.kg || !set.reps || set.reps < 2 || set.reps > 6 || (set.rir != null && set.rir > 3)) return null;
+    return (set.kg * 36) / (37 - n);
+  }
+  const history = (sessions, name) => sessions.flatMap((s) => s.exercises.filter((x) => norm(x.name) === norm(name)).map((x) => ({ id: s.id, date: s.date, sets: x.sets }))).sort((a, b) => (a.id < b.id ? 1 : -1));
+  const best = (sets) => sets.reduce((a, s) => Math.max(a, e1rm(s) || 0), 0) || null;
+  // "What can I lift now": the best of the last three sessions with a usable set
+  function maxNow(hist) { const v = hist.map((h) => best(h.sets)).filter(Boolean).slice(0, 3); return v.length ? Math.max(...v) : null; }
+  const roundTo = (kg, step) => (step ? Math.max(step, Math.round(kg / step) * step) : kg);
+
+  // Next weight. Order: percentage of the estimated max, then last time plus one step, then the coach's starting weight.
+  function suggest(ex, hist, light) {
+    const i = info(ex.name), step = i.step || 0, last = hist[0], from = last && last.sets.filter((s) => s.reps != null || s.secs != null), lastKg = from && from.length ? Math.max(...from.map((s) => s.kg || 0)) : null, reps = ex.hi;
+    if (ex.timed || i.jump) return { kg: lastKg || ex.kg || 0, reps, why: "" };
+    const max = maxNow(hist);
+    if (ex.pct && max) {
+      const mid = (ex.pct[0] + ex.pct[1]) / 2, raw = roundTo((max * mid) / 100, step), cap = lastKg ? lastKg + 4 * step : raw, kg = Math.min(raw, cap);
+      return { kg, reps, why: fmt(mid) + " % af dit beregnede maks på " + Math.round(max) + " kg" + (kg < raw ? ", men højst " + fmt(4 * step) + " kg over sidst" : "") };
+    }
+    if (from && from.length) {
+      const min = ex.rir ? ex.rir[0] : 1, all = from.every((s) => s.reps >= ex.hi && s.rir != null && s.rir >= Math.max(min, 1)), hard = from.some((s) => s.reps < ex.lo || s.rir === 0);
+      if (light) return { kg: lastKg, reps, why: "Let uge: samme vægt, færre sæt" };
+      if (all && step) return { kg: lastKg + step, reps: ex.lo, why: "Alle sæt klaret sidst: " + fmt(step) + " kg mere" };
+      if (all) return { kg: lastKg, reps, why: "Alle sæt klaret sidst: gør det langsommere, eller tag et par mere" };
+      if (hard && lastKg > step && step) return { kg: lastKg - step, reps, why: "Det var for tungt sidst: " + fmt(step) + " kg mindre" };
+      const next = Math.min(ex.hi, Math.max(ex.lo, Math.min(...from.map((s) => s.reps)) + 1));
+      return { kg: lastKg, reps: next, why: from.some((s) => s.rir == null) && from.every((s) => s.reps >= ex.hi) ? "Samme vægt som sidst. Notér reserven, så kan appen foreslå mere" : "Samme vægt som sidst" + (next > Math.min(...from.map((s) => s.reps)) ? ", gerne én gentagelse mere" : "") };
+    }
+    return { kg: ex.kg != null ? ex.kg : 0, reps, why: ex.kg ? "Startvægt fra din coach. Ret den, så den passer" : ex.body ? "" : "Første gang: find en vægt, hvor du kunne tage et par mere" };
+  }
+  // Warm-up sets for the heavy lift: about 45, 65 and 80 % of the working weight
+  function warmup(kg, name) {
+    if (!info(name).bar || !(kg >= 40)) return [];
+    return [[0.45, 5], [0.65, 4], [0.8, 2]].map(([p, reps]) => ({ kg: Math.max(20, roundTo(kg * p, 2.5)), reps })).filter((x, i, a) => x.kg < kg && (!i || x.kg > a[i - 1].kg));
+  }
+
+  // Bars for the session picture: one per set, fewer repetitions = heavier = taller
+  const height = (e) => (e.timed || info(e.name).jump ? 0.3 : clamp(1.06 - e.hi / 21, 0.3, 1));
+
+  const volume = (s) => s.exercises.reduce((a, x) => a + x.sets.reduce((b, z) => b + (z.kg || 0) * (z.reps || 0) * (info(x.name).pair ? 2 : 1) * (x.perSide ? 2 : 1), 0), 0);
+  const setCount = (s) => s.exercises.reduce((a, x) => a + x.sets.length, 0);
+  function muscles(sessions) {
+    const m = {};
+    for (const s of sessions) for (const x of s.exercises) for (const [k, f] of Object.entries(info(x.name).m || {})) m[k] = (m[k] || 0) + f * x.sets.length;
+    return Object.entries(m).sort((a, b) => b[1] - a[1]);
+  }
+  // New bests of a finished session against everything before it. Below 3 % is within the error of the estimate, so it is not celebrated.
+  function records(session, before) {
+    return session.exercises.map((x) => { const now = best(x.sets), old = history(before, x.name).map((h) => best(h.sets)).filter(Boolean), top = old.length ? Math.max(...old) : null; return now && top && now >= top * 1.03 ? { name: x.name, now, gain: now / top - 1 } : null; }).filter(Boolean);
+  }
+  const hardRun = (name) => /bakke|interval|tærskel|tempo|løbsfart|test|sprint|\d+ ?[x×] ?\d+|lang/i.test(String(name));
+
+  return { parse, flow, minutes, e1rm, history, maxNow, best, suggest, warmup, height, volume, setCount, muscles, records, info, hardRun, fmt, clock, norm, names: EX.map((x) => x[0]) };
+})();
+</script>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k, d) { try { const v = JSON.parse(localStorage.getItem("st." + k)); return v == null ? d : v; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("st." + k, JSON.stringify(v)); } catch (e) { /* storage full: the session is still on the screen and in the outbox */ } },
+    del(k) { localStorage.removeItem("st." + k); },
+  };
+  const { fmt, clock } = ST;
+  function el(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) { if (k === "class") e.className = v; else if (k.startsWith("on")) e[k] = v; else if (v != null && v !== false) e.setAttribute(k, v); }
+    for (const c of kids.flat()) if (c != null && c !== false) e.append(c);
+    return e;
+  }
+  const svg = (tag, a, text) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; return e; };
+  const icon = (d) => { const s = svg("svg", { class: "i", viewBox: "0 0 24 24" }); s.append(svg("path", { d })); return s; };
+  let msgT; function say(t) { $("msg").textContent = t || ""; clearTimeout(msgT); if (t) msgT = setTimeout(() => { $("msg").textContent = ""; }, 4000); }
+  function sheet(...kids) { $("sheet").replaceChildren(...kids.flat().filter(Boolean)); $("scrim").classList.remove("hidden"); }
+  function closeSheet() { $("scrim").classList.add("hidden"); }
+  $("scrim").onclick = (e) => { if (e.target === $("scrim")) closeSheet(); };
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+
+  // ---------- dates ----------
+  const DAYS = ["søndag", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag"], MONTHS = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+  const at = (iso) => new Date(iso.slice(0, 10) + "T12:00:00"), isoOf = (d) => d.toLocaleDateString("sv-SE"), today = () => isoOf(new Date());
+  const plus = (iso, n) => { const d = at(iso); d.setDate(d.getDate() + n); return isoOf(d); }, diff = (a, b) => Math.round((at(a) - at(b)) / 864e5), monday = (iso) => plus(iso, -((at(iso).getDay() + 6) % 7));
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1), dm = (iso) => at(iso).getDate() + ". " + MONTHS[at(iso).getMonth()];
+  function dayLabel(iso) { const n = diff(iso, today()); return n === 0 ? "I dag" : n === 1 ? "I morgen" : n === -1 ? "I går" : cap(DAYS[at(iso).getDay()]) + " " + dm(iso); }
+  const short = (n) => String(n).replace(/^uge\s*\d+\s*[:·-]\s*/i, "") || "Styrke";
+
+  // ---------- data: the phone's copy first, then the server. Finished sessions wait in an outbox until they are delivered. ----------
+  let data = store.get("data", null), state = "";
+  // The running app keeps its key on the same address, so in the same browser it only has to be typed once
+  function key() { const own = store.get("key", ""); if (own) return own; try { const p = JSON.parse(localStorage.getItem("tm.profiles")) || [], a = JSON.parse(localStorage.getItem("tm.active")); return (p.find((x) => x.id === a && x.key) || p.find((x) => x.key) || {}).key || ""; } catch (e) { return ""; } }
+  const api = (path, body) => fetch("api/" + path, { method: body ? "POST" : "GET", headers: { "x-treadmill-key": key(), ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  function sessions() {
+    const box = store.get("outbox", []), gone = new Set(box.filter((x) => x.deleted).map((x) => x.id)), mine = box.filter((x) => !x.deleted), ids = new Set(mine.map((x) => x.id));
+    return [...mine, ...((data && data.sessions) || []).filter((x) => !ids.has(x.id) && !gone.has(x.id))].sort((a, b) => (a.id < b.id ? 1 : -1));
+  }
+  let sending = null;
+  function flush() {
+    if (sending) return sending;
+    if (!key() || !store.get("outbox", []).length) return Promise.resolve(!store.get("outbox", []).length);
+    return (sending = (async () => {
+      const tried = new Set(); let item, ok = true;
+      // read the outbox again each time: a session saved while this runs is sent too. What the server refuses stays on the phone.
+      while ((item = store.get("outbox", []).find((x) => !tried.has(JSON.stringify(x))))) {
+        const sent = JSON.stringify(item); tried.add(sent);
+        try {
+          if (!(await api("sessions", item)).ok) throw new Error("refused");
+          store.set("outbox", store.get("outbox", []).filter((x) => JSON.stringify(x) !== sent));
+          if (data) { data.sessions = data.sessions.filter((x) => x.id !== item.id); if (!item.deleted) data.sessions.unshift(item); store.set("data", data); }
+        } catch (e) { ok = false; }
+      }
+      sending = null; return ok;
+    })());
+  }
+  function save(s) { store.set("outbox", [...store.get("outbox", []).filter((x) => x.id !== s.id), s]); return flush(); }
+  async function load() {
+    if (!key()) { render(); return; }
+    if (!data) { state = "Henter …"; render(); }
+    try {
+      await flush(); const r = await api("overview");
+      if (r.status === 401) throw new Error("Forkert adgangskode. Ret den under Adgangskode nederst."); if (!r.ok) throw new Error("Kunne ikke hente dine pas (" + r.status + ").");
+      const d = await r.json();
+      if (d.errors.length && data) { if (/events/.test(d.errors.join())) { d.planned = data.planned; d.runs = data.runs; } if (/sessions/.test(d.errors.join())) d.sessions = data.sessions; }
+      data = d; store.set("data", d); state = d.errors.length ? "Nogle data kunne ikke hentes lige nu." : "";
+    } catch (e) { state = e.name === "TypeError" ? "Ingen forbindelse. Viser det, telefonen har." : e.message; }
+    render();
+  }
+
+  // ---------- sound and screen ----------
+  let actx = null, lock = null;
+  function unlock() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {} }
+  function beep(f, ms) { if (!actx) return; try { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; o.connect(g); g.connect(actx.destination); g.gain.setValueAtTime(0.25, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + ms / 1000); o.start(); o.stop(actx.currentTime + ms / 1000); } catch (e) {} }
+  function awake() { if (live && "wakeLock" in navigator) navigator.wakeLock.request("screen").then((l) => { lock = l; }).catch(() => {}); }
+
+  // =====================================================================
+  // Views
+  // =====================================================================
+  const TABS = { today: ["I dag", viewToday], log: ["Historik", viewLog], now: ["Styrke nu", viewNow] };
+  let tab = "today", sub = null; // sub: { title, draw } on top of a tab
+  function render() {
+    if (live) return;
+    document.body.classList.remove("live"); $("viewLive").classList.add("hidden"); $("view").classList.remove("hidden");
+    $("title").textContent = sub ? sub.title : TABS[tab][0]; $("back").classList.toggle("hidden", !sub); $("toRun").classList.toggle("hidden", !!sub); document.querySelector("nav").classList.toggle("hidden", !!sub);
+    document.querySelectorAll("[data-tab]").forEach((b) => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    const v = $("view"); v.replaceChildren(); (sub ? sub.draw : TABS[tab][1])(v);
+  }
+  function open(title, draw) { sub = { title, draw }; render(); window.scrollTo(0, 0); }
+  function home(t) { sub = null; if (t) tab = t; render(); window.scrollTo(0, 0); }
+  $("back").onclick = () => home();
+  document.querySelectorAll("[data-tab]").forEach((b) => { b.onclick = () => home(b.dataset.tab); });
+
+  const facts = (list) => el("div", { class: "facts" }, list.filter(Boolean).map((x) => el("div", {}, el("b", {}, x[0]), el("span", {}, x[1]))));
+  const reps = (e) => (e.lo === e.hi ? e.lo : e.lo + "–" + e.hi) + (e.timed ? " s" : "") + (e.side ? "/" + e.side : "");
+  const weight = (kg, e) => (e.body || ST.info(e.name).body ? (kg ? "krop + " + fmt(kg) + " kg" : "kropsvægt") : kg ? (e.pair ? "2 × " : "") + fmt(kg) + " kg" : "vælg vægt");
+
+  function profile(p, done, cur) {
+    const box = el("div", { class: "prof" + (done == null ? " plan" : ""), "aria-hidden": "true" }); let last = 0;
+    ST.flow(p).forEach((f, i) => { if (f.s !== last) { box.append(el("i", { class: "gap" })); last = f.s; } const b = el("i", { class: (done != null && i < done ? "on" : "") + (i === cur ? " cur" : "") }); b.style.height = Math.round(100 * ST.height(p.series[f.s].ex[f.e])) + "%"; box.append(b); });
+    return box;
+  }
+  function axis(p) { const n = p.series.map((_, i) => ST.flow(p).filter((f) => f.s === i).length); return el("div", { class: "axis" }, p.series.map((s, i) => { const x = el("span", {}, s.key); x.style.flex = n[i] + (i ? 0.7 : 0) + " 1 0"; return x; })); }
+  const prepare = (plan) => { const p = ST.parse(plan.text), old = sessions(); p.id = plan.id; p.name = short(plan.name); p.date = plan.date; p.series.forEach((s) => s.ex.forEach((e) => { e.sug = ST.suggest(e, ST.history(old, e.name), p.light); })); return p; };
+
+  function hero(p, right, onTap) {
+    const c = el("div", { class: "card" }, el("div", { class: "row between" }, el("span", { class: "kind" }, "Styrke"), el("span", { class: "small dim" }, right)), el("div", { class: "name" }, p.name),
+      p.why && el("p", { class: "dim", style: "margin-top:10px" }, p.why), profile(p), axis(p), facts([[String(p.min), "min, ca."], [String(ST.flow(p).length), "sæt"], [String(p.series.length), p.series.length === 1 ? "serie" : "serier"]]));
+    if (onTap) c.append(el("button", { class: "primary wide", style: "margin-top:20px", onclick: onTap }, "Start pas"));
+    return c;
+  }
+  function seriesCards(p) {
+    return p.series.map((s) => el("div", { class: "card ser" }, el("div", { class: "hd" }, el("h3", { style: "font-size:19px" }, s.key + "  " + s.title), el("span", { class: "small dim" }, "pause " + clock(s.rest))),
+      s.ex.map((e) => el("div", { class: "ex" }, el("span", { class: "s" }, e.slot), el("b", {}, e.name), el("span", { class: "n" }, e.sets + " × " + reps(e)),
+        el("span", { class: "w" }, weight(e.sug.kg, e) + (e.rir ? " · " + (e.rir[0] === e.rir[1] ? e.rir[0] : e.rir[0] + "–" + e.rir[1]) + " i reserve" : "") + (e.sug.why ? ". " + e.sug.why : ""))))));
+  }
+  function nextRun(date) { const r = ((data && data.runs) || []).filter((x) => x.date > date && ST.hardRun(x.name))[0]; return r && diff(r.date, date) <= 3 ? el("div", { class: "note" }, el("b", {}, "Næste krævende løb: " + dayLabel(r.date).toLowerCase() + ". "), diff(r.date, date) <= 1 ? "Hold benøvelserne lette i dag, eller tag kun overkroppen." : "Stop benøvelserne med mindst 2 gentagelser i reserve.") : null; }
+
+  function viewToday(v) {
+    const t = today(), mine = store.get("live", null);
+    v.append(el("p", { class: "dim", style: "margin:0 0 16px" }, cap(DAYS[at(t).getDay()]) + " " + dm(t)));
+    if (mine) v.append(el("div", { class: "card", style: "margin-bottom:12px" }, el("h3", {}, "Du er i gang med " + mine.p.name), el("button", { class: "primary wide", style: "margin-top:16px", onclick: () => { unlock(); live = mine; startLive(); } }, "Fortsæt pas"), el("button", { class: "link wide", onclick: () => { store.del("live"); render(); } }, "Slet det påbegyndte pas")));
+    if (!key()) { v.append(keyCard("Skriv adgangskoden én gang. Det er den samme som i løbeappen.")); return; }
+    if (state) v.append(el("p", { class: "small dim", style: "margin:0 4px 12px" }, state));
+    const all = (data && data.planned) || [], did = sessions(), open_ = all.filter((x) => !x.doneBy && !did.some((s) => s.eventId === x.id)), doneToday = did.filter((s) => s.date === t);
+    if (doneToday.length && !mine) v.append(doneCard(doneToday[0]));
+    const hash = /p=(\d+)/.exec(location.hash), first = (hash && open_.find((x) => x.id === +hash[1])) || open_.find((x) => x.date === t) || open_.find((x) => x.date > t);
+    if (first) {
+      const p = prepare(first);
+      if (p.series.length) { const h = hero(p, dayLabel(first.date), () => begin(p)); if (doneToday.length) h.style.marginTop = "12px"; v.append(h); const n = nextRun(first.date); if (n) v.append(n); v.append(...seriesCards(p)); if (p.tip) v.append(el("div", { class: "note" }, p.tip)); }
+      else v.append(el("div", { class: "card" }, el("h3", {}, short(first.name)), el("p", { class: "dim", style: "margin-top:6px" }, first.text)));
+    } else if (data && !doneToday.length) v.append(el("div", { class: "card" }, el("h3", {}, "Ingen styrkepas i kalenderen"), el("p", { class: "dim", style: "margin-top:6px" }, "De næste pas kommer her, når din coach har lagt dem ind.")));
+    const rest = open_.filter((x) => x !== first);
+    if (rest.length) v.append(el("h2", {}, "Andre pas"), el("div", { class: "list" }, rest.map((x) => row(short(x.name), dayLabel(x.date) + (x.date < t ? " · ikke udført" : ""), "›", () => { const p = prepare(x); open(p.name, (w) => w.append(hero(p, dayLabel(x.date), () => begin(p)), ...seriesCards(p))); }))));
+    v.append(el("h2", {}, "Mere"), el("div", { class: "list" }, row("Lav dit eget pas", "Skriv serier og øvelser", "›", ownView), row("Adgangskode", key() ? "Gemt på telefonen" : "Mangler", "›", () => open("Adgangskode", (w) => w.append(keyCard("Den samme adgangskode som i løbeappen."))))));
+  }
+  function row(title, subt, right, fn) { return el("button", { class: "item", onclick: fn }, el("span", { class: "pip" }), el("div", { class: "grow" }, el("b", {}, title), el("span", { class: "small dim" }, subt)), el("span", { class: "small dim", style: "font-weight:650;white-space:nowrap" }, right)); }
+  function keyCard(text) {
+    const i = el("input", { type: "password", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": "Adgangskode", value: store.get("key", "") });
+    return el("div", { class: "card" }, el("h3", {}, "Adgangskode"), el("p", { class: "dim", style: "margin:6px 0 14px" }, text), i, el("button", { class: "primary wide", style: "margin-top:12px", onclick: () => { store.set("key", i.value.trim()); data = null; home("today"); load(); } }, "Gem"));
+  }
+  const OWN = "A. Tungt løft\nA1 Goblet squat: 3×6-8, 2 i reserve, 20 kg\nPause 2:00\n\nB. Superset\nB1 Armstrækninger: 3×8-12, kropsvægt\nB2 Enarmet roning: 3×8-12/arm, 16 kg\nPause 75 s";
+  function ownView() {
+    open("Eget pas", (w) => {
+      const t = el("textarea", { style: "min-height:240px", spellcheck: "false", "aria-label": "Dit pas" }); t.value = store.get("own", OWN); t.oninput = () => store.set("own", t.value);
+      w.append(el("div", { class: "card" }, el("p", { class: "dim small", style: "margin-bottom:12px" }, "Én øvelse pr. linje: navn, sæt × gentagelser og vægt. A1 og A2 i samme serie bliver til superset."), t,
+        el("button", { class: "primary wide", style: "margin-top:14px", onclick: () => { const p = prepare({ text: t.value, name: "Eget pas", date: today() }); if (!p.series.length) { say("Fandt ingen øvelser. Skriv for eksempel: A1 Goblet squat: 3×8, 20 kg"); return; } open("Eget pas", (x) => x.append(hero(p, "Eget pas", () => begin(p)), ...seriesCards(p))); } }, "Se pas")));
+    });
+  }
+
+  // =====================================================================
+  // The workout. live is saved on every tap, so a closed page loses nothing.
+  // =====================================================================
+  let live = null, timer = null;
+  function begin(p) {
+    unlock();
+    live = { p, i: 0, started: Date.now(), warm: [], done: [], val: {}, rest: null, hold: null };
+    startLive();
+  }
+  function keep() { store.set("live", live); }
+  const steps = () => ST.flow(live.p), exOf = (f) => live.p.series[f.s].ex[f.e];
+  const slotDone = (slot) => live.done.filter((d) => d.slot === slot);
+  function val(e) { const v = live.val[e.slot]; if (v) return v; return (live.val[e.slot] = { kg: e.sug ? e.sug.kg : e.kg || 0, reps: e.sug ? e.sug.reps : e.hi }); }
+  function startLive() { sub = null; document.body.classList.add("live"); $("view").classList.add("hidden"); $("viewLive").classList.remove("hidden"); keep(); awake(); clearInterval(timer); timer = setInterval(pulse, 250); draw(); window.scrollTo(0, 0); }
+  function stopLive() { clearInterval(timer); live = null; if (lock) { lock.release().catch(() => {}); lock = null; } }
+
+  function dial(value, unit, onStep, onType, label) {
+    return el("div", { class: "dial" }, el("button", { onclick: () => onStep(-1), "aria-label": "Mindre, " + label }, "−"), el("div", {}, el("button", { class: "v", onclick: onType, "aria-label": label + ": " + value + ". Tryk for at skrive" }, value), el("div", { class: "u" }, unit)), el("button", { onclick: () => onStep(1), "aria-label": "Mere, " + label }, "+"));
+  }
+  function typeNumber(title, value, set) {
+    const i = el("input", { inputmode: "decimal", value: fmt(value), style: "font-size:32px;font-weight:800;text-align:center", "aria-label": title }), ok = () => { const n = parseFloat(i.value.replace(",", ".")); if (n >= 0 && n < 1000) set(n); closeSheet(); draw(); };
+    i.onkeydown = (e) => { if (e.key === "Enter") ok(); }; sheet(el("h3", { style: "margin-bottom:14px" }, title), i, el("button", { class: "primary wide", onclick: ok }, "Gem")); i.focus(); i.select();
+  }
+
+  function draw() {
+    if (!live) return;
+    const v = $("viewLive"), list = steps(); if (live.i >= list.length && !live.rest) return finish();
+    const f = list[Math.min(live.i, list.length - 1)], s = live.p.series[f.s], cur = exOf(f), box = [];
+    box.push(el("div", { class: "ltop" }, el("button", { class: "icon", "aria-label": "Afslut eller forlad passet", onclick: leaveSheet }, icon("M6 6l12 12M18 6L6 18")), el("span", { id: "elapsed" }, ""), el("button", { class: "icon", "aria-label": "Skift eller spring øvelsen over", onclick: () => moreSheet(f) }, icon("M5 12h.01M12 12h.01M19 12h.01"))));
+    box.push(profile(live.p, live.i, live.i));
+    box.push(el("div", { class: "lhead" }, el("h1", {}, s.key + "  " + s.title), el("span", { class: "dim" }, (s.ex.length > 1 ? "Runde " : "Sæt ") + f.r + " af " + f.rounds)));
+    // warm-up sets for the heavy lift, before the first work set
+    const warm = f.r === 1 && !slotDone(cur.slot).length ? ST.warmup(val(cur).kg, cur.name) : [];
+    if (warm.length) box.push(el("div", { class: "turn" }, el("b", {}, "Varm op først"), el("div", { class: "warm" }, warm.map((w, i) => el("button", { "aria-pressed": String(live.warm.includes(i)), onclick: () => { live.warm = live.warm.includes(i) ? live.warm.filter((x) => x !== i) : [...live.warm, i]; keep(); draw(); } }, (live.warm.includes(i) ? "✓ " : "") + fmt(w.kg) + " kg × " + w.reps)))));
+    s.ex.forEach((e, ei) => { if (!e.skip) box.push(turn(e, ei === f.e && !live.rest, f)); });
+    const dock = el("div", { class: "dockp" }); if (live.rest) dock.append(restPanel(list)); else dock.append(live.hold ? holdPanel(cur) : el("button", { class: "primary wide", id: "done", onclick: () => complete(f) }, cur.timed && !live.held ? "Start " + val(cur).reps + " s" : "Sæt færdigt")); box.push(dock);
+    v.replaceChildren(...box); pulse();
+  }
+  function turn(e, now, f) {
+    const did = slotDone(e.slot), x = val(e), i = ST.info(e.name), c = el("div", { class: "turn" + (now ? " now" : "") });
+    c.append(el("div", { class: "t" }, el("span", { class: "s" }, e.slot), el("b", { class: "grow" }, e.name), !now && el("span", { class: "small dim", style: "white-space:nowrap" }, weight(x.kg, e) + " · " + reps(e))));
+    if (now) {
+      const old = ST.history(sessions(), e.name)[0], last = old && old.sets.length ? "Sidst " + weight(Math.max(...old.sets.map((s) => s.kg || 0)), e) + " × " + old.sets.map((s) => s.reps != null ? s.reps : s.secs + " s").join(", ") : "";
+      c.append(el("p", { class: "small dim", style: "margin-top:4px" }, [last, i.cue].filter(Boolean).join(". ")));
+      const set = (k, n) => { x[k] = Math.max(0, Math.round(n * 100) / 100); live.warm = k === "kg" ? [] : live.warm; keep(); draw(); };
+      if (!i.jump && !(e.timed && i.body)) c.append(dial(x.kg || !(e.body || i.body) ? (i.body && x.kg ? "+" : "") + fmt(x.kg) : "krop", e.pair ? "kg i hver hånd" : i.body ? "ekstra kg" : "kg", (d) => set("kg", x.kg + d * (i.step || 2.5)), () => typeNumber(e.name + ", kg", x.kg, (n) => set("kg", n)), "vægt"));
+      c.append(dial(String(x.reps), (e.timed ? "sekunder" : "gentagelser") + (e.side ? " pr. " + e.side : "") + ", mål " + reps(e).replace(/ s.*|\/.*/, ""), (d) => set("reps", x.reps + d * (e.timed ? 5 : 1)), () => typeNumber(e.name + ", " + (e.timed ? "sekunder" : "gentagelser"), x.reps, (n) => set("reps", Math.round(n))), e.timed ? "sekunder" : "gentagelser"));
+    }
+    if (did.length || (now && e.sets > 1)) c.append(el("div", { class: "sets" }, did.map((d) => el("button", { class: "chip", "aria-label": "Ret sæt", onclick: () => editDone(d, e) }, "✓ " + (d.kg ? fmt(d.kg) + " × " : "") + (d.reps != null ? d.reps : d.secs + " s") + (d.rir != null ? " · " + d.rir : ""))), now && Array.from({ length: Math.max(0, e.sets - did.length) }, (_, k) => el("span", { class: "chip todo" }, "Sæt " + (did.length + k + 1)))));
+    return c;
+  }
+  function complete(f) {
+    const e = exOf(f), x = val(e); unlock();
+    if (e.timed && !live.held) { live.hold = { end: Date.now() + (x.reps + 3) * 1000, from: Date.now() + 3000 }; keep(); draw(); return; }
+    live.held = false; live.hold = null;
+    live.done.push({ slot: e.slot, name: e.name, r: f.r, kg: x.kg || 0, reps: e.timed ? null : x.reps, secs: e.timed ? x.reps : undefined, rir: null, at: new Date().toISOString() });
+    live.i++; beep(1200, 120);
+    const last = live.i >= steps().length;
+    if (f.rest || last) live.rest = { end: Date.now() + (last ? 0 : f.rest * 1000), total: f.rest || 1, round: f.r, s: f.s, last };
+    keep(); draw();
+  }
+  function holdPanel(e) { return el("div", { class: "restp" }, el("div", { class: "row between" }, el("div", { class: "tm", id: "hold" }, ""), el("button", { onclick: () => { live.hold = null; keep(); draw(); } }, "Stop")), el("div", { class: "bar" }, el("i", { id: "holdbar" }))); }
+
+  // Rest starts by itself after the last exercise of the round. Meanwhile: how many more could you have done?
+  function restPanel(list) {
+    const r = live.rest, nx = list[live.i], ask = live.done.filter((d) => d.r === r.round && live.p.series[r.s].ex.some((e) => e.slot === d.slot && !e.timed && !ST.info(e.name).jump)), p = el("div", { class: "restp" });
+    if (!r.last) p.append(el("div", { class: "row between" }, el("div", { class: "tm", id: "rest" }, ""), el("div", { class: "row", style: "gap:6px" }, el("button", { onclick: () => { r.end -= 15000; keep(); pulse(); } }, "−15"), el("button", { onclick: () => { r.end = Math.max(r.end, Date.now()) + 15000; r.total += 15; keep(); pulse(); } }, "+15"))), el("div", { class: "bar" }, el("i", { id: "restbar" })));
+    if (nx) { const e = exOf(nx); p.append(el("div", { class: "row between" }, el("div", { class: "grow" }, el("div", { class: "small", style: "opacity:.8" }, "Næste · " + weight(val(e).kg, e)), el("div", { style: "font-weight:700" }, e.slot + " " + e.name)), el("button", { class: "go", onclick: () => { live.rest = null; keep(); draw(); } }, "Videre"))); }
+    if (ask.length) p.append(el("div", { class: "rirq", style: r.last ? "margin-top:0;padding-top:0;border:0" : "" }, "Hvor mange flere kunne du have taget?", ask.map((d) => el("div", { class: "r" }, el("span", {}, d.slot), [0, 1, 2, 3, 4].map((n) => el("button", { "aria-pressed": String(d.rir === n), "aria-label": d.name + ": " + n + (n === 4 ? " eller flere" : "") + " i reserve", onclick: () => { d.rir = d.rir === n ? null : n; keep(); draw(); } }, n === 4 ? "4+" : String(n)))))));
+    if (r.last) p.append(el("button", { class: "go wide", style: "margin-top:16px", onclick: () => { live.rest = null; finish(); } }, "Afslut pas"));
+    return p;
+  }
+  function pulse() {
+    if (!live) return; const now = Date.now(), e = $("elapsed"); if (e) e.textContent = clock((now - live.started) / 1000);
+    if (live.hold) { const h = live.hold, left = (h.end - now) / 1000, pre = (h.from - now) / 1000; if ($("hold")) { $("hold").textContent = pre > 0 ? "Klar " + Math.ceil(pre) : clock(left); $("holdbar").style.width = Math.max(0, Math.min(100, (100 * left) / ((h.end - h.from) / 1000))) + "%"; } if (left <= 0) { beep(880, 500); live.hold = null; live.held = true; complete(steps()[live.i]); } return; }
+    if (!live.rest || live.rest.last || !$("rest")) return;
+    const left = (live.rest.end - now) / 1000; $("rest").textContent = left > 0 ? clock(Math.ceil(left)) : "+" + clock(-left); $("restbar").style.width = Math.max(0, Math.min(100, (100 * left) / live.rest.total)) + "%";
+    if (left <= 0 && !live.rest.rang) { live.rest.rang = true; beep(880, 200); setTimeout(() => beep(1320, 400), 250); keep(); }
+  }
+  function editDone(d, e) {
+    const k = el("input", { inputmode: "decimal", value: fmt(d.kg), "aria-label": "Kilo" }), r = el("input", { inputmode: "numeric", value: d.reps != null ? d.reps : d.secs, "aria-label": d.reps != null ? "Gentagelser" : "Sekunder" });
+    sheet(el("h3", {}, e.name), el("div", { class: "row", style: "margin:14px 0 4px" }, el("div", { class: "grow" }, el("div", { class: "small dim" }, "kg"), k), el("div", { class: "grow" }, el("div", { class: "small dim" }, d.reps != null ? "gentagelser" : "sekunder"), r)),
+      el("button", { class: "primary wide", onclick: () => { const a = parseFloat(k.value.replace(",", ".")), b = parseInt(r.value, 10); if (a >= 0) d.kg = a; if (b >= 0) { if (d.reps != null) d.reps = b; else d.secs = b; } keep(); closeSheet(); draw(); } }, "Gem"));
+  }
+  function moreSheet(f) {
+    const e = exOf(f), i = ST.info(e.name), own = el("input", { placeholder: "Skriv en anden øvelse", "aria-label": "Anden øvelse" });
+    const swap = (name) => { const n = ST.info(name), y = { ...e, name: n.name, kg: null, pct: null, body: !!n.body, pair: !!n.pair }; y.sug = ST.suggest(y, ST.history(sessions(), y.name), live.p.light); live.p.series[f.s].ex[f.e] = y; delete live.val[e.slot]; live.warm = []; keep(); closeSheet(); draw(); };
+    sheet(el("h3", {}, e.name), el("p", { class: "dim small", style: "margin-top:6px" }, "Gør det ondt? Stop øvelsen, og vælg en, der ikke gør. Varer det over 3 dage, så kontakt en fysioterapeut."),
+      i.alt.map((n) => el("button", { class: "wide", onclick: () => swap(n) }, "Skift til " + n.charAt(0).toLowerCase() + n.slice(1))), el("div", { class: "row", style: "margin-top:10px" }, own, el("button", { onclick: () => { if (own.value.trim()) swap(own.value.trim()); } }, "Skift")),
+      el("button", { class: "wide", onclick: () => { e.skip = true; live.i = nextIndex(); live.rest = null; keep(); closeSheet(); draw(); } }, "Spring øvelsen over"), el("button", { class: "link wide", onclick: closeSheet }, "Luk"));
+  }
+  // first planned set that has not been done (sets of a skipped exercise are out of the list)
+  function nextIndex() { const l = steps(), i = l.findIndex((g) => !live.done.some((d) => d.slot === exOf(g).slot && d.r === g.r)); return i < 0 ? l.length : i; }
+  function leaveSheet() {
+    const some = live.done.length;
+    sheet(el("h3", {}, some ? "Afslut passet?" : "Forlad passet?"), el("p", { class: "dim", style: "margin-top:6px" }, some ? some + " sæt er lavet." : "Du har ikke lavet nogen sæt endnu."),
+      some ? el("button", { class: "primary wide", onclick: () => { closeSheet(); live.rest = null; finish(); } }, "Afslut og gem") : el("button", { class: "primary wide", onclick: () => { closeSheet(); store.del("live"); stopLive(); render(); } }, "Forlad"),
+      some ? el("button", { class: "wide", onclick: () => { closeSheet(); stopLive(); render(); } }, "Fortsæt senere") : null, el("button", { class: "link wide", onclick: closeSheet }, "Bliv i passet"));
+  }
+
+  function finish() {
+    const l = live, ex = [];
+    for (const d of l.done) { const plan = l.p.series.flatMap((s) => s.ex).find((e) => e.slot === d.slot); let x = ex.find((y) => y.slot === d.slot && y.name === d.name); if (!x) ex.push(x = { slot: d.slot, name: d.name, perSide: !!(plan && plan.side) || undefined, sets: [] }); x.sets.push({ kg: d.kg, reps: d.reps, secs: d.secs, rir: d.rir, at: d.at }); }
+    const s = { id: new Date(l.started).toISOString(), startedAt: new Date(l.started).toISOString(), date: isoOf(new Date(l.started)), name: l.p.name, eventId: l.p.id || undefined, totalSecs: Math.round((Date.parse(l.done.length ? l.done[l.done.length - 1].at : Date.now()) - l.started) / 1000), exercises: ex, rpe: null, legs: null, pain: null, painWhere: "", text: "" };
+    const before = sessions(); stopLive(); store.del("live"); if (!l.done.length) { render(); return; }
+    save(s).then((ok) => { say(ok ? "Passet er gemt." : "Passet ligger på telefonen og bliver sendt, når der er forbindelse."); });
+    open("Godt løftet", (v) => { v.append(doneCard(s, true)); const rec = ST.records(s, before); if (rec.length) v.append(el("div", { class: "note" }, rec.map((r) => el("p", {}, el("b", {}, "Ny bedste i " + r.name.toLowerCase() + ": "), Math.round(r.now) + " kg i beregnet maks, " + Math.round(r.gain * 100) + " % op")))); v.append(feelCard(s, () => home("today"))); });
+  }
+
+  // =====================================================================
+  // One finished session
+  // =====================================================================
+  const ton = (kg) => (kg >= 1000 ? fmt(Math.round(kg / 100) / 10) + " t" : fmt(Math.round(kg)) + " kg");
+  function doneCard(s, big) {
+    return el(big ? "div" : "button", { class: "card", style: "width:100%;text-align:left;font-weight:400;display:block", onclick: big ? null : () => detail(s) }, el("div", { class: "row between" }, el("span", { class: "kind" }, "Udført"), el("span", { class: "small dim" }, dayLabel(s.date))), el("div", { class: "name", style: big ? "" : "font-size:24px" }, s.name),
+      facts([[String(Math.round(s.totalSecs / 60)), "min"], [String(ST.setCount(s)), "sæt"], [ton(ST.volume(s)), "løftet i alt"], s.rpe ? [s.rpe + "/10", "anstrengelse"] : null]));
+  }
+  function feelCard(s, after) {
+    const c = el("div", { class: "card", style: "margin-top:12px" }), SPOTS = ["Knæ", "Akillessene", "Læg", "Lår", "Hofte", "Ryg", "Skulder", "Albue", "Håndled"];
+    function pick(opts, get, set) { const g = el("div", { class: "pick" }); const paint = () => [...g.children].forEach((b, i) => b.setAttribute("aria-pressed", String(get() === opts[i][0]))); opts.forEach((o) => g.append(el("button", { type: "button", "aria-label": o[2] || o[1], onclick: () => { set(get() === o[0] ? null : o[0]); paint(); } }, o[1]))); paint(); return g; }
+    const more = el("div", { style: "margin-top:12px" });
+    const pain = () => { more.replaceChildren(); if (s.pain !== "mild" && s.pain !== "clear") return; const set = new Set(s.painWhere ? s.painWhere.split(", ") : []); more.append(el("div", { class: "chips" }, SPOTS.map((n) => { const b = el("button", { type: "button", "aria-pressed": String(set.has(n)) }, n); b.onclick = () => { if (set.has(n)) set.delete(n); else set.add(n); s.painWhere = [...set].join(", "); b.setAttribute("aria-pressed", String(set.has(n))); }; return b; })), el("p", { class: "warn" }, "Varer det over 3 dage, så spring øvelsen over, og kontakt en fysioterapeut. Ved brystsmerter, svimmelhed eller hjertebanken: stop, og kontakt læge.")); };
+    const ta = el("textarea", { placeholder: "For tungt, for let, søvn, dagen i øvrigt …", maxlength: "2000", "aria-label": "Noter" }); ta.value = s.text || ""; ta.oninput = () => { s.text = ta.value; };
+    c.append(el("div", { class: "q" }, el("div", {}, "Hvor hårdt var passet?"), pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => [n, String(n)]), () => s.rpe, (x) => { s.rpe = x; }), el("div", { class: "ends" }, el("span", {}, "Let"), el("span", {}, "Maks"))),
+      el("div", { class: "q" }, el("div", {}, "Hvordan er benene?"), pick([1, 2, 3, 4, 5].map((n) => [n, String(n)]), () => s.legs, (x) => { s.legs = x; }), el("div", { class: "ends" }, el("span", {}, "Tunge"), el("span", {}, "Friske"))),
+      el("div", { class: "q" }, el("div", {}, "Havde du smerter?"), pick([["none", "Nej"], ["mild", "Lidt"], ["clear", "Ja"]], () => s.pain, (x) => { s.pain = x; pain(); }), more), el("div", { class: "q" }, el("div", {}, "Noter"), ta),
+      el("button", { class: "primary wide", style: "margin-top:18px", onclick: () => { save(s).then((ok) => say(ok ? "Gemt. Din coach kan læse det." : "Gemt på telefonen. Bliver sendt, når der er forbindelse.")); after(); } }, "Gem")); pain(); return c;
+  }
+  function detail(s0) {
+    const s = JSON.parse(JSON.stringify(s0));
+    open(dayLabel(s.date), function draw2(v) {
+      v.replaceChildren(doneCard(s, true)); const val2 = (t) => { const n = parseFloat(String(t).replace(",", ".")); return Number.isFinite(n) && n >= 0 ? n : null; };
+      s.exercises.forEach((x) => {
+        const timed = x.sets.every((z) => z.reps == null), c = el("div", { class: "card ser" }, el("b", {}, (x.slot ? x.slot + "  " : "") + x.name), el("div", { class: "edit" }, el("span"), el("span", { class: "h" }, "kg"), el("span", { class: "h" }, timed ? "sekunder" : "gentagelser"), el("span", { class: "h" }, "i reserve"), el("span")));
+        x.sets.forEach((z, i) => { const inp = (get, set, l) => { const n = el("input", { inputmode: "decimal", placeholder: l === "kg" ? "krop" : "–", value: get() == null || (l === "kg" && !get()) ? "" : fmt(get()), "aria-label": x.name + ", sæt " + (i + 1) + ", " + l }); n.onchange = () => set(val2(n.value)); return n; };
+          c.append(el("div", { class: "edit" }, el("span", { class: "dim" }, String(i + 1)), inp(() => z.kg, (n) => { z.kg = n || 0; }, "kg"), timed ? inp(() => z.secs, (n) => { z.secs = n == null ? undefined : Math.round(n); }, "sekunder") : inp(() => z.reps, (n) => { z.reps = n == null ? null : Math.round(n); }, "gentagelser"), inp(() => z.rir, (n) => { z.rir = n == null ? null : Math.min(10, Math.round(n)); }, "i reserve"), el("button", { class: "icon", "aria-label": "Slet sæt " + (i + 1), onclick: () => { x.sets.splice(i, 1); s.exercises = s.exercises.filter((y) => y.sets.length); draw2(v); } }, icon("M6 6l12 12M18 6L6 18")))); });
+        v.append(c);
+      });
+      v.append(feelCard(s, () => home("log")), el("button", { class: "link wide", style: "color:var(--red);margin-top:8px", onclick: () => sheet(el("h3", {}, "Slet passet?"), el("p", { class: "dim", style: "margin-top:6px" }, "Det kan ikke fortrydes."), el("button", { class: "primary wide", onclick: () => { closeSheet(); save({ id: s.id, deleted: true }).then(() => render()); home("log"); } }, "Slet"), el("button", { class: "link wide", onclick: closeSheet }, "Behold")) }, "Slet passet"));
+    });
+  }
+
+  function viewLog(v) {
+    const l = sessions(), t = today(), m = monday(t);
+    if (!l.length) { v.append(el("div", { class: "card" }, el("h3", {}, "Ingen pas endnu"), el("p", { class: "dim", style: "margin-top:6px" }, "Når du har gemt et pas, ligger det her. Du kan altid rette det bagefter."))); return; }
+    const wk = Array.from({ length: 8 }, (_, i) => { const a = plus(m, -7 * (7 - i)); return { a, n: l.filter((s) => s.date >= a && s.date < plus(a, 7)).length }; }), month = l.filter((s) => s.date > plus(t, -28));
+    v.append(el("div", { class: "card" }, el("div", { class: "huge" }, String(month.length), el("small", {}, "pas på 4 uger")), facts([[String(month.reduce((a, s) => a + ST.setCount(s), 0)), "sæt"], [ton(month.reduce((a, s) => a + ST.volume(s), 0)), "løftet i alt"]]),
+      el("div", { class: "wks" }, wk.map((w) => el("div", { role: "img", "aria-label": "Ugen fra " + dm(w.a) + ": " + w.n + " pas" }, [1, 0].map((k) => el("i", { class: w.n > k ? "on" : "" })), at(w.a).getDate() + "/" + (at(w.a).getMonth() + 1))))));
+    v.append(el("h2", {}, "Alle pas"), el("div", { class: "list" }, l.slice(0, 60).map((s) => row(s.name, dayLabel(s.date) + " · " + Math.round(s.totalSecs / 60) + " min · " + ST.setCount(s) + " sæt", s.rpe ? s.rpe + "/10" : "›", () => detail(s)))));
+  }
+
+  function viewNow(v) {
+    const l = sessions(), t = today(), names = [...new Map(l.flatMap((s) => s.exercises).map((x) => [ST.norm(x.name), x.name])).values()], lifts = names.map((n) => { const h = ST.history(l, n); return { n, h, max: ST.maxNow(h) }; });
+    const main = lifts.filter((x) => x.max).sort((a, b) => b.max - a.max);
+    if (!lifts.length) { v.append(el("div", { class: "card" }, el("h3", {}, "Hvad kan jeg løfte nu?"), el("p", { class: "dim", style: "margin-top:6px" }, "Svaret kommer efter dit første pas med tunge sæt på 2–6 gentagelser."))); return; }
+    main.forEach((x, i) => {
+      const pts = x.h.map((h) => ({ date: h.date, v: ST.best(h.sets) })).filter((p) => p.v).reverse(), first = pts[0], c = el("div", { class: "card" }, el("p", { class: "dim" }, x.n), el("div", { class: "huge", style: "margin-top:6px" }, String(Math.round(x.max)), el("small", {}, "kg, beregnet maks")));
+      if (pts.length > 1) { const g = x.max / first.v - 1; c.append(el("p", { class: "small dim", style: "margin-top:8px" }, Math.abs(g) < 0.03 ? "Uændret siden " + dm(first.date) + " (under 3 % er støj)" : (g > 0 ? "+" : "−") + Math.round(Math.abs(g) * 100) + " % siden " + dm(first.date)), curve(pts)); }
+      if (!i) c.append(el("p", { class: "small dim", style: "margin-top:12px" }, "Beregnet ud fra kilo, gentagelser og reserve i de seneste 3 pas. Det er et skøn, ikke en maks-test."));
+      if (i < 4) v.append(c);
+    });
+    const wk = l.filter((s) => s.date > plus(t, -7)), mus = ST.muscles(wk);
+    if (mus.length) v.append(el("h2", {}, "Sæt pr. muskel, 7 dage"), el("div", { class: "card" }, mus.map(([k, n]) => { const b = el("i"); b.style.width = Math.min(100, (100 * n) / 12) + "%"; return el("div", { class: "mus" }, el("span", {}, cap(k)), el("div", {}, b), el("span", {}, fmt(n))); }), el("p", { class: "small dim", style: "margin-top:14px" }, "Flere sæt giver mere muskelvækst, men gevinsten aftager. 5–9 sæt om ugen er nok til at vokse, mens løbet kommer først. Øvelser, der kun hjælper en muskel, tæller halvt.")));
+    const rest = lifts.filter((x) => !x.max); if (rest.length || main.length > 4) v.append(el("h2", {}, "Øvrige øvelser"), el("div", { class: "list" }, [...main.slice(4), ...rest].map((x) => { const h = x.h[0], k = Math.max(...h.sets.map((s) => s.kg || 0)); return el("div", { class: "item" }, el("div", { class: "grow" }, el("b", {}, x.n), el("span", { class: "small dim" }, dayLabel(h.date))), el("span", { style: "font-weight:650;white-space:nowrap" }, weight(k, { name: x.n, pair: ST.info(x.n).pair }) + " × " + h.sets.map((s) => (s.reps != null ? s.reps : s.secs + " s")).join(", "))); })));
+  }
+  function curve(pts) {
+    const W = 330, H = 130, L = 30, v = pts.map((p) => p.v), lo = Math.floor((Math.min(...v) - 4) / 10) * 10, hi = Math.ceil((Math.max(...v) + 4) / 10) * 10, span = Math.max(1, diff(pts[pts.length - 1].date, pts[0].date));
+    const X = (p) => L + 8 + ((W - L - 16) * diff(p.date, pts[0].date)) / span, Y = (n) => 10 + ((H - 34) * (hi - n)) / (hi - lo), s = svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "plot", role: "img", "aria-label": "Beregnet maks over tid: " + pts.map((p) => dm(p.date) + " " + Math.round(p.v) + " kg").join(", ") });
+    for (const n of [lo, hi]) s.append(svg("line", { x1: L, x2: W, y1: Y(n), y2: Y(n), stroke: "var(--line)" }), svg("text", { x: 0, y: Y(n) + 4 }, String(n)));
+    s.append(svg("polyline", { points: pts.map((p) => X(p).toFixed(1) + "," + Y(p.v).toFixed(1)).join(" "), fill: "none", stroke: "var(--k)", "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    pts.forEach((p) => s.append(svg("circle", { cx: X(p), cy: Y(p.v), r: 4.5, fill: "var(--k)", stroke: "var(--card)", "stroke-width": 2 })));
+    s.append(svg("text", { x: L, y: H - 4 }, dm(pts[0].date)), svg("text", { x: W, y: H - 4, "text-anchor": "end" }, dm(pts[pts.length - 1].date))); return s;
+  }
+
+  window.addEventListener("online", () => { if (!live) load(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") return; if (live) { awake(); pulse(); } else load(); });
+  window.addEventListener("hashchange", () => { if (!live) home("today"); });
+  render(); load();
+})();
+</script>
+</body>
+</html>

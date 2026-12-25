@@ -10,7 +10,7 @@
     "start": "wrangler dev",
     "cf-typegen": "wrangler types",
     "type-check": "tsc --noEmit",
-    "test": "node --test test/summary.test.ts test/treadmill.test.ts test/overview.test.ts"
+    "test": "node --test test/summary.test.ts test/treadmill.test.ts test/overview.test.ts test/ramp.test.ts test/strength.test.ts"
   },
   "dependencies": {
     "@cloudflare/workers-oauth-provider": "^0.10.3",

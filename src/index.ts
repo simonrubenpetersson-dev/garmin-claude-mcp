@@ -4,6 +4,7 @@ import { z } from "zod";
 import OAuthProvider from "@cloudflare/workers-oauth-provider";
 import { summarizeTraining } from "./summary";
 import { handleTreadmill, listRunNotes, listTreadmillSessions, readBoard, updateBoard } from "./treadmill/api";
+import { handleStrength, listStrengthSessions } from "./strength/api";
 
 const BASE = "https://intervals.icu/api/v1";
 
@@ -210,6 +211,7 @@ export class MyMCP extends McpAgent {
       "getTreadmillSessions",
       "Logs from the treadmill web app (/treadmill/): per workout step the target speed/incline and what the belt actually did " +
         "(average belt speed km/h, incline %, metres, seconds, and whether the step was completed, skipped or stopped). " +
+        "step.ramp = seconds from the command until the belt reached speed and incline; effectiveSecs = seconds at the target; kind 'calibration' = measured with nobody on the belt. " +
         "Belt speed is reliable on the treadmill; compare it with the watch activity's HR for the same date.",
       { days: z.number().optional().describe("Days back, default 14, max 400") },
       async ({ days = 14 }) => {
@@ -230,6 +232,18 @@ export class MyMCP extends McpAgent {
     );
 
     this.server.tool(
+      "getStrengthSessions",
+      "What the athlete lifted, from the strength app (/styrke/): per exercise kg, reps and reps in reserve (rir) per set, plus effort (rpe 1-10), legs 1 (heavy) to 5 (fresh), pain and free text. " +
+        "Planned strength sessions are calendar events of type WeightTraining, written with createWorkout. Description format, one exercise per line: " +
+        "'FORMÅL: ...', 'A. Tungt løft', 'A1 Dødløft: 4×5, 2-3 i reserve, 75-80 %', 'Pause 2:45', 'B. Superset', 'B1 Bulgarsk split squat: 3×6/ben, 2×16 kg', 'B2 Bencurl med glidere: 3×8, kropsvægt', 'Pause 75 s'.",
+      { days: z.number().optional().describe("Days back, default 30, max 400") },
+      async ({ days = 30 }) => {
+        const rows = await listStrengthSessions(this.env, Math.min(400, Math.max(1, days)));
+        return { content: [{ type: "text", text: JSON.stringify({ count: rows.length, sessions: rows }) }] };
+      },
+    );
+
+    this.server.tool(
       "getAppBoard",
       "What the running app (/treadmill/) currently shows from the coach: the season plan, weekly reviews (green/yellow/red), test goals and results, and manual heart rate checks.",
       {},
@@ -246,8 +260,13 @@ export class MyMCP extends McpAgent {
           goal: z.object({ name: z.string(), date: isoDate, target: z.string().optional().describe("e.g. 'under 1:45'") }),
           weeks: z.array(z.object({
             n: z.number(), start: isoDate.describe("Monday of the week"), km: z.number(), label: z.string().optional().describe("e.g. 'Let uge'"),
-            sessions: z.array(z.object({ day: z.string().describe("e.g. 'Man'"), text: z.string(), kind: z.enum(["easy", "quality", "long", "test", "race"]).optional() })),
+            sessions: z.array(z.object({
+              day: z.string().describe("e.g. 'Man'"), text: z.string().describe("Every speed as km/t and pace: '12,6 km/t (4:46/km)'"),
+              kind: z.enum(["easy", "quality", "long", "test", "race", "strength"]).optional(),
+              km: z.number().optional().describe("Runs only; the week's km must equal their sum"), min: z.number().optional(),
+            })),
           })).max(60),
+          phases: z.array(z.object({ name: z.string(), from: z.number().describe("First week number"), to: z.number(), purpose: z.string().optional() })).max(12).optional(),
         }).optional().describe("The whole season plan (replaces the previous one)"),
         review: z.object({
           week: isoDate.describe("Monday of the week that was reviewed"),
@@ -259,6 +278,7 @@ export class MyMCP extends McpAgent {
         test: z.object({
           id: z.string().regex(/^[\w-]{1,40}$/).describe("Stable key, e.g. '5km-uge8'"), name: z.string(), date: isoDate,
           target: z.string().describe("e.g. 'under 21:50'"), result: z.string().optional(), passed: z.boolean().optional(),
+          ifMet: z.string().optional().describe("What happens to the plan if the target is met"), ifMissed: z.string().optional(),
         }).optional(),
         hrCheck: z.object({ date: isoDate, hr: z.number().min(60).max(220) }).optional()
           .describe("Average HR for minutes 5-10 at 10.0 km/h, 1 %. Only needed when the belt log has no HR; overrides it for that date."),
@@ -641,8 +661,8 @@ function loginPage(state: string, error: string) {
 const defaultHandler = {
   async fetch(request: Request, env: any) {
     const url = new URL(request.url);
-    const treadmill = await handleTreadmill(request, env);
-    if (treadmill) return treadmill;
+    const app = (await handleTreadmill(request, env)) ?? (await handleStrength(request, env));
+    if (app) return app;
     if (url.pathname !== "/authorize") return new Response("Not found", { status: 404 });
     const html = { "content-type": "text/html;charset=utf-8" };
 
