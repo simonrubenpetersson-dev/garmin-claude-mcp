@@ -3,19 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f3f3f0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d0e0c" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Styrke</title>
 <style>
-  /* Sister of the running app: same paper, ink and round shapes. One colour, plum, and it only ever means strength. */
+  /* Sister of the running app: the same black, the same round shapes. One colour, teal, and it only ever means strength. */
   :root {
-    --bg: #f3f3f0; --card: #fff; --line: #e3e3de; --fill: #edede8; --text: #121311; --dim: #5f625b; --track: #d9dad4; --on-ink: #fff;
-    --k: #7a4a8f; --on-k: #fff; --soft: #f1e9f4; --red: #c02626; --r: 28px;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #0d0e0c; --card: #191a17; --line: #2c2e29; --fill: #272924; --text: #f3f3ee; --dim: #a6a99f; --track: #3a3d36; --on-ink: #0d0e0c; --k: #bf90d4; --on-k: #0d0e0c; --soft: #2a2030; --red: #ff7d74; }
+    color-scheme: dark;
+    --bg: #000; --card: #151514; --line: #343431; --fill: #262624; --text: #f6f6f3; --dim: #a5a5a0; --track: #2f2f2c; --on-ink: #131312;
+    --k: #4accc6; --on-k: #131312; --soft: #10302f; --red: #ff7d74; --r: 24px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
