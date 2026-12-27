@@ -114,19 +114,33 @@ MIT
 
 ## Running app (`/treadmill/`)
 
-One small web app for the training itself, with four tabs and a treadmill button that is always in the top bar:
+One small web app for the training itself, black only, with four tabs and a treadmill button that is always in the top bar. Colour means one thing: the type of session (easy, tempo, intervals, long, test, race, strength).
 
-- **I dag:** today's workout drawn as a profile (height = speed, width = time), its purpose and a start button, this week's km and days, and the latest run.
-- **Plan:** every week up to the race with its phase and purpose, planned vs. done km, strength sessions, with finished sessions ticked off.
+- **I dag:** the week as a strip of days (pull it down for five weeks), today's session, the next ones and the latest run.
+- **Plan:** days to the race, the season as a chart and one card per week with every session ticked off, plus the phases, the tests with what each result changes, and the race. A week and the whole season have their own page.
 - **Løb:** total km per week and per month (12 of each), a month calendar, this year's totals, and every run.
-- **Udvikling:** "am I on my way?" with what the answer is based on, tests and what each result changes, the coach's weekly light, the share of easy running, heart rate at 10 km/h, and how fast the belt changes.
+- **Udvikling:** "am I on my way?" with what the answer is based on, the coach's weekly light, the share of easy running and heart rate at 10 km/h.
+- **Per session:** type, distance, time and purpose, then the steps as cards with speed, pace and incline, for the belt or outdoors, the coach's own steps, and a note to yourself before the run. Speeds can be changed for this one time before the start.
 - **Per run:** effort 1-10, legs 1-5, pain and a free note. Shown right after a belt workout, and from any run in the lists, next to the route, km splits, heart rate curve and belt steps.
+
+Sessions in the season plan are one line of text each. These forms are read into steps, everything else is shown as the text it is and cannot be started:
+
+```
+40 min rolig i 9 km/t (6:40/km)
+25 min rolig i 9 km/t (6:40/km) + 5 stigningsløb på 20 s i 14 km/t (4:17/km)
+80 min rolig i 9 km/t (6:40/km), de sidste 20 min i løbsfart 11 km/t (5:27/km)
+12 km: 8 km rolig i 9 km/t (6:40/km), derefter 4 km i løbsfart 11 km/t (5:27/km)
+4×6 min tærskel i 12 km/t (5:00/km), 2 min pause i 7 km/t (8:34/km)
+5×2 min bakke i 10 km/t (6:00/km), 6 % hældning, 2 min pause i 6 km/t (10:00/km)
+```
+
+An interval line gets a warm-up and a cool-down that fill the rest of the session's time. A workout in the calendar always wins over the line in the plan.
 
 The page loads everything from `GET /treadmill/api/overview` and saves notes with `POST /treadmill/api/notes` (same `x-treadmill-key` header as below). `GET /treadmill/api/run?activity=<id>&session=<start>` adds the details of one run. Routes are drawn from the watch's GPS points without a map service, so no location leaves the worker and the phone.
 
 Every speed is shown as km/h with the pace next to it (`10,5 km/t (5:43/km)`). A speed the coach wrote in only one of them gets the other half added.
 
-Workouts and runs are sorted into easy, long, hard and race by their name, or by heart rate and length when the name says nothing.
+Workouts and runs get their type from their name, or by heart rate and length when the name says nothing.
 
 Logs and notes made offline wait on the phone and are sent later. A watch recording and an overlapping belt log are shown as one run, with the belt's distance.
 
@@ -149,7 +163,7 @@ The worker also serves a small web app at `https://<your-worker>/treadmill/` tha
 
 ## Strength app (`/styrke/`)
 
-A second small page for strength sessions, with the same key as the running app. It reads planned sessions from the intervals.icu calendar (events of type `WeightTraining`) and turns the description into a workout. One exercise per line; exercises with the same letter form a superset or giant set:
+A second small page for strength sessions, with the same key and the same black look as the running app. It reads planned sessions from the intervals.icu calendar (events of type `WeightTraining`) and turns the description into a workout. One exercise per line; exercises with the same letter form a superset or giant set:
 
 ```
 FORMÅL: Why this session.
