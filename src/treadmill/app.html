@@ -3,43 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f3f3f0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d0e0c" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#151514">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Løb</title>
 <style>
-  /* Neutral paper and ink carry everything. Colour means one thing only: the kind of session.
-     The kinds borrow the colours of a topographic map: forest, water, contour line, ink, building. */
+  /* Black only. Colour means one thing: the type of session. Each type is a pair of colours (--ka to --kb, always as a gradient),
+     one light tone for text and lines on black (--k) and the text colour that can be read on the pair (--ks). */
   :root {
-    --bg: #f3f3f0; --card: #fff; --line: #e3e3de; --fill: #edede8; --text: #121311; --dim: #5f625b; --track: #d9dad4; --on-ink: #fff; --on-k: #fff;
-    --easy: #1b7251; --long: #2b66b8; --quality: #b93c09; --race: #121311; --strength: #7a4a8f;
-    --green: #1b7251; --yellow: #a96f00; --red: #c02626; --r: 28px;
+    color-scheme: dark;
+    --bg: #000; --bar: #151514; --card: #151514; --line: #343431; --fill: #262624; --text: #f6f6f3; --dim: #a5a5a0; --track: #2f2f2c; --on-ink: #131312;
+    --done: #86d93a; --todo: #35521f; --green: #86d93a; --yellow: #f2b732; --red: #ff7d74; --r: 24px; --head: calc(60px + env(safe-area-inset-top));
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0d0e0c; --card: #191a17; --line: #2c2e29; --fill: #272924; --text: #f3f3ee; --dim: #a6a99f; --track: #3a3d36; --on-ink: #0d0e0c; --on-k: #0d0e0c;
-      --easy: #4db88c; --long: #6fa8ee; --quality: #f07b46; --race: #f3f3ee; --strength: #bf90d4;
-      --green: #4db88c; --yellow: #eab04a; --red: #ff7d74;
-    }
-  }
-  .k-easy { --k: var(--easy); } .k-quality { --k: var(--quality); } .k-long { --k: var(--long); } .k-race { --k: var(--race); } .k-strength { --k: var(--strength); }
+  .k-easy { --ka: #45b52c; --kb: #dcc010; --k: #a4d13a; --ks: #131312; }
+  .k-tempo { --ka: #efbf0a; --kb: #e67c26; --k: #f5ae2c; --ks: #131312; }
+  .k-interval { --ka: #e98222; --kb: #d42a2f; --k: #ff7a45; --ks: #131312; }
+  .k-long { --ka: #5c3292; --kb: #a276da; --k: #b18cea; --ks: #fff; }
+  .k-test { --ka: #c22f55; --kb: #ff7f92; --k: #ff8097; --ks: #fff; }
+  .k-race { --ka: #8f1212; --kb: #dd3f46; --k: #ff6b6e; --ks: #fff; }
+  .k-strength { --ka: #0d6f78; --kb: #3cc4bf; --k: #4accc6; --ks: #fff; }
+  .k-grey { --ka: #4b4b48; --kb: #7d7d79; --k: #a5a5a0; --ks: #fff; }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
-  body { padding: 0 20px calc(104px + env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
+  body { padding: 0 16px calc(104px + env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
   body.full { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
-  h1 { font-size: 32px; line-height: 1.1; margin: 0; letter-spacing: -1px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  h2 { font-size: 20px; font-weight: 750; margin: 34px 0 12px; letter-spacing: -.4px; }
-  h3 { font-size: 22px; line-height: 1.2; font-weight: 750; margin: 0; letter-spacing: -.4px; }
+  h1 { font-size: 18px; line-height: 1.2; margin: 0; font-weight: 700; letter-spacing: -.2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  h2 { font-size: 22px; font-weight: 750; margin: 32px 0 14px; letter-spacing: -.4px; line-height: 1.2; }
+  h3 { font-size: 20px; line-height: 1.2; font-weight: 750; margin: 0; letter-spacing: -.3px; }
   p { margin: 0; }
   .num { font-variant-numeric: tabular-nums; }
   .nw { white-space: nowrap; }
   .row { display: flex; gap: 8px; align-items: center; }
   .between { justify-content: space-between; }
   .grow { flex: 1; min-width: 0; }
-  .card { background: var(--card); border-radius: var(--r); padding: 20px; }
-  .card + .card { margin-top: 12px; }
+  .card { background: var(--card); border-radius: var(--r); padding: 18px; }
+  .card + .card { margin-top: 14px; }
   .dim { color: var(--dim); }
   .small { font-size: 14px; }
   .hidden { display: none !important; }
@@ -48,136 +48,162 @@
   button:active, a:active { opacity: .7; }
   button:disabled { opacity: .35; }
   :is(button, input, select, textarea, summary, a):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-  .primary { background: var(--text); color: var(--on-ink); }
+  .primary { background: #fff; color: var(--on-ink); }
   .wide { width: 100%; min-height: 54px; display: block; text-align: center; }
   .link { background: none; padding: 12px 0; }
-  button.icon { background: none; padding: 0; width: 44px; height: 44px; margin-left: -12px; display: grid; place-items: center; }
   input, select, textarea { background: var(--fill); border: 0; border-radius: 16px; padding: 13px 14px; width: 100%; }
   textarea { min-height: 96px; resize: vertical; display: block; }
   ::placeholder { color: var(--dim); opacity: 1; }
   label, .lbl { display: block; font-size: 14px; color: var(--dim); margin: 16px 0 6px; }
   details > summary { cursor: pointer; list-style: none; font-weight: 650; font-size: 15px; padding: 13px 0; }
   details > summary::-webkit-details-marker { display: none; }
-  svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; }
+  svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; display: block; flex: none; }
+  svg.s { width: 18px; height: 18px; } svg.i.f { fill: currentColor; stroke: none; }
 
-  /* top bar: title + the always present belt button */
-  header { position: sticky; top: 0; z-index: 5; background: var(--bg); margin: 0 -20px; padding: calc(12px + env(safe-area-inset-top)) 20px 12px; min-height: 68px; }
-  .belt { border-radius: 999px; padding: 0 14px; height: 44px; font-size: 14px; display: flex; align-items: center; gap: 8px; background: var(--card); white-space: nowrap; }
-  .belt .dot { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--dim); }
+  /* top bar: profile or back, the week or the title, and the always present belt button */
+  header { position: sticky; top: 0; z-index: 6; height: var(--head); margin: 0 -16px; padding: env(safe-area-inset-top) 16px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; background: var(--bar); }
+  header > div { min-width: 0; display: flex; } header > div:last-child { justify-content: flex-end; }
+  h1 { max-width: 46vw; }
+  .belt { border-radius: 999px; padding: 0 14px; height: 44px; font-size: 14px; display: flex; align-items: center; gap: 8px; background: var(--fill); white-space: nowrap; }
+  .belt .dot { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--dim); flex: none; }
   .belt.on .dot { background: var(--green); border-color: var(--green); }
   .belt.busy .dot { background: var(--yellow); border-color: var(--yellow); animation: pulse 1s infinite alternate; }
   @keyframes pulse { to { opacity: .3; } }
-  .avatar { width: 44px; height: 44px; padding: 0; background: var(--card); font-size: 14px; }
-  nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--card); border-top: 1px solid var(--line); padding: 6px 16px calc(6px + env(safe-area-inset-bottom)); display: flex; justify-content: center; }
-  nav button { background: none; flex: 1; max-width: 140px; min-height: 50px; padding: 5px 0; font-size: 12px; color: var(--dim); display: grid; justify-items: center; gap: 2px; border-radius: 14px; }
+  .avatar { width: 44px; height: 44px; padding: 0; background: #46585f; font-size: 16px; font-weight: 600; flex: none; }
+  .back { height: 44px; min-width: 44px; padding: 0 10px; display: flex; align-items: center; gap: 4px; background: var(--fill); white-space: nowrap; font-size: 15px; }
+  .back span:not(:empty) { padding-right: 6px; }
+  #btnWeek { background: none; padding: 0 4px; height: 44px; display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; letter-spacing: -.2px; white-space: nowrap; }
+  body[data-view=viewRuns] header, body[data-view=viewProgress] header, body.full header { background: var(--bg); }
+  body.lit header { background: transparent; } body.lit .belt, body.lit .back { background: rgba(0,0,0,.52); }
+  body.lit header h1 { opacity: 0; } body.lit.down header h1 { opacity: 1; }
+  body.lit.down header { background: linear-gradient(rgba(12,12,11,.72), rgba(12,12,11,.72)), linear-gradient(90deg, var(--ka), var(--kb)) var(--bar); }
+
+  nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--bar); border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); display: flex; justify-content: center; }
+  nav button { background: none; flex: 1; max-width: 120px; min-width: 0; min-height: 52px; padding: 5px 0; font-size: 12px; font-weight: 600; color: var(--dim); display: grid; justify-items: center; align-content: center; gap: 3px; border-radius: 14px; white-space: nowrap; }
   nav button[aria-current=page] { color: var(--text); } nav button[aria-current=page] svg { stroke-width: 2.4; }
 
-  /* the session profile: height = effort (speed and incline), width = time. The same picture everywhere. */
-  .prof { display: flex; align-items: flex-end; gap: 2px; height: 112px; margin-top: 22px; border-bottom: 2px solid var(--line); }
-  .prof i { background: var(--k); opacity: .3; border-radius: 4px 4px 0 0; min-width: 2px; } .prof i.h { opacity: 1; }
-  .axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--dim); font-weight: 600; margin-top: 6px; }
+  /* week strip on top of Today */
+  .strip7 { background: var(--bar); margin: 0 -16px; padding: 8px 10px 0; border-radius: 0 0 28px 28px; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 15px; }
+  .days span { padding-bottom: 6px; } .days button { background: none; padding: 0; min-height: 58px; display: grid; justify-items: center; align-content: start; gap: 5px; font-weight: 500; color: var(--dim); }
+  .days button:disabled { opacity: 1; }
+  .days b { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 500; font-size: 17px; } .days .has b { color: var(--text); } .days .t b { background: var(--text); color: var(--on-ink); font-weight: 650; }
+  .dots { display: flex; gap: 4px; height: 10px; align-items: center; } .dots i { width: 9px; height: 9px; border-radius: 50%; background: linear-gradient(90deg, var(--ka), var(--kb)); } .dots i.off { background: #6b6b67; } .dots svg { width: 12px; height: 12px; stroke-width: 4; color: var(--done); }
+  .grab { width: 100%; background: none; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 0 0 28px 28px; } .grab::after { content: ""; width: 40px; height: 5px; border-radius: 3px; background: #6b6b67; }
 
-  .kind { font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 7px; color: var(--k); }
-  .kind::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--k); }
-  .name { font-size: 32px; line-height: 1.08; font-weight: 800; letter-spacing: -1px; margin-top: 8px; overflow-wrap: anywhere; }
-  .lead { margin-top: 10px; color: var(--dim); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .facts { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 18px; }
-  .facts b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -.6px; line-height: 1.1; }
-  .facts span { font-size: 13px; color: var(--dim); }
-  .speed { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-  .speed b { font-size: 19px; font-weight: 750; letter-spacing: -.3px; text-align: right; }
-  .hero { display: block; width: 100%; text-align: left; font-weight: 400; background: var(--card); border-radius: var(--r); padding: 22px 20px 20px; }
-  .hero .wide { margin-top: 20px; display: grid; place-items: center; font-weight: 700; }
-  .how { margin: 0; padding: 0; list-style: none; counter-reset: h; }
-  .how li { position: relative; padding: 0 0 14px 40px; counter-increment: h; }
-  .how li::before { content: counter(h); position: absolute; left: 0; top: -1px; width: 27px; height: 27px; border-radius: 50%; background: var(--fill); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
-  .how li:last-child { padding-bottom: 0; }
+  /* a session: the gradient mark, the big title, three facts and one white button */
+  .mark { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(45deg, var(--ka), var(--kb)); color: #fff; display: grid; place-items: center; flex: none; }
+  .mark svg { width: 28px; height: 28px; stroke-width: 2.1; } .sq { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(45deg, var(--ka), var(--kb)); color: var(--ks); display: grid; place-items: center; flex: none; } .sq svg { width: 15px; height: 15px; stroke-width: 3.2; } .sq.off { background: none; box-shadow: inset 0 0 0 2px #6b6b67; }
+  .big1 { font-size: 26px; line-height: 1.14; font-weight: 800; font-stretch: 118%; letter-spacing: -.4px; margin-top: 16px; overflow-wrap: anywhere; }
+  .chipn { display: inline-flex; align-items: center; gap: 8px; background: #222936; border-radius: 8px; padding: 6px 12px 6px 9px; font-size: 15px; margin-top: 16px; } .chipn + .big1 { margin-top: 14px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 16px; }
+  .facts span { display: block; font-size: 14px; color: var(--dim); } .facts b { display: block; font-size: 17px; font-weight: 700; letter-spacing: -.2px; line-height: 1.3; }
+  .today { background: var(--card); border-radius: var(--r); padding: 18px; } .today + .today { margin-top: 14px; } .today .wide { margin-top: 18px; display: grid; place-items: center; font-size: 17px; min-height: 52px; }
+  .okb { display: inline-flex; align-items: center; gap: 6px; color: var(--done); font-weight: 650; font-size: 15px; }
+  .hd2 { display: flex; justify-content: space-between; align-items: center; margin: 24px 0 6px; min-height: 44px; } .hd2 h2 { margin: 0; } .hd2 button { background: none; padding: 0; min-height: 44px; display: flex; align-items: center; gap: 6px; font-weight: 550; }
 
-  .huge { font-size: 52px; font-weight: 800; letter-spacing: -2.2px; line-height: 1; }
-  .huge small { font-size: 20px; font-weight: 700; letter-spacing: -.3px; margin-left: 5px; }
+  .scard { width: 100%; text-align: left; background: var(--card); border-radius: 20px; padding: 16px 14px 16px 30px; position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; font-weight: 400; margin-top: 12px; color: inherit; text-decoration: none; }
+  .scard::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 14px; background: linear-gradient(0deg, var(--ka), var(--kb)); }
+  .scard h3 { overflow-wrap: anywhere; } .scard .m { font-size: 15px; color: var(--dim); margin-top: 3px; } .scard .k { margin-top: 10px; font-size: 15px; } .scard .k b { font-weight: 650; }
+  .scard svg { color: var(--dim); } .scard svg.ok { color: var(--done); }
 
-  /* the week as a profile: one column per day, height = minutes, outline = planned, filled = done */
-  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 20px; }
-  .week > div { display: flex; flex-direction: column; justify-content: flex-end; height: 118px; text-align: center; }
-  .week i { display: block; border-radius: 7px; border: 2px solid var(--k); min-height: 10px; margin-top: 3px; }
-  .week i.ok { background: var(--k); }
-  .week .none { border: 0; background: var(--track); height: 3px; min-height: 3px; border-radius: 2px; }
-  .week span { font-size: 13px; color: var(--dim); margin-top: 7px; font-weight: 600; }
-  .week .today span { color: var(--on-ink); background: var(--text); border-radius: 999px; }
+  .huge { font-size: 46px; font-weight: 800; letter-spacing: -1.6px; line-height: 1; }
+  .huge small { font-size: 19px; font-weight: 700; letter-spacing: -.3px; margin-left: 5px; }
 
   .list { background: var(--card); border-radius: var(--r); overflow: hidden; }
-  .item { width: 100%; text-align: left; background: none; border-radius: 0; padding: 15px 20px; min-height: 56px; display: flex; gap: 14px; align-items: center; font-weight: 400; position: relative; color: inherit; text-decoration: none; }
-  .item + .item::before { content: ""; position: absolute; top: 0; left: 20px; right: 0; height: 1px; background: var(--line); }
+  .item { width: 100%; text-align: left; background: none; border-radius: 0; padding: 14px 18px; min-height: 58px; display: flex; gap: 14px; align-items: center; font-weight: 400; position: relative; color: inherit; text-decoration: none; }
+  .item + .item::before { content: ""; position: absolute; top: 0; left: 18px; right: 18px; height: 1px; background: var(--line); }
   .item b { display: block; font-weight: 650; overflow-wrap: anywhere; }
-  .pip { width: 5px; align-self: stretch; border-radius: 3px; background: var(--k); flex: none; }
   .tag { font-size: 14px; font-weight: 650; white-space: nowrap; }
   .tag.do { background: var(--fill); border-radius: 999px; padding: 7px 13px; }
 
   .post { background: var(--card); border-radius: var(--r); overflow: hidden; width: 100%; padding: 0; text-align: left; font-weight: 400; display: block; }
-  .post .in { padding: 18px 20px; }
-  .post h3 { margin-top: 6px; }
-  .post .facts { margin-top: 14px; } .post .facts b { font-size: 20px; }
-  .map { display: block; width: 100%; background: var(--fill); }
-  .post .foot { border-top: 1px solid var(--line); padding: 14px 20px; font-size: 14px; font-weight: 650; display: flex; justify-content: space-between; gap: 10px; }
+  .post .in { padding: 18px; }
+  .map { display: block; width: 100%; background: #1c1c1a; }
+  .post .foot { border-top: 1px solid var(--line); padding: 14px 18px; font-size: 14px; font-weight: 650; display: flex; justify-content: space-between; gap: 10px; }
 
-  /* km overview and season */
-  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--track); border-radius: 999px; padding: 3px; margin-bottom: 14px; }
+  /* plan: heading, sub tabs, overview and one card per week */
+  .phead { background: var(--bar); margin: 0 -16px; padding: 6px 16px 22px; text-align: center; position: relative; overflow: hidden; } .phead > :not(.lines) { position: relative; }
+  .phead .big { font-size: 30px; font-weight: 750; letter-spacing: -.6px; line-height: 1.15; margin-top: 12px; white-space: normal; }
+  .cd { width: 92px; height: 92px; margin: 0 auto; position: relative; display: grid; place-items: center; align-content: center; } .cd svg { position: absolute; inset: 0; } .cd b { font-size: 28px; font-weight: 800; letter-spacing: -1px; line-height: 1; } .cd span { font-size: 12px; font-weight: 600; color: var(--dim); }
+  .lines { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  .subt { position: sticky; top: var(--head); z-index: 4; background: var(--bar); margin: 0 -16px 24px; padding: 0 16px; display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+  .subt button { background: none; border-radius: 0; padding: 8px 0 10px; display: grid; justify-items: center; gap: 5px; font-size: 15px; font-weight: 650; min-width: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; color: var(--dim); } .subt button[aria-selected=true] { border-color: var(--text); color: var(--text); }
+  .cardh { width: 100%; background: none; border-radius: 0; padding: 0; min-height: 44px; display: flex; justify-content: space-between; align-items: center; text-align: left; } .cardh h3 { font-size: 19px; }
+  .chart { display: block; width: 100%; height: auto; margin: 8px 0 6px; } .chart text { font-size: 12px; fill: var(--dim); } .chart [role=button] { cursor: pointer; }
+  .goal { width: 100%; background: none; border-radius: 0; padding: 14px 0; display: flex; align-items: center; gap: 16px; text-align: left; font-weight: 400; } .goal + .goal { border-top: 1px solid var(--line); } .goal:last-child { padding-bottom: 0; } .goal > svg { color: var(--text); }
+  .goal .rg { width: 48px; height: 48px; position: relative; display: grid; place-items: center; flex: none; } .goal .rg > svg:first-child { position: absolute; inset: 0; } .goal b { display: block; font-size: 17px; font-weight: 700; }
+  .wk { background: var(--card); border-radius: var(--r); padding: 14px 18px 4px; margin-top: 18px; } .wk.now { box-shadow: 0 0 0 2.5px var(--text); }
+  .wkh { width: 100%; background: none; border-radius: 0; padding: 0; text-align: left; font-weight: 400; display: block; } .wkh h3 { font-size: 23px; margin-top: 1px; }
+  .segs { display: flex; gap: 5px; margin: 16px 0 9px; } .segs i { flex: 1; height: 6px; border-radius: 3px; background: var(--todo); } .segs i.ok { background: var(--done); }
+  .tot { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; color: var(--dim); padding-bottom: 13px; } .tot b { color: var(--text); font-weight: 700; }
+  .wr { width: 100%; background: none; border-radius: 0; border-top: 1px solid var(--line); padding: 0; min-height: 54px; display: grid; grid-template-columns: 62px 22px minmax(0, 1fr) auto 20px; align-items: center; gap: 0 12px; text-align: left; font-weight: 400; color: inherit; text-decoration: none; margin: 0; }
+  .wr > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .wr svg.s { color: var(--dim); } .wr.on > span { font-weight: 650; }
+  .label { font-size: 13px; font-weight: 650; background: var(--fill); border-radius: 8px; padding: 3px 9px; }
+  .weeknav { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; text-align: center; margin: 2px -8px 0; } .weeknav > button { height: 48px; padding: 0; background: none; display: grid; place-items: center; }
+  .weeknav label { margin: 0; position: relative; display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 48px; font-size: 20px; font-weight: 750; color: var(--text); } .weeknav select { position: absolute; inset: 0; opacity: 0; height: 100%; font-size: 16px; }
+  .coach { display: flex; gap: 12px; align-items: center; margin: 22px 0 14px; } .coach .av { width: 48px; height: 48px; border-radius: 50%; background: var(--fill); display: grid; place-items: center; flex: none; } .coach b { display: block; font-weight: 700; }
+
+  /* a session page: gradient that fades to black, then the steps as cards */
+  .top { position: relative; margin: calc(-1 * var(--head)) -16px 0; padding: calc(var(--head) + 58px) 16px 0; overflow: hidden; background: linear-gradient(180deg, rgba(0,0,0,.06), rgba(0,0,0,.42) 36%, rgba(0,0,0,.84) 72%, #000), linear-gradient(90deg, var(--ka), var(--kb)); } .top > :not(.lines) { position: relative; }
+  .top .d { font-size: 14px; font-weight: 750; text-transform: uppercase; letter-spacing: .02em; } .top .n { font-size: 30px; line-height: 1.12; font-weight: 800; letter-spacing: -.6px; margin-top: 5px; overflow-wrap: anywhere; } .top .k { margin-top: 7px; font-size: 16px; } .top .k b { font-weight: 650; }
+  .clock { display: flex; align-items: center; gap: 10px; margin: 18px 0; font-size: 19px; font-weight: 700; } .clock svg { width: 30px; height: 30px; }
+  .brief { display: flex; gap: 14px; background: var(--card); border-radius: 18px; padding: 16px; } .brief .av { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(45deg, var(--ka), var(--kb)); color: #fff; display: grid; place-items: center; flex: none; } .brief b { font-weight: 700; } .brief p { margin-top: 2px; }
+  .acts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: solid var(--line); border-width: 1px 0; margin: 20px 0 0; padding: 14px 0 12px; } .acts button { background: none; border-radius: 0; padding: 0; display: grid; justify-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: var(--dim); } .acts i { width: 50px; height: 50px; border-radius: 50%; background: var(--fill); display: grid; place-items: center; color: var(--text); } .acts [aria-pressed=true] i { background: var(--text); color: var(--on-ink); } .acts [aria-pressed=true] { color: var(--text); }
+  .desc { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 24px 0 4px; } .desc h2 { margin: 0; font-size: 20px; }
+  .tog { display: grid; grid-template-columns: 1fr 1fr; background: var(--fill); border-radius: 999px; min-width: 168px; } .tog button { background: none; padding: 0 14px; height: 44px; font-size: 14px; font-weight: 700; } .tog button[aria-pressed=true] { background: #fff; color: var(--on-ink); }
+  .sec { background: var(--card); border-radius: 16px; overflow: hidden; margin-top: 14px; }
+  .sec .bar { background: linear-gradient(90deg, var(--ka), var(--kb)); color: var(--ks); font-weight: 750; font-size: 15px; padding: 6px 16px; display: flex; align-items: center; gap: 8px; }
+  .rw { display: grid; grid-template-columns: 48px minmax(0, 1fr); padding: 12px 0; } .rw + .rw { padding-top: 2px; } .rw .no { font-size: 23px; font-weight: 800; font-style: italic; color: #c4c4bf; display: grid; place-items: center; border-right: 1px solid var(--line); }
+  .ln { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; align-items: center; padding: 5px 12px 5px 14px; font-size: 15px; letter-spacing: -.1px; } .ln b { font-weight: 700; } .ln .w { font-size: 14px; color: var(--dim); }
+  .do2 { font-size: 13px; font-weight: 800; letter-spacing: .02em; display: flex; align-items: center; gap: 5px; } .do2 svg { width: 19px; height: 19px; stroke-width: 2.2; } .do2.r { color: var(--dim); }
+  .edit { grid-column: 1 / 3; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; } .edit input { width: 66px; padding: 0 6px; height: 44px; text-align: center; border-radius: 14px; font-weight: 700; }
+  .how { margin: 0; padding: 0; list-style: none; counter-reset: h; }
+  .how li { position: relative; padding: 0 0 14px 38px; counter-increment: h; }
+  .how li::before { content: counter(h); position: absolute; left: 0; top: -1px; width: 26px; height: 26px; border-radius: 50%; background: var(--fill); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+  .how li:last-child { padding-bottom: 0; }
+  .hr { height: 1px; background: var(--line); margin: 28px 0 0; }
+  .fold { width: 100%; background: none; padding: 0; border-radius: 0; min-height: 60px; display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: 700; border-bottom: 1px solid var(--line); margin-top: 24px; border-top: 1px solid var(--line); }
+
+  /* km overview */
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--fill); border-radius: 999px; padding: 3px; margin-bottom: 14px; }
   .seg button { background: none; padding: 10px 6px; font-size: 15px; min-height: 44px; }
-  .seg button[aria-pressed=true] { background: var(--card); }
+  .seg button[aria-pressed=true] { background: #fff; color: var(--on-ink); }
   .legend { display: flex; gap: 8px 16px; font-size: 13px; color: var(--dim); flex-wrap: wrap; }
-  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 6px; background: var(--k, var(--track)); }
-  .bars { display: flex; height: 150px; margin: 20px -3px 0; }
+  .legend i { width: 11px; height: 11px; border-radius: 4px; display: inline-block; margin-right: 6px; background: linear-gradient(45deg, var(--ka), var(--kb)); vertical-align: -1px; }
+  .bars { display: flex; height: 160px; margin: 20px -3px 0; }
   .bars button { flex: 1; min-width: 0; padding: 0 2px; background: none; border-radius: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
-  .bars .v { font-size: 12px; font-weight: 700; color: var(--dim); margin-bottom: 4px; line-height: 1; white-space: nowrap; }
+  .bars .v { font-size: 12px; font-weight: 700; color: var(--dim); margin-bottom: 5px; line-height: 1; white-space: nowrap; }
   .bars .on .v { color: var(--text); }
-  .bars .p { width: 100%; max-width: 30px; border-radius: 6px 6px 0 0; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; min-height: 3px; background: var(--track); gap: 2px; opacity: .45; }
-  .bars .on .p { opacity: 1; }
-  .bars .p i { display: block; background: var(--k); min-height: 2px; }
+  .bars .p { width: 100%; max-width: 13px; display: flex; flex-direction: column; justify-content: flex-end; min-height: 4px; gap: 2px; opacity: .5; }
+  .bars .on .p { opacity: 1; } .bars .p.nil { height: 4px; border-radius: 2px; background: var(--track); }
+  .bars .p i { display: block; background: linear-gradient(0deg, var(--ka), var(--kb)); min-height: 4px; border-radius: 7px; }
   .ticks { display: flex; margin: 8px -3px 0; font-size: 12px; color: var(--dim); }
   .ticks span { flex: 1; min-width: 0; white-space: nowrap; display: flex; justify-content: center; }
   .ticks .on { color: var(--text); font-weight: 800; }
-  .season { height: 116px; } .season .p { max-width: none; border-radius: 4px 4px 0 0; } .season.bars button { padding: 0 1.5px; }
-  .phases { display: flex; margin: 10px -3px 0; gap: 3px; }
-  .phases span { min-width: 0; font-size: 11px; font-weight: 650; color: var(--dim); border-top: 3px solid var(--track); padding-top: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .phases .on { color: var(--text); border-color: var(--text); }
-  .cal { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 6px 0; margin-top: 14px; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 6px 0; }
   .cal span { font-size: 12px; color: var(--dim); }
-  .cal i { font-style: normal; font-size: 13px; width: 38px; height: 38px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; color: var(--dim); }
-  .cal .r { background: var(--k); color: var(--on-k); font-weight: 750; } .cal .r.k-race { color: var(--on-ink); }
-  .cal .t { box-shadow: inset 0 0 0 2px var(--text); }
-  .step { display: flex; align-items: center; justify-content: space-between; margin: 26px 0 14px; }
-  .step h2 { margin: 0; } .step button { width: 48px; height: 48px; padding: 0; background: var(--card); display: grid; place-items: center; }
-  .sess { background: var(--card); border-radius: 22px; padding: 15px 16px; display: flex; gap: 14px; align-items: center; width: 100%; text-align: left; font-weight: 400; margin-top: 8px; color: inherit; text-decoration: none; }
-  .sess .t { font-weight: 600; line-height: 1.38; margin-top: 2px; }
-  .sess .ok { width: 28px; height: 28px; border-radius: 50%; background: var(--k); color: var(--on-k); display: grid; place-items: center; flex: none; }
-  .sess .ok svg { width: 16px; height: 16px; stroke-width: 3; }
-
-  /* steps of a session */
-  .blk { border-top: 1px solid var(--line); padding: 16px 0; } .blk:first-child { border: 0; padding-top: 0; } .blk:last-child { padding-bottom: 0; }
-  .blk .x { font-weight: 750; margin-bottom: 10px; }
-  .st { display: grid; grid-template-columns: 6px 1fr auto; gap: 4px 12px; }
-  .st + .st { margin-top: 16px; }
-  .st > i { border-radius: 3px; background: var(--k); grid-row: span 2; } .st.soft > i { opacity: .35; }
-  .st .l { font-weight: 650; } .st .edit { grid-column: 2 / 4; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .st input { width: 72px; padding: 0 6px; height: 44px; text-align: center; border-radius: 14px; font-weight: 700; }
+  .cal i { font-style: normal; font-size: 14px; width: 38px; height: 38px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; color: var(--dim); }
+  .cal .r { background: linear-gradient(45deg, var(--ka), var(--kb)); color: var(--ks); font-weight: 750; }
+  .cal .t { box-shadow: 0 0 0 2px var(--text); }
 
   /* one run */
-  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 10px; margin-top: 18px; }
-  .grid3 b { display: block; font-size: 25px; font-weight: 800; letter-spacing: -.7px; line-height: 1.1; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 10px; }
+  .grid3 b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -.6px; line-height: 1.1; }
   .grid3 span { font-size: 13px; color: var(--dim); }
   .splits { display: grid; gap: 8px; font-size: 15px; }
   .splits div { display: grid; grid-template-columns: 30px 118px 1fr 34px; gap: 8px; align-items: center; }
   .splits .h { font-size: 13px; color: var(--dim); }
-  .splits u { height: 16px; border-radius: 5px; background: var(--k); display: block; }
+  .splits u { height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--ka), var(--kb)); display: block; }
   .splits em { font-style: normal; text-align: right; }
-  .mix { display: flex; gap: 2px; height: 16px; border-radius: 6px; overflow: hidden; margin: 16px 0 12px; }
-  .mix i { background: var(--k); min-width: 2px; }
+  .mix { display: flex; gap: 3px; height: 14px; margin: 18px 0 12px; }
+  .mix i { min-width: 4px; border-radius: 7px; background: linear-gradient(90deg, var(--ka), var(--kb)); }
 
   /* note form */
-  .pick { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+  .pick { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
   .pick:has(button:nth-child(6)) { grid-auto-flow: row; grid-template-columns: repeat(5, 1fr); }
   .pick button { padding: 0; height: 48px; border-radius: 14px; min-width: 0; }
-  .pick button[aria-pressed=true], .chips button[aria-pressed=true] { background: var(--text); color: var(--on-ink); }
+  .pick button[aria-pressed=true], .chips button[aria-pressed=true] { background: #fff; color: var(--on-ink); }
   .ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); margin-top: 6px; }
   .chips { display: flex; gap: 6px; flex-wrap: wrap; }
   .chips button { padding: 11px 16px; font-size: 15px; min-height: 44px; }
@@ -196,21 +222,22 @@
   td, th { padding: 9px 4px; border-bottom: 1px solid var(--line); text-align: left; }
   tr:last-child td { border-bottom: 0; }
   th { color: var(--dim); font-weight: 500; font-size: 13px; }
-  td input { padding: 8px 6px; width: 68px; text-align: right; }
+  td input { padding: 8px 6px; width: 68px; height: 44px; text-align: right; }
   .r td:not(:first-child), .r th:not(:first-child) { text-align: right; }
 
-  /* running: one screen, no scrolling, the background says easy or hard. Sizes follow the height that is really there. */
-  body.running { --card: rgba(255,255,255,.13); --fill: rgba(255,255,255,.18); --line: rgba(255,255,255,.22); --text: #fff; --dim: rgba(255,255,255,.86); --on-ink: #121311; --on-k: #121311; --green: #8ef0c2; --yellow: #ffd27a; color: #fff;
+  /* running: one screen, no scrolling. The light from the top says easy (green) or hard (red). Sizes follow the height that is really there. */
+  body.running { --card: rgba(255,255,255,.13); --fill: rgba(255,255,255,.18); --line: rgba(255,255,255,.22); --text: #fff; --dim: rgba(255,255,255,.86); --green: #8ef0a2; --yellow: #ffd27a; color: #fff;
     padding: 0; max-width: none; overflow: hidden; position: fixed; inset: 0; }
-  body.running, body.running.k-easy { --bg: #0f4a37; } body.running.k-quality { --bg: #9c330a; } body.running.waiting { --bg: #23251f; }
-  body.running { background: var(--bg); transition: background .5s; }
+  body.running, body.running.easy { --glow: #2c7a17; } body.running.hard { --glow: #b5301c; } body.running.waiting { --glow: #3a3a37; }
+  body.running { background: linear-gradient(180deg, var(--glow) 0, var(--glow) 14%, #000 78%); }
   body.running header, body.running nav { display: none; }
   #viewRun { height: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: clamp(5px, 1.1vh, 12px);
     padding: calc(8px + env(safe-area-inset-top)) 16px calc(10px + env(safe-area-inset-bottom)); }
   .rtop { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 650; gap: 10px; }
-  .rtop .belt { height: 36px; padding: 0 12px; background: var(--card); }
-  #rShape { height: clamp(30px, 7vh, 64px); flex: none; margin: 0; border: 0; }
-  #rShape i { background: #fff; opacity: .32; } #rShape i.past { opacity: .66; } #rShape i.cur { opacity: 1; box-shadow: 0 5px 0 0 #fff; }
+  .rtop .belt { height: 36px; padding: 0 12px; background: rgba(0,0,0,.35); }
+  /* the session as a picture: height = effort (speed and incline), width = time */
+  .prof { display: flex; align-items: flex-end; gap: 2px; height: clamp(30px, 7vh, 64px); flex: none; }
+  .prof i { background: #fff; opacity: .32; border-radius: 4px; min-width: 2px; } .prof i.past { opacity: .66; } .prof i.cur { opacity: 1; box-shadow: 0 5px 0 0 #fff; }
   body.waiting .count { opacity: .42; }
   .rmain { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; }
   .rlab { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: clamp(18px, 3.4vh, 26px); font-weight: 750; letter-spacing: -.3px; line-height: 1.15; }
@@ -229,36 +256,36 @@
   .ctrl { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
   .ctrl button { padding: 0; height: clamp(52px, 9vh, 68px); font-size: 17px; font-weight: 750; }
   .ctrl .danger { background: #fff; color: #a01616; }
-  #rApply { background: #fff; color: #121311; min-height: 52px; }
+  #rApply { background: #fff; color: #131312; min-height: 52px; }
   .flash { animation: flash .6s ease-out 2; } @keyframes flash { 50% { opacity: .35; } }
   @media (max-height: 520px) { #rShape { display: none; } }
   @media (max-width: 350px) { #aPace { display: none; } }
   @media (min-width: 700px) and (max-height: 520px) { #viewRun { max-width: 900px; } }
 
-  .dock { position: sticky; bottom: 0; background: var(--bg); margin: 0 -20px calc(-24px - env(safe-area-inset-bottom)); padding: 12px 20px calc(10px + env(safe-area-inset-bottom)); }
-  .dock .primary { font-size: 17px; min-height: 58px; }
+  .dock { position: sticky; bottom: 0; z-index: 4; margin: 20px -16px calc(-24px - env(safe-area-inset-bottom)); padding: 26px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, transparent, #000 24px); display: flex; gap: 10px; }
+  .dock button { min-height: 58px; font-size: 17px; font-weight: 700; } .dock .primary { flex: 1; display: flex; align-items: center; justify-content: center; gap: 9px; }
 
-  #msg { position: fixed; left: 20px; right: 20px; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 8; max-width: 520px; margin: 0 auto; background: var(--text); color: var(--on-ink); border-radius: 20px; padding: 14px 18px; font-size: 15px; }
-  body.full #msg { bottom: calc(20px + env(safe-area-inset-bottom)); }
+  #msg { position: fixed; left: 16px; right: 16px; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 8; max-width: 520px; margin: 0 auto; background: #fff; color: var(--on-ink); border-radius: 20px; padding: 14px 18px; font-size: 15px; }
+  body.full #msg { bottom: calc(96px + env(safe-area-inset-bottom)); }
   body.running #msg { top: calc(52px + env(safe-area-inset-top)); bottom: auto; }
   #msg:empty { display: none; }
-  .scrim { position: fixed; inset: 0; z-index: 10; background: rgba(0, 0, 0, .5); display: flex; align-items: flex-end; justify-content: center; }
-  .sheet { background: var(--card); width: 100%; max-width: 560px; max-height: 88vh; overflow: auto; border-radius: 28px 28px 0 0; padding: 26px 20px calc(20px + env(safe-area-inset-bottom)); animation: up .22s ease-out; }
+  .scrim { position: fixed; inset: 0; z-index: 10; background: rgba(0, 0, 0, .62); display: flex; align-items: flex-end; justify-content: center; }
+  .sheet { background: #1d1d1b; width: 100%; max-width: 560px; max-height: 88vh; overflow: auto; border-radius: 28px 28px 0 0; padding: 26px 20px calc(20px + env(safe-area-inset-bottom)); animation: up .22s ease-out; }
   @keyframes up { from { transform: translateY(24px); opacity: 0; } }
   .sheet button { margin-top: 10px; }
-  body.running .sheet { background: #23251f; }
-  @media (prefers-reduced-motion: reduce) { *, body.running { animation: none !important; transition: none !important; } }
+  @media (max-width: 350px) { #backText { display: none; } .tot { font-size: 13px; white-space: nowrap; } .wr { grid-template-columns: 60px 20px minmax(0, 1fr) auto; gap: 0 8px; font-size: 15px; } .wr svg.s { display: none; } .big1, .top .n { font-size: 25px; } .subt button { font-size: 14px; } .rw { grid-template-columns: 42px minmax(0, 1fr); } .ln { padding-left: 12px; } #btnWeek { font-size: 17px; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 
-<header class="row between">
-  <div class="row grow" style="gap:0">
-    <button class="icon hidden" id="btnBack" aria-label="Tilbage"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <h1 id="title">I dag</h1>
+<header>
+  <div>
+    <button class="back hidden" id="btnBack" aria-label="Tilbage"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span id="backText"></span></button>
+    <button class="avatar" id="btnSettings" aria-label="Profil og indstillinger"></button>
   </div>
-  <button class="belt" id="btnConnect"><span class="dot"></span><span id="connLabel">Forbind bånd</span></button>
-  <button class="avatar" id="btnSettings" aria-label="Profil og indstillinger"></button>
+  <div><h1 id="title">I dag</h1><button id="btnWeek" class="hidden"></button></div>
+  <div><button class="belt" id="btnConnect"><span class="dot"></span><span id="connLabel">Bånd</span></button></div>
 </header>
 <div id="msg" role="status"></div>
 
@@ -266,6 +293,8 @@
 <section id="viewPlan" class="hidden"></section>
 <section id="viewRuns" class="hidden"></section>
 <section id="viewProgress" class="hidden"></section>
+<section id="viewWeek" class="hidden"></section>
+<section id="viewSeason" class="hidden"></section>
 <section id="viewNote" class="hidden"></section>
 
 <!-- ============ EGET PAS ============ -->
@@ -285,17 +314,12 @@
   </div>
 </section>
 
-<!-- ============ GENNEMSE ============ -->
+<!-- ============ PASSET ============ -->
 <section id="viewPreview" class="hidden">
-  <div id="pvHero"></div>
-  <div class="card" id="pvWhy" style="margin-top:12px"></div>
-  <h2>Trin på båndet</h2>
-  <div class="card" id="pvRows"></div>
-  <div class="card" id="pvBelt"></div>
-  <p class="small dim" style="margin:14px 4px">Ret et tal, hvis du vil. Det gælder kun dette pas. Start også løbebånds-aktiviteten på uret, så puls bliver gemt.</p>
-  <div class="dock">
-    <button id="btnStart" class="primary wide">Start pas</button>
-    <button id="btnStartNoBelt" class="link wide">Start uden bånd</button>
+  <div id="pvBody"></div>
+  <div class="dock" id="pvDock">
+    <button id="btnStartNoBelt">Uden bånd</button>
+    <button id="btnStart" class="primary"><svg class="i f" viewBox="0 0 24 24"><path d="M7 4.6v14.8c0 .8.9 1.3 1.6.9l11.6-7.4c.6-.4.6-1.4 0-1.8L8.6 3.7C7.9 3.3 7 3.8 7 4.6z"/></svg><span id="startLabel">Start pas</span></button>
   </div>
 </section>
 
@@ -303,7 +327,7 @@
 <section id="viewRun" class="hidden">
   <div class="rtop num"><span id="rTotalElapsed">0:00</span><span class="belt" id="rBelt"><span class="dot"></span><span id="rBeltText"></span></span><span id="rTotalLeft">0:00</span></div>
   <div id="rShape" class="prof" aria-hidden="true"></div>
-  <div class="rmain" id="rCard">
+  <div class="rmain">
     <div>
       <div class="rlab"><span id="rLabel"></span><span id="rStepNo"></span></div>
       <div class="count num" id="rCount">0:00</div>
@@ -337,9 +361,10 @@
 </section>
 
 <nav id="tabs" aria-label="Faner">
-  <button data-tab="viewToday"><svg class="i" viewBox="0 0 24 24"><circle cx="15" cy="4.5" r="1.8"/><path d="M6 11l3.5-3 4 .5 2 3.5 3 .8M13 9l-2.5 5 3.5 2.5V21M10 15l-1.5 2.5H5"/></svg>I dag</button>
-  <button data-tab="viewPlan"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg>Plan</button>
-  <button data-tab="viewRuns"><svg class="i" viewBox="0 0 24 24"><path d="M5 20v-6M10 20V9M15 20v-8M20 20V4"/></svg>Løb</button>
+  <button data-tab="viewToday"><svg class="i" viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9.5 20v-4.5a2.5 2.5 0 0 1 5 0V20"/></svg>I dag</button>
+  <button data-tab="viewPlan"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg>Plan</button>
+  <button id="btnOwn"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5" fill="currentColor"/></svg>Eget pas</button>
+  <button data-tab="viewRuns"><svg class="i" viewBox="0 0 24 24"><path d="M4 20v-5a1 1 0 0 1 1-1h4v6M9 20v-9a1 1 0 0 1 1-1h4.5v10M14.5 20V6a1 1 0 0 1 1-1H19a1 1 0 0 1 1 1v14z"/><path d="M4 20h16"/></svg>Løb</button>
   <button data-tab="viewProgress"><svg class="i" viewBox="0 0 24 24"><path d="M4 17l5-5.5 4 3L20 7M15.5 7H20v4.5"/></svg>Udvikling</button>
 </nav>
 
@@ -689,6 +714,7 @@ var TM = (function () {
   // ---------- "am I on my way to the goal?" ----------
   function clockSecs(t) { var m = /(\d+):(\d{2})(?::(\d{2}))?/.exec(String(t || "")); return !m ? null : m[3] != null ? +m[1] * 3600 + +m[2] * 60 + +m[3] : +m[1] < 4 ? +m[1] * 3600 + +m[2] * 60 : +m[1] * 60 + +m[2]; }
   function kmOf(name) { var n = String(name || "").toLowerCase(); if (/halvmara/.test(n)) return 21.0975; if (/marat/.test(n)) return 42.195; var m = /(\d+(?:[.,]\d+)?)\s*km/.exec(n); return m ? num(m[1]) : null; }
+  function goalSpeed(g) { var s = clockSecs(g && g.target), k = kmOf(g && g.name); return s && k ? round1(k * 3600 / s) : null; }
   // o: { goal, tests, weeks: [{ start, km, doneKm }], today }. Everything it says is counted or calculated from the numbers in the app.
   function onTrack(o) {
     var out = { state: "early", title: "For tidligt at sige", points: [] }, goalSecs = clockSecs(o.goal && o.goal.target), goalKm = kmOf(o.goal && o.goal.name);
@@ -710,11 +736,89 @@ var TM = (function () {
     return out;
   }
 
+  // ---------- how a session is shown: its type, its title and its steps as cards ----------
+  // Type of session, one colour each: easy, tempo, interval, long, test, race or strength. k: from kind() or from the plan.
+  function look(name, k) {
+    var n = String(name || "").toLowerCase();
+    if (k === "race") return /\btest\b/.test(n) ? "test" : "race";
+    if (k !== "quality") return k || "easy";
+    return !/tærskel|tempo|løbsfart/.test(n) && /bakke|interval|sprint|fartleg|hurtig|\d ?[x×] ?\d/.test(n) ? "interval" : "tempo";
+  }
+  var UNIT = "(km|min|sek|mtr|m|s)(?![a-zæøå])", NUM = "(\\d+(?:[.,]\\d+)?)", KMT = NUM + "\\s*km\\/t";
+  function re(s) { return new RegExp(s, "i"); }
+  function amount(n, unit) { n = num(n); return unit === "km" ? { m: Math.round(n * 1000), s: 0 } : unit === "m" || unit === "mtr" ? { m: n, s: 0 } : { m: 0, s: Math.round(unit === "min" ? n * 60 : n) }; }
+  function upper(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  // "4×5 min tærskel i 12 km/t, 2 min pause …" -> "4×5 min tærskel"; an easy or long run is named by its distance
+  function planTitle(text, lk, km) {
+    var t = String(text || ""), d = km ? kmh1(km) + " km " : "", m;
+    if (lk === "strength") return (/^[^:(]+/.exec(t) || ["Styrke"])[0].trim();
+    if (lk === "easy" || lk === "long") return upper(d + (lk === "long" ? "lang tur" : "rolig tur"));
+    if (lk === "test" || lk === "race") return (m = /halvmaraton|maraton/i.exec(t)) ? upper(m[0].toLowerCase()) : (m = re(NUM + "\\s*km(?!\\/)").exec(t)) ? m[1] + " km-" + (lk === "test" ? "test" : "løb") : lk === "test" ? "Test" : "Løb";
+    m = re("(?:(\\d+)\\s*[×x]\\s*)?" + NUM + "\\s*" + UNIT + "\\s+([a-zæøå ]+)").exec(t);
+    if (!m) return lk === "tempo" ? "Tempo" : "Intervaller";
+    return (m[1] ? m[1] + "×" : "") + m[2] + " " + m[3] + " " + m[4].split(/\s+i(?:\s|$)/)[0].trim().split(" ").pop();
+  }
+  // Name of a calendar workout: without the week, and an easy or long run without a number gets its distance
+  function workoutTitle(name, lk, km) {
+    var n = shortName(name).replace(/(\d)\s*x\s*(\d)/g, "$1×$2");
+    return (lk === "easy" || lk === "long") && km && !/\d/.test(n) ? kmh1(km) + " km " + n.charAt(0).toLowerCase() + n.slice(1) : n;
+  }
+  function dayIndex(day) { return ["man", "tir", "ons", "tor", "fre", "lør", "søn"].indexOf(String(day || "").toLowerCase().slice(0, 3)); }
+
+  // One line from the plan -> steps, or null when it says something this does not understand (then the line itself is shown).
+  // Warm-up and cool-down are not in the line: they share what is left of the session's time and are marked `about`. o: { min, easy }
+  function fromPlan(text, o) {
+    var t = String(text || "").replace(/\s*\([^)]*\/\s*km\)/g, "").replace(/\s+/g, " "), out = [], m, x; o = o || {};
+    function add(label, a, speed, incline, extra) { out.push(Object.assign({ label: label, secs: a.s, meters: a.m, speed: num(speed), incline: incline != null ? num(incline) : 1, src: "plan", hint: "", rep: "", group: "" }, extra)); }
+    if ((m = re("^(?:(\\d+)\\s*[×x]\\s*)?" + NUM + "\\s*" + UNIT + "\\s+([a-zæøå ]+?)\\s+i\\s+" + KMT + "(?:,\\s*" + NUM + "\\s*%\\s*hældning)?(?:,\\s*" + NUM + "\\s*(min|sek|s)\\s*pause\\s*i\\s*" + KMT + ")?").exec(t)) && !/^rolig/i.test(m[4])) {
+      var n = +(m[1] || 1); if (n > 30) return null;
+      for (var i = 1; i <= n; i++) {
+        x = n > 1 ? { rep: i + "/" + n, group: n + "x" } : null;
+        add(upper(m[4].split(" ").pop()), amount(m[2], m[3].toLowerCase()), m[5], m[6], x); if (m[7]) add("Pause", amount(m[7], m[8].toLowerCase()), m[9], null, x);
+      }
+      var left = o.min ? o.min * 60 - totals(out).secs : 0, easy = o.easy || 10;
+      if (o.min && left < -60) return null;
+      if (left >= 480) { var up = Math.round(left * 0.65 / 60) * 60, down = Math.round((left - up) / 60) * 60; var core = out; out = []; add("Opvarmning", { m: 0, s: up }, easy, null, { about: true }); out = out.concat(core); add("Nedløb", { m: 0, s: down }, easy, null, { about: true }); }
+    } else if ((m = re("^" + NUM + "\\s*min\\s+(?:rolig\\w*\\s+)?i\\s+" + KMT + "(.*)$").exec(t))) {
+      var rest = m[3], all = num(m[1]) * 60;
+      if ((x = re("^\\s*\\+\\s*(\\d+)\\s*stigningsløb\\s*på\\s*(\\d+)\\s*s\\w*\\s*i\\s*" + KMT).exec(rest))) {
+        add("Rolig", { m: 0, s: all }, m[2]);
+        var k = +x[1], jog = o.min ? Math.round((o.min * 60 - all - k * x[2]) / k / 10) * 10 : 70; if (!(jog >= 20 && jog <= 240)) jog = 70;
+        for (i = 1; i <= k; i++) { add("Stigningsløb", { m: 0, s: +x[2] }, x[3], null, { rep: i + "/" + k, group: k + "x" }); add("Rolig jog", { m: 0, s: jog }, m[2], null, { rep: i + "/" + k, group: k + "x" }); }
+      } else if ((x = re("^\\s*,\\s*de sidste\\s+" + NUM + "\\s*min\\s+i\\s+(løbsfart\\s+)?" + KMT).exec(rest)) && num(x[1]) * 60 < all) {
+        add("Rolig", { m: 0, s: all - num(x[1]) * 60 }, m[2]); add(x[2] ? "Løbsfart" : "Hurtigere til sidst", { m: 0, s: num(x[1]) * 60 }, x[3]);
+      } else if (/^\s*\.?\s*$/.test(rest)) add("Rolig", { m: 0, s: all }, m[2]);
+      else return null;
+    } else if ((m = re("^" + NUM + "\\s*km:\\s*" + NUM + "\\s*km\\s+rolig\\w*\\s+i\\s+" + KMT + ",\\s*derefter\\s+" + NUM + "\\s*km\\s+i\\s+(?:løbsfart\\s+)?" + KMT).exec(t))) {
+      add("Rolig", amount(m[2], "km"), m[3]); add("Løbsfart", amount(m[4], "km"), m[5]);
+    } else return null;
+    var secs = totals(out).secs; // a line that does not add up to its own time was misread
+    return o.min && Math.abs(secs - o.min * 60) > Math.max(120, o.min * 6) ? null : out;
+  }
+
+  // "3 min", "75 s", "2:15 min", "800 m", "3 km"
+  function lenText(st) {
+    if (st.meters) return st.meters >= 1000 && (st.meters % 1000 === 0 || st.meters > 3000) ? kmh1(st.meters / 1000) + " km" : st.meters + " m";
+    return st.secs < 120 && st.secs % 60 ? st.secs + " s" : st.secs % 60 ? fmtTime(st.secs) + " min" : st.secs / 60 + " min";
+  }
+  function isRest(s) { return s.speed < 8 && !/bakke|op\b/i.test(s.label); }
+  // The steps as cards: warm, main, repeat, rest, cool. A row is one numbered line: { no, steps, idx } with the positions of each step in the full list
+  function sections(steps) {
+    var out = [], no = 0;
+    blocks(steps).forEach(function (b) {
+      var s = b.steps[0], type = b.n > 1 ? "repeat" : /opvarm|^varm/i.test(s.label) ? "warm" : /nedløb|afjog|^ned\b/i.test(s.label) ? "cool" : isRest(s) ? "rest" : "main";
+      var row = { no: ++no, steps: b.steps, idx: b.idx }, last = out[out.length - 1];
+      if (type === "main" && last && last.type === "main") last.rows.push(row); else out.push({ type: type, n: b.n, rows: [row] });
+    });
+    return out;
+  }
+
   return { parseSpeed: parseSpeed, parseIncline: parseIncline, fromIcu: fromIcu, parseText: parseText,
     parseTreadmillData: parseTreadmillData, zoneForPct: zoneForPct, fmtTime: fmtTime, fmtKmh: fmtKmh,
     fmtPace: fmtPace, fmtLen: fmtLen, estSecs: estSecs, hrCheckTick: hrCheckTick, fmtKm: fmtKm, shortName: shortName, totals: totals, shape: shape, kind: kind, matchWeek: matchWeek, routePath: routePath, clamp: clamp, round1: round1,
     both: both, bothRange: bothRange, paceOf: paceOf, addPace: addPace, RAMP: RAMP, rampNew: rampNew, rampTick: rampTick, rampRetarget: rampRetarget, rampModel: rampModel, rampSecs: rampSecs,
-    rampTotal: rampTotal, rampRows: rampRows, waits: waits, calibration: calibration, blocks: blocks, onTrack: onTrack, median: median };
+    rampTotal: rampTotal, rampRows: rampRows, waits: waits, calibration: calibration, blocks: blocks, onTrack: onTrack, goalSpeed: goalSpeed, kmOf: kmOf, median: median,
+    look: look, planTitle: planTitle, workoutTitle: workoutTitle, dayIndex: dayIndex, fromPlan: fromPlan, lenText: lenText, isRest: isRest, sections: sections };
 })();
 </script>
 
@@ -922,8 +1026,9 @@ var TM = (function () {
   function renderConn() {
     var on = FTMS.connected, busy = connecting || (!on && !!FTMS.dev);
     $("btnConnect").className = "belt" + (on ? " on" : busy ? " busy" : "");
-    $("connLabel").textContent = on ? "Bånd forbundet" : connecting ? "Forbinder …" : FTMS.dev ? "Genforbinder …" : "Forbind bånd";
-    $("btnStart").textContent = on ? "Start pas" : "Forbind bånd";
+    $("connLabel").textContent = busy ? "Forbinder" : "Bånd";
+    $("btnConnect").setAttribute("aria-label", on ? "Båndet er forbundet" : connecting ? "Forbinder til båndet" : FTMS.dev ? "Genforbinder til båndet" : "Forbind bånd");
+    $("startLabel").textContent = on ? "Start pas" : "Forbind bånd"; $("btnStart").firstElementChild.classList.toggle("hidden", !on);
     $("btnStartNoBelt").classList.toggle("hidden", on);
     var info = [];
     if (FTMS.dev) {
@@ -1017,7 +1122,7 @@ var TM = (function () {
     loadState = data ? "" : "loading"; refreshView();
     flush().then(function () { return fetch("api/overview", { headers: { "x-treadmill-key": p.key } }); })
       .then(function (r) {
-        if (r.status === 401) throw new Error("Forkert adgangskode. Ret den under din profil øverst til højre.");
+        if (r.status === 401) throw new Error("Forkert adgangskode. Ret den under din profil øverst til venstre.");
         if (!r.ok) throw new Error("Kunne ikke hente dine data (" + r.status + ").");
         return r.json();
       })
@@ -1050,11 +1155,12 @@ var TM = (function () {
     var notes = store.get("notes." + activeId, {});
     list = list.map(function (r) {
       var n = [r.key].concat(r.sessionIds).map(function (k) { return notes[k]; }).filter(Boolean)[0];
-      return Object.assign({}, r, { kind: TM.kind(r.name, { min: r.min, hr: r.hr, maxHr: data && data.maxHr || p.maxHr }) },
+      return Object.assign({}, typed(r),
         n && (!r.note || n.updatedAt > r.note.updatedAt) ? { note: hasContent(n) ? n : null } : {});
     });
     return list.sort(function (a, b) { return (a.start || a.date) < (b.start || b.date) ? 1 : -1; });
   }
+  function typed(r) { var k = TM.kind(r.name, { min: r.min, hr: r.hr, maxHr: data && data.maxHr || prof().maxHr }); return Object.assign({}, r, { kind: k, look: TM.look(r.name, k) }); }
   function runFromSession(s) {
     var t = 0, h = 0; s.steps.forEach(function (x) { if (x.hr) { t += x.secs; h += x.hr * x.secs; } });
     return { key: s.id, date: s.date, start: s.startedAt, name: s.name, km: Math.round(s.meters / 100) / 10, min: Math.round(s.totalSecs / 60),
@@ -1100,38 +1206,60 @@ var TM = (function () {
   }
 
   // =====================================================================
-  // Building blocks shared by the tabs
+  // Building blocks shared by the pages
   // =====================================================================
   function steps(w) { return TM.fromIcu(w.workout_doc, prof(), data || {}); }
-  function hasSteps(w) { return !!(w.workout_doc && w.workout_doc.steps && w.workout_doc.steps.length); }
-  function openWorkout(w) { preview({ id: w.id, name: TM.shortName(w.name), steps: steps(w), why: w.why, how: w.how, tip: w.tip, date: w.date, wait: !w.beltIncluded }); }
 
-  function emptyCard(title, text, btn, fn) {
+  function svg(tag, a, text) { var e = document.createElementNS("http://www.w3.org/2000/svg", tag); Object.keys(a).forEach(function (k) { e.setAttribute(k, a[k]); }); if (text != null) e.textContent = text; return e; }
+  var ICON = {
+    run: "M13.2 4.5a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0M6 11l3.5-3 4 .5 2 3.5 3 .8M13 9l-2.5 5 3.5 2.5V21M10 15l-1.5 2.5H5",
+    lift: "M3 9.5v5M6 7v10M18 7v10M21 9.5v5M6 12h12", rest: "M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z",
+    right: "M9 5l7 7-7 7", left: "M15 5l-7 7 7 7", down: "M6 9.5l6 6 6-6", check: "M5 12.5l4.5 4.5L19 7.5", plus: "M12 5v14M5 12h14", clock: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7.5V12l3 2",
+    note: "M5 5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16h-7l-4.5 4v-4H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 5zM8 9h8M8 12h5", tune: "M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0M13 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0",
+    week: "M4 8a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM4 10h16", list: "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01", repeat: "M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4",
+    shoe: "M3 8v8.5A1.5 1.5 0 0 0 4.5 18h14A2.5 2.5 0 0 0 21 15.5c0-1.8-1.3-2.6-3-3l-3-.8L11 7.5 9.5 9C8 10.5 5 10 3 8zM12.5 9l-1.5 1.5M14.5 11l-1.5 1.5", route: "M6 4.5a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 1 0 0-3.6M18 16a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 1 0 0-3.6M8 6.3h7.5a3 3 0 0 1 0 6h-7a2.8 2.8 0 0 0 0 5.6H16",
+    plan: "M8 4.5H6.5A1.5 1.5 0 0 0 5 6v13a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V6a1.5 1.5 0 0 0-1.5-1.5H16M9 3h6v3.5H9zM9 17v-3M12 17v-6M15 17v-4", steps: "M3 20h5v-5h5v-5h5V5h3", timer: "M12 6a7.5 7.5 0 1 0 0 15a7.5 7.5 0 1 0 0-15M12 10v3.5M9.5 3h5M18 6.5l1-1", flag: "M6 21V4M6 5c4-2 8 2 13 0v9c-5 2-9-2-13 0",
+    whistle: "M9 9h11v3.5h-4.5A6 6 0 1 1 9 9zM9 13a2 2 0 1 0 0 4a2 2 0 1 0 0-4M13 5v1.5M16.5 4.5L15.5 6",
+  };
+  function icon(n, cls) { var s = svg("svg", { class: "i" + (cls ? " " + cls : ""), viewBox: "0 0 24 24", "aria-hidden": "true" }); s.appendChild(svg("path", { d: ICON[n] })); return s; }
+  function ringSvg(size, w, share, track, color) {
+    var r = (size - w) / 2, c = 2 * Math.PI * r, s = svg("svg", { width: size, height: size, viewBox: "0 0 " + size + " " + size, "aria-hidden": "true" }), a = { cx: size / 2, cy: size / 2, r: r, fill: "none", "stroke-width": w };
+    s.appendChild(svg("circle", Object.assign({ stroke: track }, a)));
+    if (share > 0) s.appendChild(svg("circle", Object.assign({ stroke: color, "stroke-linecap": "round", "stroke-dasharray": Math.min(1, share) * c + " " + c, transform: "rotate(-90 " + size / 2 + " " + size / 2 + ")" }, a)));
+    return s;
+  }
+  // Height lines, as on a map of hills: the drawing behind every coloured heading
+  function lines() {
+    var s = svg("svg", { class: "lines", viewBox: "0 0 400 300", preserveAspectRatio: "xMidYMin slice", "aria-hidden": "true" });
+    for (var i = 0; i < 9; i++) { var y = -30 + i * 34; s.appendChild(svg("path", { d: "M-10 " + (y + 40) + "C60 " + (y - 14 + i * 5) + " 120 " + (y + 86 - i * 4) + " 200 " + (y + 34) + "S330 " + (y - 30 + i * 6) + " 410 " + (y + 30), fill: "none", stroke: "#000", "stroke-opacity": 0.16, "stroke-width": 7 })); }
+    return s;
+  }
+  // Text from the coach: every speed both ways, and "7 %" is never split over two lines
+  function words(t) { return TM.addPace(t).replace(/(\d) %/g, "$1\u00a0%"); }
+  function btn(cls, fn, label) { var b = el("button", cls ? { class: cls } : {}); if (label) b.setAttribute("aria-label", label); b.onclick = fn; return b; }
+  function mark(k, ic) { var m = el("span", { class: "mark k-" + k }); m.appendChild(icon(ic || (k === "strength" ? "lift" : "run"))); return m; }
+
+  function emptyCard(title, text, label, fn) {
     var c = el("div", { class: "card" }); c.appendChild(el("h3", {}, title)); c.appendChild(el("p", { class: "dim", style: "margin-top:6px" }, text));
-    if (btn) { var b = el("button", { class: "primary wide", style: "margin-top:18px" }, btn); b.onclick = fn; c.appendChild(b); }
+    if (label) { var b = btn("primary wide", fn); b.textContent = label; b.style.marginTop = "18px"; c.appendChild(b); }
     return c;
   }
   // Shared by the tabs: true when there is nothing to show yet
   function notReady(v) {
-    if (!online()) { v.appendChild(emptyCard("Hent dine pas", "Skriv adgangskoden under din profil én gang. Så henter appen planen og dine løb.", "Åbn profil", openSettings)); return true; }
-    if (loadState && loadState !== "loading") v.appendChild(el("p", { class: "small dim", style: "margin:0 4px 12px" }, loadState));
-    if (!data) { if (loadState === "loading") v.appendChild(el("p", { class: "dim", style: "margin:4px" }, "Henter …")); return true; }
+    if (!online()) { v.appendChild(emptyCard("Hent dine pas", "Skriv adgangskoden under din profil én gang. Så henter appen planen og dine løb.", "Åbn profil", openSettings)); v.lastChild.style.marginTop = "16px"; return true; }
+    if (loadState && loadState !== "loading") v.appendChild(el("p", { class: "small dim", style: "margin:12px 4px" }, loadState));
+    if (!data) { if (loadState === "loading") v.appendChild(el("p", { class: "dim", style: "margin:16px 4px" }, "Henter …")); return true; }
     return false;
   }
 
-  var KIND = { easy: "Rolig", quality: "Hård", long: "Lang", race: "Test/løb", strength: "Styrke" };
-  function kindTag(k, text) { return el("span", { class: "kind k-" + k }, text || KIND[k]); }
-  function nums(list) { var n = el("div", { class: "facts num" }); list.filter(Boolean).forEach(function (x) { var d = el("div"); d.appendChild(el("b", {}, x[0])); d.appendChild(el("span", {}, x[1])); n.appendChild(d); }); return n; }
+  var TYPE = { easy: "Rolig tur", tempo: "Tempo", interval: "Intervaller", long: "Lang tur", test: "Test", race: "Løb", strength: "Styrke" }, LOOKS = ["easy", "tempo", "interval", "long", "test", "race"];
+  // Label over number, as a row of facts
+  function nums(list) { var n = el("div", { class: "facts num" }); list.filter(Boolean).forEach(function (x) { var d = el("div"); d.appendChild(el("span", {}, x[1])); d.appendChild(el("b", {}, x[0])); n.appendChild(d); }); return n; }
   function dur(min) { return min < 60 ? min + " min" : Math.floor(min / 60) + " t " + String(min % 60).padStart(2, "0") + " min"; }
-  function durPair(min) { return min < 60 ? [String(min), "min"] : [Math.floor(min / 60) + ":" + String(min % 60).padStart(2, "0"), "timer"]; }
-  // Speed of a run: always km/h with the pace next to it, outdoors too
-  function speedPair(r) {
-    if (!(r.km > 0 && r.min > 0)) return ["–", "fart"];
-    var v = r.km / (r.min / 60), k = TM.fmtKmh(v), p = TM.paceOf(v) + "/km"; return [k, "km/t (" + p + ")"];
-  }
-  function speedText(r) { var v = r.km > 0 && r.min > 0 ? r.km / (r.min / 60) : 0; return v ? TM.both(v) : ""; }
+  function kmText(km) { return TM.round1(km).toString().replace(".", ",") + " km"; }
+  function speedOf(r) { return r.km > 0 && r.min > 0 ? r.km / (r.min / 60) : 0; }
+  function speedText(r) { var v = speedOf(r); return v ? TM.both(TM.round1(v)) : ""; }
   function huge(val, unit) { var h = el("div", { class: "huge num" }, val); h.appendChild(el("small", {}, unit)); return h; }
-  function wkind(w) { return TM.kind(w.name, { min: Math.round((w.moving_time || 0) / 60) }); }
   function longest(rs) { return rs.reduce(function (a, r) { return !a || (r.km || 0) > (a.km || 0) ? r : a; }, null); }
   function weekKm(list, start) {
     var end = plus(start, 7);
@@ -1140,119 +1268,151 @@ var TM = (function () {
   function lifts() { return (data && data.strength) || { planned: [], done: [] }; }
   function liftMin(x) { var d = x.doneBy && lifts().done.filter(function (y) { return y.id === x.doneBy; })[0]; if (d && d.min) return d.min; var m = /(?:ca\.\s*)?(\d+)\s*min/i.exec((/Samlet:.*$/im.exec(x.text || "") || [""])[0]); return m ? +m[1] : 35; }
 
-  // The session profile: height = effort (speed and incline), width = time
-  function profile(st, box) {
-    var s = box || el("div", { class: "prof", "aria-hidden": "true" }); s.textContent = "";
-    TM.shape(st).forEach(function (b) { var i = el("i", b.hard ? { class: "h" } : {}); i.style.flex = b.w + " 1 0"; i.style.height = Math.round(b.h * 100) + "%"; s.appendChild(i); });
-    return s;
+  // ---------- one week: the plan's sessions, the calendar's workouts and what was done, put together ----------
+  // item: { strength, date, day, look, title, km, min, run | lift (done), workout | session (what to open), late }
+  function planKind(s) { return s.kind === "test" ? "race" : s.kind || "easy"; }
+  function planLook(s) { return s.kind === "test" ? "test" : TM.look(s.text, planKind(s)); }
+  function weekOf(start) { return (data.weeks || []).find(function (w) { return w.start === start && w.n; }) || { n: 0, start: start, km: 0, sessions: [] }; }
+  function weekItems(w, all) {
+    var t = today(), end = plus(w.start, 7), inWeek = function (x) { return x.date >= w.start && x.date < end; }, rs = all.filter(inWeek).reverse(), items = [], sess = w.sessions || [];
+    var take = function (list, test) { var i = list.findIndex(test); return i < 0 ? null : list.splice(i, 1)[0]; };
+    var plans = sess.map(function (s, i) { var d = TM.dayIndex(s.day); return { s: s, k: planKind(s), key: "p" + w.n + "-" + i, date: d < 0 ? null : plus(w.start, d) }; });
+
+    // runs: a calendar workout belongs to the plan's session of the same day, else of the same kind
+    var cal = data.workouts.filter(inWeek).map(function (x) { var st = steps(x), tot = TM.totals(st); return { w: x, st: st, km: tot.m / 1000, min: Math.round((x.moving_time || tot.secs) / 60), k: TM.kind(x.name, { min: Math.round((x.moving_time || 0) / 60) }) }; });
+    var runs1 = plans.filter(function (p) { return p.k !== "strength"; });
+    [function (p, c) { return c.w.date === p.date && c.k === p.k; }, function (p, c) { return c.k === p.k; }, function (p, c) { return c.w.date === p.date; }].forEach(function (same) { runs1.forEach(function (p) { if (!p.c) p.c = take(cal, function (c) { return same(p, c); }); }); });
+    runs1 = runs1.concat(cal.map(function (c) { return { s: null, k: c.k, c: c }; }));
+    runs1.forEach(function (p) {
+      var c = p.c, x = c && c.w; if (!x) return;
+      p.run = take(rs, function (r) { return r.key === x.doneBy; }) || take(rs, function (r) { return r.workoutIds.indexOf(x.id) >= 0 && r.min >= c.min * 0.5; });
+    });
+    // the rest by kind. A workout that is still to come in the calendar is not ticked off by another run
+    var left = runs1.filter(function (p) { return !p.run && !(p.c && p.c.w.date >= t); }), m = TM.matchWeek(left.map(function (p) { return { kind: p.k }; }), rs);
+    left.forEach(function (p, i) { p.run = m.match[i]; });
+    runs1.forEach(function (p) {
+      var s = p.s, x = p.c && p.c.w, look = x ? TM.look(x.name, p.k) : planLook(s);
+      var km = p.c && p.c.km ? p.c.km : s && s.km, date = x ? x.date : p.date;
+      items.push({ date: p.run && !date ? p.run.date : date, day: x ? null : s.day, look: look, title: x ? TM.workoutTitle(x.name, look, km) : TM.planTitle(s.text, look, km), km: km || null, min: p.c ? p.c.min : s.min || null, run: p.run, workout: x || null, st: p.c && p.c.st, session: s, key: x ? "w" + x.id : p.key, late: !p.run && !!date && date < t, week: w });
+    });
+
+    // strength: the calendar's sessions first, then the plan's in order
+    var lc = lifts().planned.filter(inWeek), did = lifts().done.filter(inWeek).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    var own = lc.map(function (x) { return x.doneBy ? take(did, function (y) { return y.id === x.doneBy; }) || { date: x.date } : null; });
+    var ls = plans.filter(function (p) { return p.k === "strength"; }), n = Math.max(ls.length, lc.length);
+    for (var i = 0; i < n; i++) (function (x, p) {
+      var date = x ? x.date : p.date, lift = (x && own[i]) || (x && x.date >= t ? null : did.shift()) || null;
+      items.push({ strength: true, date: date, day: x ? null : p.s.day, look: "strength", title: x ? TM.shortName(x.name) : TM.planTitle(p.s.text, "strength"), km: null, min: lift && lift.min || (x ? liftMin(x) : p.s.min), lift: lift, planned: x || null, session: p && p.s, late: !lift && !!date && date < t, week: w });
+    })(lc[i], ls[i]);
+
+    var at0 = function (x) { return (x.date || "9") + (x.strength ? "b" : "a"); };
+    items.sort(function (a, b) { return at0(a) < at0(b) ? -1 : at0(a) > at0(b) ? 1 : 0; });
+    return { week: w, items: items, runs: items.filter(function (x) { return !x.strength; }), extra: m.extra };
   }
-  // What the session is about in one line: the hard steps, or the speed most of it is run at
-  function mainSpeed(st) {
-    var sh = TM.shape(st), hard = st.filter(function (_, i) { return sh[i].hard; }), main = hard.length ? hard : [st.reduce(function (a, b) { return TM.estSecs(b) > TM.estSecs(a) ? b : a; })];
-    var v = main.map(function (x) { return x.speed; }), g = main.map(function (x) { return x.incline; }), g0 = Math.min.apply(null, g), g1 = Math.max.apply(null, g), pct = function (x) { return String(x).replace(".", ","); };
-    return { hard: hard, text: TM.bothRange(Math.min.apply(null, v), Math.max.apply(null, v)), incline: (g0 === g1 ? pct(g0) : pct(g0) + "–" + pct(g1)) + " %" };
+  function doneCount(wi) { return wi.runs.filter(function (x) { return x.run; }).length; }
+  function done(x) { return !!(x.run || x.lift); }
+  function amount(x) { return x.strength ? (x.min ? x.min + " min" : "") : x.km ? kmText(x.km) : x.min ? x.min + " min" : ""; }
+  // Opens what an item is about: the finished run, the workout or the plan's session. Strength has its own page.
+  function liftHref(x) { return "/styrke/" + (x.planned && !x.lift ? "#p=" + x.planned.id : ""); }
+  function openItem(x) {
+    if (x.strength) { location.href = liftHref(x); return; }
+    if (x.run) { openRun(x.run); return; }
+    var w = x.workout, s = x.session, st = w ? x.st : TM.fromPlan(s.text, { min: s.min }) || [], ph = phaseOf(x.week.n);
+    openPreview({ id: w ? w.id : null, key: x.key, name: w ? TM.shortName(w.name) : x.title, title: x.title, look: x.look, steps: st, km: x.km, min: x.min, date: x.date, day: x.day, week: x.week, wait: !(w && w.beltIncluded),
+      why: w ? w.why : ph && ph.purpose ? ph.purpose + "." : "", how: w ? w.how : [], tip: w ? w.tip : "", text: w ? "" : s.text });
+  }
+  function nodeFor(x, cls) { var e = x.strength ? el("a", { class: cls, href: liftHref(x) }) : btn(cls, function () { openItem(x); }); return e; }
+  function phaseOf(n) { return (data.phases || []).filter(function (p) { return n >= p.from && n <= p.to; })[0]; }
+
+  // The card with the coloured edge: title, day and time, type and distance
+  function sessCard(x) {
+    var c = nodeFor(x, "scard k-" + x.look), a = el("div", { class: "grow" }), when = x.date && (!x.day || x.day.length <= 3) ? dayLabel(x.date) : x.day || "";
+    a.appendChild(el("h3", {}, x.title)); a.appendChild(el("div", { class: "m num" }, [when, x.min ? dur(x.min) : ""].filter(Boolean).join(" · ")));
+    var k = el("div", { class: "k num" }); k.appendChild(el("b", {}, TYPE[x.look])); if (x.km) k.appendChild(document.createTextNode(" · " + kmText(x.km)));
+    if (x.run) k.appendChild(document.createTextNode(" · løbet " + kmText(x.run.km || 0))); else if (x.lift) k.appendChild(document.createTextNode(" · udført")); else if (x.late) { k.appendChild(document.createTextNode(" · ")); k.appendChild(el("span", { class: "dim" }, x.strength ? "ikke lavet" : "ikke løbet")); }
+    a.appendChild(k); c.appendChild(a); c.appendChild(done(x) ? icon("check", "ok") : icon("right", "s")); return c;
   }
 
-  // The session card. w: { name, why } plus its steps; onTap makes the whole card a button
-  function hero(w, st, eyebrow, onTap) {
-    var tot = TM.totals(st), k = TM.kind(w.name, { min: tot.secs / 60 }), main = mainSpeed(st), add = w.wait === false ? 0 : TM.rampTotal(st, beltModel());
-    var c = el(onTap ? "button" : "div", { class: "hero k-" + k }), top = el("div", { class: "row between" });
-    top.appendChild(kindTag(k, k === "quality" ? "Hårdt pas" : k === "race" ? "Test" : k === "long" ? "Lang tur" : "Rolig tur")); top.appendChild(el("span", { class: "small dim" }, eyebrow)); c.appendChild(top);
-    c.appendChild(el("div", { class: "name" }, w.name));
-    if (w.why && onTap) c.appendChild(el("p", { class: "lead" }, TM.addPace(w.why)));
-    if (st.length > 1) { c.appendChild(profile(st)); var ax = el("div", { class: "axis num" }); ax.appendChild(el("span", {}, "0")); ax.appendChild(el("span", {}, Math.round((tot.secs + add) / 60) + " min")); c.appendChild(ax); }
-    var n = main.hard.length, same = n > 1 && main.hard.every(function (x) { return x.secs === main.hard[0].secs && x.meters === main.hard[0].meters; });
-    c.appendChild(nums([[String(Math.round((tot.secs + add) / 60)), "min"], [TM.fmtKm(tot.m / 1000), "km"], n ? [(same ? n + " × " : "") + (same || n === 1 ? TM.fmtLen(main.hard[0]) : n + " trin"), "hårdt"] : null]));
-    var sp = el("div", { class: "speed num" }); sp.appendChild(el("span", { class: "dim" }, n ? "Hård fart" : "Fart")); var b = el("b"); b.appendChild(el("span", { class: "nw" }, main.text)); b.appendChild(document.createTextNode(" · ")); b.appendChild(el("span", { class: "nw" }, main.incline)); sp.appendChild(b); c.appendChild(sp);
-    if (onTap) { c.appendChild(el("span", { class: "btn primary wide" }, "Se og start pas")); c.onclick = onTap; }
-    return c;
-  }
-
+  // "a · b · c" that only breaks between the parts
+  function parts(box, list) { list.filter(Boolean).forEach(function (t, i) { if (i) box.appendChild(document.createTextNode(" · ")); box.appendChild(el("span", { class: "nw" }, t)); }); return box; }
   function item(title, sub, right, fn, accent, k) {
-    var link = typeof fn === "string", b = el(link ? "a" : fn ? "button" : "div", { class: "item" + (k ? " k-" + k : "") }), l = el("div", { class: "grow" });
-    if (link) b.href = fn; else if (fn) b.onclick = fn;
-    if (k) b.appendChild(el("span", { class: "pip" }));
-    l.appendChild(el("b", {}, title)); if (sub) l.appendChild(el("span", { class: "small dim num" }, sub)); b.appendChild(l);
+    var b = btn("item", fn), l = el("div", { class: "grow" }); if (k) b.appendChild(el("span", { class: "sq k-" + k }));
+    l.appendChild(el("b", {}, title)); if (sub) l.appendChild(parts(el("span", { class: "small dim num" }), sub.split(" · "))); b.appendChild(l);
     if (right) b.appendChild(el("span", { class: "tag " + (accent ? "do" : "dim") }, right));
     return b;
   }
-  function liftItem(x) { return item(TM.shortName(x.name), [dayLabel(x.date), "ca. " + liftMin(x) + " min"].join(" · "), x.doneBy ? "Udført ✓" : "Åbn ›", "/styrke/#" + (x.doneBy ? "" : "p=" + x.id), !x.doneBy, "strength"); }
   function noteTag(r) { return r.note ? (r.note.rpe != null ? r.note.rpe + "/10" : "Noteret") : fresh(r) ? "Notér" : ""; }
   function fresh(r) { return diff(today(), r.date) < 14; } // older runs are not nagged about a note
   function runItem(r) {
     return item(TM.shortName(r.name), [dayLabel(r.date, true), TM.fmtKm(r.km) + " km", speedText(r)].filter(Boolean).join(" · "),
-      noteTag(r), function () { openRun(r); }, !r.note && fresh(r), r.kind);
+      noteTag(r), function () { openRun(r); }, !r.note && fresh(r), r.look);
   }
+  function section(title, link, fn) { var h = el("div", { class: "hd2" }); h.appendChild(el("h2", {}, title)); if (link) { var b = btn("", fn); b.textContent = link; b.appendChild(icon("right", "s")); h.appendChild(b); } return h; }
 
   // =====================================================================
-  // Tab: I dag. Today's session first, then the week, then the latest run
+  // Tab: I dag. The week strip, today's sessions, what comes next and the latest run
   // =====================================================================
-  function weekCard(list) {
-    var t = today(), m = monday(t), wk = (data.weeks || []).find(function (w) { return w.start === m; }), km = weekKm(list, m);
-    var c = el("button", { class: "post", style: "padding:20px" }); c.onclick = function () { show("viewPlan"); };
-    var a = el("div", { class: "row between", style: "align-items:flex-end" }); a.appendChild(huge(TM.fmtKm(km), "km"));
-    if (wk && wk.km) a.appendChild(el("span", { class: "dim num" }, "af " + wk.km + " km")); c.appendChild(a);
-    var days = []; for (var i = 0; i < 7; i++) {
-      var d = plus(m, i), day = { d: d, parts: [] };
-      lifts().planned.forEach(function (x) { if (x.date === d) day.parts.push({ k: "strength", min: liftMin(x), ok: !!x.doneBy }); });
-      lifts().done.forEach(function (x) { if (x.date === d && !lifts().planned.some(function (p) { return p.doneBy === x.id; })) day.parts.push({ k: "strength", min: x.min, ok: true }); });
-      list.forEach(function (r) { if (r.date === d) day.parts.push({ k: r.kind, min: r.min, ok: true }); });
-      data.workouts.forEach(function (w) { if (w.date === d && !w.doneBy) day.parts.push({ k: wkind(w), min: Math.round((w.moving_time || TM.totals(steps(w)).secs) / 60), ok: false }); });
-      day.min = day.parts.reduce(function (z, p) { return z + p.min; }, 0); days.push(day);
-    }
-    var top = Math.max.apply(null, days.map(function (x) { return x.min; }).concat([60])), g = el("div", { class: "week num" });
-    days.forEach(function (x) {
-      var name = DAYS[at(x.d).getDay()], b = el("div", { class: x.d === t ? "today" : "", role: "img", "aria-label": name + ": " + (x.parts.length ? x.parts.map(function (p) { return KIND[p.k].toLowerCase() + " " + p.min + " min, " + (p.ok ? "gennemført" : "planlagt"); }).join("; ") : "fri") });
-      if (!x.parts.length) b.appendChild(el("i", { class: "none" }));
-      x.parts.reverse().forEach(function (p) { var i = el("i", { class: "k-" + p.k + (p.ok ? " ok" : "") }); i.style.height = Math.max(10, Math.round(84 * p.min / top)) + "px"; b.appendChild(i); });
-      b.appendChild(el("span", {}, name.charAt(0).toUpperCase())); g.appendChild(b);
+  var stripOpen = false;
+  function dayStrip(list) {
+    var t = today(), m = monday(t), box = el("div", { class: "strip7" }), g = el("div", { class: "days num" });
+    ["Man", "Tir", "Ons", "Tor", "Fre", "Lør", "Søn"].forEach(function (d) { g.appendChild(el("span", {}, d)); });
+    (stripOpen ? [-1, 0, 1, 2, 3] : [0]).forEach(function (n) {
+      var w = weekOf(plus(m, 7 * n)), wi = weekItems(w, list);
+      for (var i = 0; i < 7; i++) (function (d) {
+        var xs = wi.items.filter(function (x) { return x.date === d; }), ex = wi.extra.filter(function (r) { return r.date === d; });
+        var b = btn((d === t ? "t " : "") + (xs.length || ex.length ? "has" : ""), function () { if (xs.length === 1) openItem(xs[0]); else if (xs.length) openWeek(w.start); else openRun(longest(ex)); },
+          cap(DAYS[at(d).getDay()]) + " " + dm(d) + ": " + (xs.map(function (x) { return x.title + (done(x) ? ", gennemført" : x.late ? ", ikke gennemført" : ""); }).concat(ex.map(function (r) { return "løb på " + kmText(r.km || 0); })).join("; ") || "fri"));
+        b.disabled = !xs.length && !ex.length; b.appendChild(el("b", {}, String(at(d).getDate())));
+        var dots = el("div", { class: "dots" }); xs.slice(0, 3).forEach(function (x) { dots.appendChild(done(x) ? icon("check") : el("i", { class: x.late ? "off" : "k-" + x.look })); }); if (ex.length && !xs.length) dots.appendChild(icon("check")); b.appendChild(dots); g.appendChild(b);
+      })(plus(w.start, i));
     });
-    c.appendChild(g); return c;
+    box.appendChild(g); box.appendChild(btn("grab", function () { stripOpen = !stripOpen; renderToday(); }, stripOpen ? "Vis kun denne uge" : "Vis flere uger")); return box;
   }
-
-  function phaseOf(n) { return (data.phases || []).filter(function (p) { return n >= p.from && n <= p.to; })[0]; }
+  function weekButton(wi) {
+    var b = $("btnWeek"), n = wi.runs.length, d = doneCount(wi); b.textContent = ""; b.appendChild(ringSvg(28, 5, n ? d / n : 0, "var(--todo)", "var(--done)")); b.appendChild(document.createTextNode(weekName(wi.week))); b.appendChild(icon("down", "s"));
+    b.setAttribute("aria-label", weekName(wi.week) + ", " + d + " af " + n + " løb gennemført. Vis ugen"); b.onclick = function () { openWeek(wi.week.start); };
+  }
+  // Today's session: the mark, the title, three facts and one button
+  function todayCard(x) {
+    var c = el("div", { class: "today" }), h = el("div", { class: "row between" }), ok = done(x); h.appendChild(mark(x.look));
+    if (ok) { var o = el("span", { class: "okb" }, "Gennemført"); o.insertBefore(icon("check", "s"), o.firstChild); h.appendChild(o); } c.appendChild(h);
+    if (!ok && (x.workout && x.workout.why || x.planned)) { var n = el("div", { class: "chipn" }); n.appendChild(icon("note", "s")); n.appendChild(document.createTextNode("Noter til passet er klar")); c.appendChild(n); }
+    c.appendChild(el("div", { class: "big1" }, x.run ? "Godt løbet i dag" : x.title));
+    c.appendChild(nums(x.run ? [[kmText(x.run.km || 0), "Distance"], [dur(x.run.min), "Tid"], x.run.hr ? [String(Math.round(x.run.hr)), "Puls"] : null, speedOf(x.run) ? [speedText(x.run), "Fart"] : null] : [[TYPE[x.look], "Pas"], x.km ? [kmText(x.km), "Distance"] : null, x.min ? [(x.strength && !x.lift ? "ca. " : "") + dur(x.min), "Tid"] : null]));
+    var b = nodeFor(x, "btn primary wide"); b.textContent = x.run ? x.run.note ? "Se løbet" : "Notér, hvordan det gik" : ok ? "Se styrken" : "Se pas"; c.appendChild(b); return c;
+  }
 
   function renderToday() {
-    var v = $("viewToday"); v.textContent = "";
-    if (prof().source !== "intervals") { v.appendChild(ownRow(true)); recent(v, runs()); return; }
+    var v = $("viewToday"); v.textContent = ""; $("btnWeek").classList.add("hidden"); $("title").classList.remove("hidden");
+    if (prof().source !== "intervals") { v.appendChild(ownRow()); recent(v, runs()); return; }
     if (notReady(v)) { v.appendChild(ownRow()); return; }
-    var list = runs(), t = today(), ws = data.workouts.filter(function (w) { return w.date >= monday(t); });
-    var wk = (data.weeks || []).find(function (w) { return w.start === monday(t) && w.n; }), ph = wk && phaseOf(wk.n);
-    v.appendChild(el("p", { class: "dim", style: "margin:0 0 16px" }, [cap(DAYS[at(t).getDay()]) + " " + dm(t), wk ? "Uge " + wk.n + " af " + data.weeks[data.weeks.length - 1].n : "", ph ? ph.name : ""].filter(Boolean).join(" · ")));
-    var now = ws.filter(function (w) { return w.date === t && !w.doneBy && !list.some(function (r) { return r.workoutIds.indexOf(w.id) >= 0 && r.key === r.sessionIds[0]; }); });
-    var h = now[0] || ws.filter(function (w) { return w.date > t && !w.doneBy; })[0], ran = longest(list.filter(function (r) { return r.date === t; }));
-    var lift = lifts().planned.filter(function (x) { return x.date === t; }), next = lifts().planned.filter(function (x) { return x.date > t && !x.doneBy; });
-    if (ran && !now[0]) v.appendChild(post(ran, "Godt løbet i dag"));
-    if (lift.length) { var ll = el("div", { class: "list", style: ran && !now[0] ? "margin-top:12px" : now[0] ? "margin-bottom:12px" : "margin-bottom:12px" }); lift.forEach(function (x) { ll.appendChild(liftItem(x)); }); }
-    if (h && hasSteps(h)) {
-      var c = hero({ name: TM.shortName(h.name), why: h.why, wait: !h.beltIncluded }, steps(h), h.date === t ? "I dag" : dayLabel(h.date), function () { openWorkout(h); });
-      if (h.date === t) { v.appendChild(c); if (ll) { ll.style.margin = "12px 0 0"; v.appendChild(ll); } }
-      else { if (ll) v.appendChild(ll); if (ran && !now[0] && !ll) c.style.marginTop = "12px"; v.appendChild(c); }
-    } else {
-      if (ll) v.appendChild(ll);
-      if (h) v.appendChild(emptyCard(TM.shortName(h.name), dayLabel(h.date) + (h.why ? ". " + h.why : "")));
-      else if (!ran && !ll) v.appendChild(emptyCard("Ingen pas i kalenderen", "De næste pas kommer her, når du har sagt ja til dem."));
+    var list = runs(), t = today(), m = monday(t), wi = weekItems(weekOf(m), list), note = v.firstChild;
+    if (wi.week.n) { weekButton(wi); $("btnWeek").classList.remove("hidden"); $("title").classList.add("hidden"); }
+    v.insertBefore(dayStrip(list), note);
+    var now = wi.items.filter(function (x) { return x.run ? x.run.date === t : x.lift ? x.lift.date === t : x.date === t; }), ex = wi.extra.filter(function (r) { return r.date === t; });
+    var next = wi.items.concat(weekItems(weekOf(plus(m, 7)), list).items).filter(function (x) { return x.date > t && !done(x); });
+    v.appendChild(el("h2", {}, "I dag"));
+    now.forEach(function (x) { v.appendChild(todayCard(x)); });
+    ex.forEach(function (r) { v.appendChild(todayCard({ look: r.look, run: r })); });
+    if (!now.length && !ex.length) {
+      var c = el("div", { class: "today" }); c.appendChild(mark("grey", "rest")); c.appendChild(el("div", { class: "big1" }, next.length ? "Hviledag" : "Ingen pas i kalenderen"));
+      c.appendChild(el("p", { class: "dim", style: "margin-top:6px" }, next.length ? "Næste pas er " + dayLabel(next[0].date).toLowerCase() + "." : "De næste pas kommer her, når du har sagt ja til dem.")); v.appendChild(c);
     }
-    v.appendChild(el("h2", {}, "Denne uge")); v.appendChild(weekCard(list));
-    var rest = ws.filter(function (w) { return w !== h && !w.doneBy && hasSteps(w); }).map(function (w) { return { date: w.date, node: item(TM.shortName(w.name), dayLabel(w.date) + " · " + Math.round((w.moving_time || TM.totals(steps(w)).secs) / 60) + " min", w.date < t ? "Ikke løbet" : "", function () { openWorkout(w); }, false, wkind(w)) }; })
-      .concat(next.map(function (x) { return { date: x.date, node: liftItem(x) }; })).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-    if (rest.length) { v.appendChild(el("h2", {}, "Kommende pas")); var l = el("div", { class: "list" }); rest.slice(0, 6).forEach(function (x) { l.appendChild(x.node); }); v.appendChild(l); }
-    recent(v, list.filter(function (r) { return r !== ran || now[0]; })); v.appendChild(ownRow());
+    if (next.length) { v.appendChild(section("Kommende", "Se uge", function () { openWeek(next[0].week.start); })); next.slice(0, 3).forEach(function (x) { v.appendChild(sessCard(x)); }); }
+    recent(v, list.filter(function (r) { return r.date !== t; }));
   }
   function recent(v, list) {
     if (!list.length) return;
-    v.appendChild(el("h2", {}, "Seneste løb")); v.appendChild(post(list[0]));
-    if (list.length > 1 && online()) { var b = el("button", { class: "link wide" }, "Se alle løb"); b.onclick = function () { show("viewRuns"); }; v.appendChild(b); }
+    v.appendChild(section("Seneste løb", online() && list.length > 1 ? "Se alle" : "", function () { show("viewRuns"); })); v.appendChild(post(list[0]));
   }
 
   // One run in the feed, with its route drawn from the watch's GPS
-  function post(r, eyebrow) {
-    var c = el("button", { class: "post k-" + r.kind }), box = el("div"), i = el("div", { class: "in" }); c.onclick = function () { openRun(r); };
+  function post(r) {
+    var c = btn("post k-" + r.look, function () { openRun(r); }), box = el("div"), i = el("div", { class: "in" });
     if (!r.indoor) { box.appendChild(mapEl(null, 150)); detail(r).then(function (d) { box.textContent = ""; if (d.route.length > 1) box.appendChild(mapEl(d.route, 150)); }).catch(function () { box.textContent = ""; }); }
     c.appendChild(box);
-    var top = el("div", { class: "row between" }); top.appendChild(kindTag(r.kind)); top.appendChild(el("span", { class: "small dim" }, dayLabel(r.date) + (r.indoor ? " · bånd" : ""))); i.appendChild(top);
-    i.appendChild(el("h3", {}, eyebrow || TM.shortName(r.name)));
-    i.appendChild(nums([[TM.fmtKm(r.km), "km"], speedPair(r), durPair(r.min), r.hr ? [String(Math.round(r.hr)), "puls"] : null])); c.appendChild(i);
+    var top = el("div", { class: "row", style: "gap:14px" }), a = el("div", { class: "grow" }); top.appendChild(mark(r.look)); a.appendChild(el("h3", {}, TM.shortName(r.name))); a.appendChild(el("div", { class: "small dim" }, dayLabel(r.date) + (r.indoor ? " · bånd" : " · ude"))); top.appendChild(a); i.appendChild(top);
+    i.appendChild(nums([[kmText(r.km || 0), "Distance"], [dur(r.min), "Tid"], r.hr ? [String(Math.round(r.hr)), "Puls"] : null, speedOf(r) ? [speedText(r), "Fart"] : null])); c.appendChild(i);
     var f = el("div", { class: "foot" }), n = r.note;
     f.appendChild(el("span", n ? { class: "dim" } : {}, n ? noteLine(n) : "Hvordan gik det?")); f.appendChild(el("span", {}, n ? "" : "Notér ›")); c.appendChild(f);
     return c;
@@ -1263,16 +1423,14 @@ var TM = (function () {
   function mapEl(route, h) {
     var W = 360, s = svg("svg", { viewBox: "0 0 " + W + " " + h, class: "map", role: "img", "aria-label": route ? "Ruten" : "Henter ruten" }), p = TM.routePath(route, W, h, 20);
     if (!p) return s;
-    s.appendChild(svg("path", { d: p.d, fill: "none", stroke: "var(--card)", "stroke-width": 8, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    s.appendChild(svg("path", { d: p.d, fill: "none", stroke: "#000", "stroke-width": 8, "stroke-linejoin": "round", "stroke-linecap": "round" }));
     s.appendChild(svg("path", { d: p.d, fill: "none", stroke: "var(--k)", "stroke-width": 3.5, "stroke-linejoin": "round", "stroke-linecap": "round" }));
-    s.appendChild(svg("circle", { cx: p.end[0], cy: p.end[1], r: 5, fill: "var(--text)", stroke: "var(--card)", "stroke-width": 2 }));
-    s.appendChild(svg("circle", { cx: p.start[0], cy: p.start[1], r: 5, fill: "var(--card)", stroke: "var(--text)", "stroke-width": 2.5 }));
+    s.appendChild(svg("circle", { cx: p.end[0], cy: p.end[1], r: 5, fill: "var(--text)", stroke: "#000", "stroke-width": 2 }));
+    s.appendChild(svg("circle", { cx: p.start[0], cy: p.start[1], r: 5, fill: "#000", stroke: "var(--text)", "stroke-width": 2.5 }));
     return s;
   }
-  function ownRow(first) {
-    var l = el("div", { class: "list", style: first ? "" : "margin-top:28px" });
-    l.appendChild(item("Lav dit eget pas", "Skabeloner og fri tekst til båndet", "›", function () { renderTemplates(); show("viewOwn"); })); return l;
-  }
+  function openOwn() { open(function () { renderTemplates(); show("viewOwn"); }); }
+  function ownRow() { var l = el("div", { class: "list", style: "margin-top:16px" }); l.appendChild(item("Lav dit eget pas", "Skabeloner og fri tekst til båndet", "›", openOwn)); return l; }
 
   // =====================================================================
   // Tab: Løb. Totals per week and month
@@ -1284,11 +1442,11 @@ var TM = (function () {
     else { var d = at(t.slice(0, 8) + "01"); d.setMonth(d.getMonth() - back); a = isoOf(d); d.setMonth(d.getMonth() + 1); b = isoOf(d); }
     return { start: a, end: b };
   }
-  function sum(rs) { return rs.reduce(function (a, r) { a.km += r.km || 0; a.min += r.min; a.elev += r.elev || 0; a[r.kind] = (a[r.kind] || 0) + (r.km || 0); return a; }, { km: 0, min: 0, elev: 0, n: rs.length }); }
+  function sum(rs) { return rs.reduce(function (a, r) { a.km += r.km || 0; a.min += r.min; a.elev += r.elev || 0; a[r.look] = (a[r.look] || 0) + (r.km || 0); return a; }, { km: 0, min: 0, elev: 0, n: rs.length }); }
   function within(list, p) { return list.filter(function (r) { return r.date >= p.start && r.date < p.end; }); }
-  function stack(box, s) { ["race", "quality", "long", "easy"].forEach(function (k) { if (s[k]) { var i = el("i", { class: "k-" + k }); i.style.flex = s[k] + " 0 0"; box.appendChild(i); } }); }
+  function stack(box, s) { LOOKS.slice().reverse().forEach(function (k) { if (s[k]) { var i = el("i", { class: "k-" + k }); i.style.flex = s[k] + " 0 0"; box.appendChild(i); } }); }
   function isoWeek(iso) { var d = at(plus(monday(iso), 3)), j = at(d.getFullYear() + "-01-04"); return 1 + Math.round((d - at(monday(isoOf(j))) - 3 * 86400000) / 604800000); }
-  function kindLegend(s) { var l = el("div", { class: "legend", style: "margin-top:14px" }); ["easy", "long", "quality", "race"].forEach(function (k) { if (!s[k]) return; var x = el("span"); x.appendChild(el("i", { class: "k-" + k })); x.appendChild(document.createTextNode(KIND[k])); l.appendChild(x); }); return l; }
+  function kindLegend(s) { var l = el("div", { class: "legend", style: "margin-top:16px" }); LOOKS.forEach(function (k) { if (!s[k]) return; var x = el("span"); x.appendChild(el("i", { class: "k-" + k })); x.appendChild(document.createTextNode(TYPE[k])); l.appendChild(x); }); return l; }
 
   function renderRuns() {
     var v = $("viewRuns"); v.textContent = ""; if (notReady(v)) return;
@@ -1305,17 +1463,17 @@ var TM = (function () {
       var df = cur.s.km - before.s.km, running = sel === 0;
       c.appendChild(el("p", { class: "small dim num", style: "margin-top:6px" }, running ? (wk ? "Sidste uge: " : "Sidste måned: ") + TM.fmtKm(before.s.km) + " km" : (df >= 0 ? "+" : "−") + TM.fmtKm(Math.abs(df)) + " km ift. " + (wk ? "ugen" : "måneden") + " før"));
     }
-    c.appendChild(nums([[String(cur.s.n), "løb"], durPair(cur.s.min), cur.s.elev ? [String(cur.s.elev), "højdemeter"] : null]));
+    c.appendChild(nums([[String(cur.s.n), "Løb"], [dur(cur.s.min), "Tid"], cur.s.elev ? [cur.s.elev + " m", "Højdemeter"] : null]));
     var bars = el("div", { class: "bars num" }), ticks = el("div", { class: "ticks num" });
     ps.forEach(function (x, i) {
       var on = x === cur, b = el("button", { class: on ? "on" : "", "aria-pressed": String(on), "aria-label": (wk ? "Uge " + isoWeek(x.start) : MONTH[at(x.start).getMonth()]) + ": " + TM.fmtKm(x.s.km) + " km" }), bar = el("div", { class: "p" });
-      b.appendChild(el("span", { class: "v" }, x.s.km ? String(Math.round(x.s.km)) : "")); bar.style.height = 86 * x.s.km / top + "%"; if (x.s.km) { bar.style.background = "none"; stack(bar, x.s); } b.appendChild(bar);
+      b.appendChild(el("span", { class: "v" }, x.s.km ? String(Math.round(x.s.km)) : "")); if (x.s.km) { bar.style.height = 86 * x.s.km / top + "%"; stack(bar, x.s); } else bar.classList.add("nil"); b.appendChild(bar);
       b.onclick = function () { sel = x.back; var y = window.scrollY; renderRuns(); window.scrollTo(0, y); }; bars.appendChild(b);
       ticks.appendChild(el("span", { class: on ? "on" : "" }, wk ? String(isoWeek(x.start)) : MONTHS[at(x.start).getMonth()]));
     });
     c.appendChild(bars); c.appendChild(ticks); c.appendChild(kindLegend(sum([].concat.apply([], ps.map(function (x) { return x.runs; }))))); v.appendChild(c);
 
-    if (!wk) v.appendChild(calendar(cur));
+    if (!wk) { v.appendChild(calendar(cur)); }
     v.appendChild(el("h2", {}, wk ? "Ugens løb" : "Løb i " + MONTH[at(cur.start).getMonth()]));
     if (!cur.runs.length) v.appendChild(el("p", { class: "dim", style: "margin:0 4px" }, "Ingen løb."));
     else { var l = el("div", { class: "list" }); cur.runs.forEach(function (r) { l.appendChild(runItem(r)); }); v.appendChild(l); }
@@ -1323,7 +1481,7 @@ var TM = (function () {
     // the year, and every total as a table
     var y = t.slice(0, 4), ys = list.filter(function (r) { return r.date.slice(0, 4) === y; }), a = sum(ys), far = longest(ys), four = [1, 2, 3, 4].reduce(function (z, i) { return z + sum(within(list, period(i, "week"))).km; }, 0) / 4;
     v.appendChild(el("h2", {}, "I " + y)); var yc = el("div", { class: "card" }); yc.appendChild(huge(String(Math.round(a.km)), "km"));
-    yc.appendChild(nums([[String(a.n), "løb"], [String(Math.round(a.min / 60)) + " t", "tid"], far ? [TM.fmtKm(far.km), "længste, km"] : null, [TM.fmtKm(four), "km/uge, 4 uger"]]));
+    yc.appendChild(nums([[String(a.n), "Løb"], [String(Math.round(a.min / 60)) + " t", "Tid"], far ? [kmText(far.km), "Længste"] : null, [kmText(four), "Pr. uge"]]));
     yc.lastChild.style.justifyContent = "space-between"; yc.lastChild.style.gap = "10px"; v.appendChild(yc);
     var d = el("details", { style: "margin-top:8px" }), tb = el("table", { class: "num" }), hd = el("tr"); d.appendChild(el("summary", { style: "text-align:center" }, wk ? "Alle 12 uger i tal" : "Alle 12 måneder i tal"));
     [wk ? "Uge" : "Måned", "Løb", "Tid", "Km"].forEach(function (x, i) { hd.appendChild(el("th", i ? { style: "text-align:right" } : {}, x)); }); tb.appendChild(hd);
@@ -1335,7 +1493,7 @@ var TM = (function () {
     ["M", "T", "O", "T", "F", "L", "S"].forEach(function (x) { g.appendChild(el("span", {}, x)); });
     for (var i = 0; i < lead; i++) g.appendChild(el("i"));
     for (i = 0; i < n; i++) (function (d) {
-      var rs = p.runs.filter(function (r) { return r.date === d; }), r = longest(rs), x = el("i", { class: (r ? "r k-" + r.kind : "") + (d === today() ? " t" : "") }, r ? String(Math.round(sum(rs).km)) : String(at(d).getDate()));
+      var rs = p.runs.filter(function (r) { return r.date === d; }), r = longest(rs), x = el("i", { class: (r ? "r k-" + r.look : "") + (d === today() ? " t" : "") }, r ? String(Math.round(sum(rs).km)) : String(at(d).getDate()));
       if (r) { x.setAttribute("role", "button"); x.setAttribute("tabindex", "0"); x.setAttribute("aria-label", dm(d) + ": " + TM.fmtKm(sum(rs).km) + " km"); x.onclick = function () { openRun(r); }; x.onkeydown = function (e) { if (e.key === "Enter") openRun(r); }; }
       g.appendChild(x);
     })(plus(p.start, i));
@@ -1343,99 +1501,156 @@ var TM = (function () {
   }
 
   // =====================================================================
-  // Tab: Plan. The season on top, then one whole week: running and strength
+  // Tab: Plan. The season on top, then one card per week
   // =====================================================================
-  var planSel = null;
+  var planTab = "pas", oldWeeks = false;
+  function planWeeks() { return (data.weeks || []).filter(function (w) { return w.n; }); }
+  function range(a, b) { return dm(a) + " – " + dm(b); }
+  function weekName(w) { return w.n ? "Uge " + w.n : "Uge fra " + dm(w.start); }
+
   function renderPlan() {
     var v = $("viewPlan"); v.textContent = ""; if (notReady(v)) return;
-    var list = runs(), t = today(), weeks = data.weeks || [];
-    if (!weeks.some(function (w) { return w.km; })) { v.appendChild(emptyCard("Planen er på vej", "Din coach har ikke lagt ugerne ind i appen endnu. Dine løb ligger under Løb.")); return; }
-    var cur = Math.max(0, weeks.findIndex(function (w) { return w.start === monday(t); })), i = planSel == null ? cur : planSel, w = weeks[i], ph = phaseOf(w.n);
-    var c = el("div", { class: "card" });
-    if (data.goal) {
-      var left = diff(data.goal.date, t), g = el("div", { class: "row between", style: "align-items:flex-end;margin-bottom:22px" }), a = el("div");
-      a.appendChild(el("h3", {}, data.goal.name)); a.appendChild(el("p", { class: "dim small", style: "margin-top:3px" }, dm(data.goal.date) + " " + data.goal.date.slice(0, 4) + (data.goal.target ? " · " + data.goal.target.replace(/^mål\s*/i, "") : "")));
-      g.appendChild(a); if (left >= 0) { var q = huge(String(left), left === 1 ? "dag" : "dage"); q.style.fontSize = "40px"; g.appendChild(q); } c.appendChild(g);
+    var list = runs(), t = today(), weeks = planWeeks();
+    if (!weeks.length) { var no = emptyCard("Planen er på vej", "Din coach har ikke lagt ugerne ind i appen endnu. Dine løb ligger under Løb."); no.style.marginTop = "16px"; v.appendChild(no); return; }
+    var cur = Math.max(0, weeks.findIndex(function (w) { return w.start === monday(t); })), last = weeks[weeks.length - 1], h = el("div", { class: "phead" }), g = data.goal; h.appendChild(lines());
+    if (g) {
+      var left = diff(g.date, t), all = Math.max(1, diff(g.date, weeks[0].start)), cd = el("div", { class: "cd num" }); cd.appendChild(ringSvg(92, 7, 1 - Math.max(0, left) / all, "var(--track)", "#dd3f46"));
+      cd.appendChild(el("b", {}, String(Math.max(0, left)))); cd.appendChild(el("span", {}, left === 1 ? "dag" : "dage")); h.appendChild(cd);
     }
-    var kms = weeks.map(function (x) { return x.start <= t ? weekKm(list, x.start) : 0; }), top = Math.max.apply(null, weeks.map(function (x, j) { return Math.max(x.km, kms[j]); }));
-    var lg = el("div", { class: "legend" }); [["var(--track)", "Planlagte km"], ["var(--text)", "Løbet"]].forEach(function (x) { var s = el("span"), q = el("i"); q.style.background = x[0]; s.appendChild(q); s.appendChild(document.createTextNode(x[1])); lg.appendChild(s); }); c.appendChild(lg);
-    var bars = el("div", { class: "bars season num" }), ticks = el("div", { class: "ticks num" });
-    weeks.forEach(function (x, j) {
-      var on = j === i, b = el("button", { class: on ? "on" : "", "aria-pressed": String(on), "aria-label": weekName(x) + ": " + x.km + " km planlagt, " + TM.fmtKm(kms[j]) + " km løbet" }), p = el("div", { class: "p" }), full = Math.max(x.km, kms[j]);
-      if (on) b.appendChild(el("span", { class: "v" }, String(x.km))); p.style.height = 82 * full / top + "%"; p.style.opacity = 1;
-      if (on) p.style.boxShadow = "inset 0 0 0 2px var(--text)";
-      if (kms[j]) { var d = el("i"); d.style.cssText = "background:var(--text);height:" + 100 * kms[j] / full + "%"; p.appendChild(d); }
-      b.appendChild(p); b.onclick = function () { pick(j); }; bars.appendChild(b); ticks.appendChild(el("span", { class: on ? "on" : "" }, on || (j % 3 === 0 && Math.abs(j - i) > 1) ? String(x.n) : ""));
-    });
-    c.appendChild(bars); c.appendChild(ticks);
-    if (data.phases && data.phases.length) {
-      var pb = el("div", { class: "phases" });
-      data.phases.forEach(function (p) { var n = weeks.filter(function (x) { return x.n >= p.from && x.n <= p.to; }).length; if (!n) return; var s = el("span", p === ph ? { class: "on" } : {}, p.name); s.style.flex = n + " 1 0"; pb.appendChild(s); });
-      c.appendChild(pb);
-    }
-    v.appendChild(c);
-    function pick(j) { planSel = j; var y = window.scrollY; renderPlan(); window.scrollTo(0, y); }
-
-    var s = el("div", { class: "step" }), mid = el("div", { style: "text-align:center" }), arrows = [[-1, "Forrige uge", "M15 5l-7 7 7 7"], [1, "Næste uge", "M9 5l7 7-7 7"]].map(function (a) {
-      var b = el("button", { "aria-label": a[1] }), ic = svg("svg", { class: "i", viewBox: "0 0 24 24" }); ic.appendChild(svg("path", { d: a[2] })); b.appendChild(ic); b.disabled = !weeks[i + a[0]]; b.onclick = function () { pick(i + a[0]); }; return b; });
-    mid.appendChild(el("h2", {}, weekName(w) + (i === cur ? " · nu" : ""))); mid.appendChild(el("p", { class: "small dim num" }, dm(w.start) + " – " + dm(plus(w.start, 6)) + (w.label ? " · " + w.label : "")));
-    s.appendChild(arrows[0]); s.appendChild(mid); s.appendChild(arrows[1]); v.appendChild(s);
-    var pc = el("div", { class: "card", style: "padding:16px 20px" }), sum = el("div", { class: "row between" }), mins = (w.sessions || []).reduce(function (z, x) { return z + (x.min || 0); }, 0);
-    sum.appendChild(el("b", { class: "num" }, w.start <= t ? TM.fmtKm(kms[i]) + " af " + w.km + " km" : w.km + " km")); if (mins) sum.appendChild(el("span", { class: "dim small num" }, "ca. " + dur(mins) + " i alt")); pc.appendChild(sum);
-    if (ph && ph.purpose) pc.appendChild(el("p", { class: "small dim", style: "margin-top:6px" }, ph.name + ": " + TM.addPace(ph.purpose))); v.appendChild(pc);
-
-    var end = plus(w.start, 7), inWeek = function (x) { return x.date >= w.start && x.date < end; }, sess = w.sessions || [];
-    var runSess = sess.filter(function (x) { return x.kind !== "strength"; }), m = TM.matchWeek(runSess, list.filter(inWeek).reverse()), did = lifts().done.filter(inWeek).sort(function (a, b) { return a.date < b.date ? -1 : 1; }), li = 0;
-    sess.forEach(function (x) {
-      var str = x.kind === "strength", r = str ? null : m.match[runSess.indexOf(x)], lf = str ? did[li++] : null, ok = r || lf, k = x.kind === "test" ? "race" : x.kind || "easy";
-      var b = el(str ? "a" : r ? "button" : "div", { class: "sess k-" + k }), a = el("div", { class: "grow" }); if (str) b.href = "/styrke/";
-      b.appendChild(el("span", { class: "pip" })); a.appendChild(el("div", { class: "small dim num" }, [x.day, KIND[k].toLowerCase(), x.km ? TM.fmtKm(x.km) + " km" : "", x.min ? x.min + " min" : ""].filter(Boolean).join(" · "))); a.appendChild(el("div", { class: "t num" }, TM.addPace(x.text)));
-      if (r) a.appendChild(el("div", { class: "small dim num", style: "margin-top:4px" }, "Løbet " + dayLabel(r.date, true).toLowerCase() + " · " + TM.fmtKm(r.km) + " km"));
-      if (lf) a.appendChild(el("div", { class: "small dim num", style: "margin-top:4px" }, "Udført " + dayLabel(lf.date, true).toLowerCase() + (lf.min ? " · " + lf.min + " min" : ""))); b.appendChild(a);
-      if (ok) { var o = el("span", { class: "ok" }), ic = svg("svg", { class: "i", viewBox: "0 0 24 24" }); ic.appendChild(svg("path", { d: "M5 12.5l4.5 4.5L19 7.5" })); o.appendChild(ic); b.appendChild(o); }
-      if (r) b.onclick = function () { openRun(r); };
-      v.appendChild(b);
-    });
-    if (m.extra.length) { v.appendChild(el("h2", {}, "Ekstra løb")); var l = el("div", { class: "list" }); m.extra.forEach(function (r) { l.appendChild(runItem(r)); }); v.appendChild(l); }
+    h.appendChild(el("div", { class: "big" }, g ? "Plan mod " + g.name.toLowerCase() : "Din plan"));
+    h.appendChild(el("p", { style: "margin-top:8px" }, "Uge " + weeks[cur].n + "/" + last.n + (g ? " · Løb den " + dm(g.date) + " " + g.date.slice(0, 4) : ""))); v.appendChild(h);
+    var tabs = el("div", { class: "subt", role: "tablist" });
+    [["pas", "Pas", "plan"], ["faser", "Faser", "steps"], ["test", "Test", "timer"], ["maal", "Løbet", "flag"]].forEach(function (x) { var b = btn("", function () { planTab = x[0]; var y = Math.min(window.scrollY, h.offsetHeight); renderPlan(); window.scrollTo(0, y); }); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(planTab === x[0])); b.appendChild(icon(x[2])); b.appendChild(el("span", {}, x[1])); tabs.appendChild(b); }); v.appendChild(tabs);
+    ({ pas: planPas, faser: planPhases, test: planTests, maal: planRace })[planTab](v, weeks, cur, list);
   }
-  function weekName(w) { return w.n ? "Uge " + w.n : "Uge fra " + dm(w.start); }
+
+  function planPas(v, weeks, cur, list) {
+    var kms = weeks.map(function (w) { return weekKm(list, w.start); }), wi = weekItems(weeks[cur], list), c = el("div", { class: "card" }), h = btn("cardh", openSeason); h.appendChild(el("h3", {}, "Planoversigt")); h.appendChild(icon("right")); c.appendChild(h);
+    c.appendChild(seasonChart(weeks, kms, cur));
+    function goal(share, ic, label, value, fn) { var b = btn("goal num", fn), r = el("span", { class: "rg" }), a = el("div", { class: "grow" }); r.appendChild(ringSvg(48, 4, share, "#5b5b57", "var(--done)")); r.appendChild(icon(ic)); b.appendChild(r); a.appendChild(document.createTextNode(label)); a.appendChild(el("b", {}, value)); b.appendChild(a); b.appendChild(icon("right")); c.appendChild(b); }
+    var n = wi.runs.length, d = doneCount(wi), total = weeks.reduce(function (a, w) { return a + w.km; }, 0), ran = kms.reduce(function (a, k) { return a + k; }, 0);
+    goal(n ? d / n : 0, "shoe", weekName(weeks[cur]), d + "/" + n + " løb", function () { openWeek(weeks[cur].start); });
+    goal(total ? ran / total : 0, "route", "Hele planen", Math.round(ran) + "/" + Math.round(total) + " km", openSeason); v.appendChild(c);
+    if (cur > 0) { var o = btn("link wide", function () { oldWeeks = !oldWeeks; var y = window.scrollY; renderPlan(); window.scrollTo(0, y); }); o.style.marginTop = "10px"; o.textContent = oldWeeks ? "Skjul tidligere uger" : "Vis tidligere uger"; v.appendChild(o); }
+    weeks.forEach(function (w, i) { if (i >= cur || oldWeeks) v.appendChild(weekCard(weekItems(w, list), i === cur && w.start === monday(today()))); });
+  }
+  // Planned km as dark bars, km run as the bright part of them. looks: the same bars split by type of session
+  function seasonChart(weeks, kms, cur, looks) {
+    // a race without a distance of its own counts as the goal's
+    var split = weeks.map(function (w) { return w.sessions.reduce(function (a, q) { var k = planLook(q); if (k !== "strength") { var km = q.km || (k === "race" && data.goal && TM.kmOf(data.goal.name)) || 0; a[k] = (a[k] || 0) + km; a.all += km; } return a; }, { all: 0 }); });
+    var W = 344, H = 172, R = 46, T = 6, B = 6, n = weeks.length, cw = (W - R) / n, top = Math.max.apply(null, weeks.map(function (w, i) { return looks ? split[i].all : Math.max(w.km, kms[i]); }).concat([10])), y = function (k) { return (H - T - B - 12) * k / top; }, base = H - B - 6, bw = Math.min(9, cw * 0.56);
+    var s = svg("svg", { class: "chart num", viewBox: "0 0 " + W + " " + H, role: "group", "aria-label": "Kilometer pr. uge" }), dash = { stroke: "#6b6b67", "stroke-width": 1, "stroke-dasharray": "3 3", fill: "none" };
+    if (looks) { var df = svg("defs", {}); looks.forEach(function (k) { var g = svg("linearGradient", { id: "g-" + k, x1: 0, y1: 1, x2: 0, y2: 0, class: "k-" + k }); g.appendChild(svg("stop", { offset: 0, style: "stop-color:var(--ka)" })); g.appendChild(svg("stop", { offset: 1, style: "stop-color:var(--kb)" })); df.appendChild(g); }); s.appendChild(df); }
+    s.appendChild(svg("rect", Object.assign({ x: 0.5, y: T - 2, width: W - R - 1, height: H - T - B + 2, rx: 14 }, dash)));
+    weeks.forEach(function (w, i) {
+      var x = i * cw, cx = x + (cw - bw) / 2, h = y(Math.max(w.km, kms[i])); if (i) s.appendChild(svg("line", Object.assign({ x1: x, x2: x, y1: T + 4, y2: H - B - 4 }, dash)));
+      if (looks) {
+        var parts = looks.map(function (k) { return [k, split[i][k] || 0]; }).filter(function (p) { return p[1]; });
+        var at0 = base; parts.forEach(function (p) { var ph = Math.max(bw * 0.8, y(p[1]) - 2); s.appendChild(svg("rect", { x: cx, y: at0 - ph, width: bw, height: ph, rx: bw / 2, fill: "url(#g-" + p[0] + ")", opacity: i < cur ? 0.45 : 1 })); at0 -= y(p[1]); });
+      } else {
+        s.appendChild(svg("rect", { x: cx, y: base - Math.max(h, bw), width: bw, height: Math.max(h, bw), rx: bw / 2, style: "fill:var(--todo)" }));
+        if (kms[i] > 0) s.appendChild(svg("rect", { x: cx, y: base - Math.max(y(kms[i]), bw), width: bw, height: Math.max(y(kms[i]), bw), rx: bw / 2, style: "fill:var(--done)" }));
+      }
+      if (i === cur) s.appendChild(svg("circle", { cx: x + cw / 2, cy: H - 1.5, r: 1.6, style: "fill:var(--text)" }));
+      var hit = svg("rect", { x: x, y: 0, width: cw, height: H, fill: "transparent", role: "button", tabindex: 0, "aria-label": weekName(w) + ": " + w.km + " km planlagt" + (kms[i] ? ", " + kmText(kms[i]) + " løbet" : "") }); hit.onclick = function () { openWeek(w.start); }; hit.onkeydown = function (e) { if (e.key === "Enter") openWeek(w.start); }; s.appendChild(hit);
+    });
+    [[top, 0], [top / 2, 1], [0, 2]].forEach(function (a) { s.appendChild(svg("text", { x: W, y: base - y(a[0]) + (a[1] === 2 ? 2 : 4), "text-anchor": "end" }, Math.round(a[0]) + " km")); });
+    return s;
+  }
+  function totals(wi, list) {
+    var w = wi.week, box = el("div"), s = el("div", { class: "segs", "aria-hidden": "true" }), d = doneCount(wi), n = wi.runs.length, a = el("div", { class: "tot num" }), km = weekKm(list, w.start);
+    for (var i = 0; i < Math.max(1, n); i++) s.appendChild(el("i", i < d ? { class: "ok" } : {})); box.appendChild(s);
+    function part(label, val) { var x = el("span"); x.appendChild(document.createTextNode(label + ": ")); x.appendChild(el("b", {}, val)); a.appendChild(x); }
+    var began = w.start <= today(); part("Løb i alt", began && (d || w.start < monday(today())) ? d + "/" + n : String(n)); part("Distance", (began && km ? TM.fmtKm(km) + "/" : "") + (w.km ? kmText(w.km) : kmText(wi.runs.reduce(function (z, x) { return z + (x.km || 0); }, 0)))); box.appendChild(a); return box;
+  }
+  function weekCard(wi, now) {
+    var w = wi.week, list = runs(), c = el("div", { class: "wk" + (now ? " now" : "") }), h = btn("wkh", function () { openWeek(w.start); }), r = el("div", { class: "row between" }); r.appendChild(el("span", { class: "num" }, range(w.start, plus(w.start, 6)))); r.appendChild(icon("right", "s")); h.appendChild(r);
+    var q = el("div", { class: "row", style: "gap:10px;flex-wrap:wrap" }); q.appendChild(el("h3", {}, weekName(w))); if (w.label) q.appendChild(el("span", { class: "label" }, cap(w.label))); h.appendChild(q); h.appendChild(totals(wi, list)); c.appendChild(h);
+    wi.items.forEach(function (x) {
+      var b = nodeFor(x, "wr num" + (x.date === today() ? " on" : "")), sq = el("span", { class: "sq k-" + x.look + (x.late ? " off" : "") }); if (done(x)) sq.appendChild(icon("check"));
+      b.appendChild(el("span", {}, x.date && !(x.day && x.day.length > 3) ? cap(DAYS[at(x.date).getDay()]).slice(0, 3) : x.day === "Dato aftales" ? "Aftales" : x.day || "")); b.appendChild(sq); b.appendChild(el("span", {}, x.strength ? x.title.split(",")[0] : TYPE[x.look])); b.appendChild(el("span", x.late ? { class: "dim" } : {}, amount(x))); b.appendChild(icon("right", "s")); c.appendChild(b);
+    });
+    return c;
+  }
+
+  function planPhases(v, weeks, cur) {
+    if (!(data.phases || []).length) { v.appendChild(emptyCard("Ingen faser endnu", "Planens faser kommer her.")); return; }
+    data.phases.forEach(function (p) {
+      var ws = weeks.filter(function (w) { return w.n >= p.from && w.n <= p.to; }); if (!ws.length) return; var on = weeks[cur].n >= p.from && weeks[cur].n <= p.to, c = el("div", { class: "wk" + (on ? " now" : ""), style: "padding-bottom:18px" });
+      c.appendChild(el("span", { class: "dim num" }, "Uge " + p.from + (p.to > p.from ? "–" + p.to : "") + " · " + range(ws[0].start, plus(ws[ws.length - 1].start, 6)))); c.appendChild(el("h3", { style: "font-size:23px" }, p.name));
+      var s = el("div", { class: "segs" }); ws.forEach(function (w) { s.appendChild(el("i", w.n < weeks[cur].n ? { class: "ok" } : {})); }); c.appendChild(s);
+      if (p.purpose) c.appendChild(el("p", { class: "num" }, words(p.purpose) + (/[.!?]$/.test(p.purpose) ? "" : "."))); v.appendChild(c);
+    });
+  }
+  // Before a test is run its date is only a plan, so show the week
+  function testWeek(d) { var w = data.weeks.filter(function (x) { return d >= x.start && diff(d, x.start) < 7; })[0]; return w && w.n ? "Uge " + w.n : dm(d); }
+  function planTests(v) {
+    if (!data.tests.length) v.appendChild(emptyCard("Ingen test endnu", "Planens test kommer her."));
+    data.tests.forEach(function (x) {
+      var c = el("div", { class: "card k-test" }), h = el("div", { class: "row", style: "gap:14px" }), a = el("div", { class: "grow" }); h.appendChild(mark("test", "timer")); a.appendChild(el("h3", {}, x.name)); a.appendChild(el("p", { class: "dim num" }, x.result ? dm(x.date) : testWeek(x.date))); h.appendChild(a); if (x.passed === true) { var ok = icon("check"); ok.style.color = "var(--done)"; h.appendChild(ok); } c.appendChild(h);
+      c.appendChild(nums([[cap(x.target), "Mål"], x.result ? [x.result, "Resultat"] : null]));
+      [[x.ifMet, "Når du målet: ", true], [x.ifMissed, "Når du det ikke: ", false]].forEach(function (y) { if (y[0] && (x.passed == null || x.passed === y[2])) { var p = el("p", { class: "num", style: "margin-top:12px" }); p.appendChild(el("b", {}, y[1])); p.appendChild(document.createTextNode(words(y[0]))); c.appendChild(p); } });
+      v.appendChild(c);
+    });
+  }
+  function planRace(v, weeks) {
+    var g = data.goal; if (!g) { v.appendChild(emptyCard("Intet mål endnu", "Løbet, du træner mod, kommer her.")); return; }
+    var c = el("div", { class: "card k-race" }), h = el("div", { class: "row", style: "gap:14px" }), a = el("div", { class: "grow" }); h.appendChild(mark("race", "flag")); a.appendChild(el("h3", {}, g.name)); a.appendChild(el("p", { class: "dim num" }, cap(DAYS[at(g.date).getDay()]) + " " + dm(g.date) + " " + g.date.slice(0, 4))); h.appendChild(a); c.appendChild(h);
+    var sp = TM.goalSpeed(g); c.appendChild(nums([g.target ? [cap(g.target.replace(/^mål\s*/i, "")), "Mål"] : null, sp ? [TM.both(sp), "Løbsfart"] : null])); v.appendChild(c);
+    var s = [].concat.apply([], weeks.map(function (w) { return w.sessions; })).filter(function (x) { return x.kind === "race"; }).pop(); if (s) { var k = el("div", { class: "card" }); k.appendChild(el("h3", {}, "Sådan løber du det")); k.appendChild(el("p", { class: "num", style: "margin-top:8px" }, words(s.text) + (/[.!?]$/.test(s.text) ? "" : "."))); v.appendChild(k); }
+  }
+
+  // ---------- one week ----------
+  function openWeek(start) { open(function () { renderWeek(start); }); }
+  function renderWeek(start) {
+    var v = $("viewWeek"), list = runs(), weeks = planWeeks(), i = weeks.findIndex(function (w) { return w.start === start; }), wi = weekItems(weekOf(start), list), w = wi.week, ph = phaseOf(w.n); v.textContent = "";
+    function go(s) { page = function () { renderWeek(s); }; page(); window.scrollTo(0, 0); }
+    var n = el("div", { class: "weeknav" }), l = btn("", function () { go(weeks[i - 1].start); }, "Forrige uge"), r = btn("", function () { go(weeks[i + 1].start); }, "Næste uge"), m = el("label"); l.appendChild(icon("left")); r.appendChild(icon("right")); l.disabled = i <= 0; r.disabled = i < 0 || i >= weeks.length - 1;
+    m.appendChild(document.createTextNode(weekName(w))); if (weeks.length) { m.appendChild(icon("down", "s")); var sel = el("select", { "aria-label": "Vælg uge" }); weeks.forEach(function (x) { var o = el("option", { value: x.start }, weekName(x) + " · " + range(x.start, plus(x.start, 6))); if (x.start === start) o.selected = true; sel.appendChild(o); }); sel.onchange = function () { go(this.value); }; m.appendChild(sel); }
+    n.appendChild(l); n.appendChild(m); n.appendChild(r); v.appendChild(n); v.appendChild(el("p", { class: "dim num", style: "text-align:center" }, range(w.start, plus(w.start, 6)) + (w.label ? " · " + w.label : ""))); v.appendChild(totals(wi, list));
+    if (ph && ph.purpose) { v.appendChild(coachHead("Din coach", "Fase: " + ph.name)); v.appendChild(el("p", { class: "num" }, words(ph.purpose) + (/[.!?]$/.test(ph.purpose) ? "" : ".") + (/let uge|nedtrapning/i.test(w.label || "") ? " Denne uge er lettere, så kroppen når at følge med." : ""))); }
+    var box = el("div", { style: "margin-top:18px" }); wi.items.forEach(function (x) { box.appendChild(sessCard(x)); }); if (!wi.items.length) box.appendChild(el("p", { class: "dim" }, "Ingen pas i denne uge.")); v.appendChild(box);
+    if (wi.extra.length) { v.appendChild(el("h2", {}, "Ekstra løb")); var e = el("div", { class: "list" }); wi.extra.forEach(function (q) { e.appendChild(runItem(q)); }); v.appendChild(e); }
+    var now = monday(today()); if (start !== now && weeks.some(function (x) { return x.start === now; })) { var d = el("div", { class: "dock" }), b = btn("primary", function () { go(now); }); b.textContent = "Gå til denne uge"; d.appendChild(b); v.appendChild(d); }
+    weekShown = weekName(w); show("viewWeek", "Planoversigt");
+  }
+  function coachHead(name, sub) { var c = el("div", { class: "coach" }), a = el("span", { class: "av" }), t = el("div", { class: "grow" }); a.appendChild(icon("whistle")); c.appendChild(a); t.appendChild(el("b", {}, name)); t.appendChild(el("span", { class: "dim small" }, sub)); c.appendChild(t); return c; }
+
+  // ---------- the whole season ----------
+  function openSeason() { open(renderSeason); }
+  function renderSeason() {
+    var v = $("viewSeason"), list = runs(), weeks = planWeeks(), t = today(), cur = Math.max(0, weeks.findIndex(function (w) { return w.start === monday(t); })), kms = weeks.map(function (w) { return weekKm(list, w.start); }), last = weeks[weeks.length - 1], c = el("div", { class: "card" }), order = ["long", "race", "test", "interval", "tempo", "easy"]; v.textContent = "";
+    c.appendChild(el("h3", { style: "font-size:23px" }, "Uge " + weeks[0].n + "–" + last.n)); c.appendChild(el("p", { class: "dim num", style: "margin:2px 0 12px" }, range(weeks[0].start, plus(last.start, 6)))); c.appendChild(seasonChart(weeks, kms, cur, order));
+    var lg = el("div", { class: "legend", style: "margin:12px 0 2px" }); LOOKS.forEach(function (k) { if (!weeks.some(function (w) { return w.sessions.some(function (s) { return planLook(s) === k; }); })) return; var x = el("span"); x.appendChild(el("i", { class: "k-" + k })); x.appendChild(document.createTextNode(TYPE[k])); lg.appendChild(x); }); c.appendChild(lg);
+    var n = 0, d = 0; weeks.forEach(function (w) { var wi = weekItems(w, list); n += wi.runs.length; d += doneCount(wi); });
+    var f = nums([[Math.round(kms.reduce(function (a, k) { return a + k; }, 0)) + "/" + Math.round(weeks.reduce(function (a, w) { return a + w.km; }, 0)) + " km", "Distance"], [d + "/" + n, "Løb"], data.goal ? [Math.max(0, diff(data.goal.date, t)) + " dage", "Til løbet"] : null]); f.style.justifyContent = "space-between"; c.appendChild(f); v.appendChild(c);
+    v.appendChild(el("p", { class: "small dim", style: "margin:12px 4px" }, "Tryk på en uge for at se dens pas.")); show("viewSeason", "Planoversigt");
+  }
 
   // =====================================================================
   // Tab: Udvikling. One answer first, then what it rests on
   // =====================================================================
-  // Before a test is run its date is only a plan, so show the week
-  function testWeek(d) { var w = data.weeks.filter(function (x) { return d >= x.start && diff(d, x.start) < 7; })[0]; return w ? "uge " + w.n : dm(d); }
   var LIGHT = { green: ["Grønt lys", "--green"], yellow: ["Gult lys", "--yellow"], red: ["Rødt lys", "--red"] };
   function renderProgress() {
     var v = $("viewProgress"); v.textContent = ""; if (notReady(v)) return;
     var list = runs(), target = data.goal && data.goal.target ? data.goal.target.replace(/^(mål\s*)?(under\s*)?/i, "") : "";
     var ans = TM.onTrack({ goal: data.goal, tests: data.tests, today: today(), weeks: (data.weeks || []).map(function (w) { return { km: w.km, doneKm: weekKm(list, w.start), end: plus(w.start, 7) }; }) }), a = el("div", { class: "card" });
-    a.appendChild(el("p", { class: "dim" }, target ? "Er jeg på vej mod " + target + "?" : "Er jeg på vej mod målet?")); a.appendChild(el("div", { class: "name", style: "font-size:40px;margin-top:6px" }, ans.title));
+    a.appendChild(el("p", { class: "dim" }, target ? "Er jeg på vej mod " + target + "?" : "Er jeg på vej mod målet?")); a.appendChild(el("div", { class: "big1", style: "font-size:32px;margin-top:4px" }, ans.title));
     if (ans.points.length) { var ul = el("ul", { class: "pts num" }); ans.points.forEach(function (x) { var i = el("li"); i.appendChild(el("span", {}, x.text)); i.appendChild(el("span", { class: "src" }, x.src)); ul.appendChild(i); }); a.appendChild(ul); }
     v.appendChild(a);
-
-    v.appendChild(el("h2", {}, "Test"));
-    if (!data.tests.length) v.appendChild(el("p", { class: "dim", style: "margin:0 4px" }, "Ingen test lagt ind endnu."));
-    data.tests.forEach(function (x) {
-      var c = el("div", { class: "card k-race" }), h = el("div", { class: "row between" }); h.appendChild(el("b", {}, x.name)); h.appendChild(el("span", { class: "tag num" + (x.result ? " do" : " dim") }, x.result ? x.result + (x.passed === true ? " ✓" : "") : testWeek(x.date))); c.appendChild(h);
-      c.appendChild(el("p", { class: "dim small num", style: "margin-top:2px" }, "Mål " + x.target));
-      [[x.ifMet, "Ja: ", true], [x.ifMissed, "Nej: ", false]].forEach(function (y) { if (y[0] && (x.passed == null || x.passed === y[2])) { var p = el("p", { class: "small num", style: "margin-top:10px" }); p.appendChild(el("b", {}, y[1])); p.appendChild(document.createTextNode(TM.addPace(y[0]))); c.appendChild(p); } });
-      v.appendChild(c);
-    });
 
     v.appendChild(el("h2", {}, "Ugens lys")); var r = data.review, c = el("div", { class: "card" });
     if (r && LIGHT[r.light]) {
       var h = el("div", { class: "light" }), i = el("i"), hh = el("div"); i.style.setProperty("--c", "var(" + LIGHT[r.light][1] + ")"); h.appendChild(i); hh.appendChild(el("h3", {}, LIGHT[r.light][0])); hh.appendChild(el("p", { class: "small dim num" }, "Efter ugen " + dm(r.week) + " – " + dm(plus(r.week, 6)))); h.appendChild(hh); c.appendChild(h);
-      c.appendChild(el("p", { style: "margin-top:14px" }, TM.addPace(r.headline)));
-      if (r.points && r.points.length) { var u = el("ul", { class: "pts" }); r.points.forEach(function (x) { u.appendChild(el("li", {}, TM.addPace(x))); }); c.appendChild(u); }
-      if (r.recommendation) { c.appendChild(el("p", { style: "margin-top:14px;font-weight:650" }, "Anbefaling")); c.appendChild(el("p", {}, TM.addPace(r.recommendation))); }
+      c.appendChild(el("p", { style: "margin-top:14px" }, words(r.headline)));
+      if (r.points && r.points.length) { var u = el("ul", { class: "pts" }); r.points.forEach(function (x) { u.appendChild(el("li", {}, words(x))); }); c.appendChild(u); }
+      if (r.recommendation) { c.appendChild(el("p", { style: "margin-top:14px;font-weight:650" }, "Anbefaling")); c.appendChild(el("p", {}, words(r.recommendation))); }
       c.appendChild(el("p", { class: "small dim", style: "margin-top:14px" }, "Lyset er vejledende. Planen ændres kun, når du siger ja."));
     } else c.appendChild(el("p", { class: "dim" }, "Efter søndagens gennemgang står der grønt, gult eller rødt lys til næste uge her."));
     v.appendChild(c);
 
     v.appendChild(el("h2", {}, "Rolig andel")); v.appendChild(mixCard(list.filter(function (x) { return x.zones && x.date > plus(today(), -28); })));
     v.appendChild(el("h2", {}, "Puls ved " + TM.both(10))); v.appendChild(hrCard(data.hrChecks || []));
-    v.appendChild(el("h2", {}, "Båndets skift")); v.appendChild(beltCard());
   }
   // What the belt's changes cost, from every measured change so far
   function rampSamples() {
@@ -1443,22 +1658,10 @@ var TM = (function () {
     return own.length >= 5 || !(data && data.ramps) ? own : data.ramps;
   }
   function beltModel() { return TM.rampModel(rampSamples()); }
-  function beltCard() {
-    var c = el("div", { class: "card" }), m = beltModel(), n = rampSamples().length;
-    if (!m) { c.appendChild(el("p", { class: "dim" }, "Appen måler, hvor længe båndet er om at skifte fart og hældning. " + (n ? n + " af 5 målinger er på plads." : "Efter 5 skift står svaret her."))); }
-    else {
-      var up = TM.rampSecs(m, 4.5, 6), down = TM.rampSecs(m, -4.5, -6);
-      c.appendChild(nums([[up + " s", "op"], [down + " s", "ned"], [String(m.n), "målte skift"]]));
-      c.appendChild(el("p", { class: "small dim num", style: "margin-top:12px" }, "Fra " + TM.both(6) + " og 1 % til " + TM.both(10.5) + " og 7 %. Beregnet ud fra medianen af dine målinger."));
-      if (m.iUp && 6 * m.iUp > 30) c.appendChild(el("p", { class: "small", style: "margin-top:10px" }, "Hældningen tager over 30 sekunder. Prøv at blive på bakkens hældning i pausen og gå i " + TM.both(4.5) + "."));
-    }
-    var b = el("button", { class: "wide", style: "margin-top:16px" }, "Mål båndet igen"); if (!m) b.textContent = "Mål båndet nu"; b.onclick = startCalibration; c.appendChild(b); return c;
-  }
-
   function mix(z) { // seconds in easy, moderate, hard
     var t = z[0] + z[1] + z[2], w = el("div"), m = el("div", { class: "mix" }), l = el("div", { class: "legend num" });
-    [["easy", "Rolig"], ["long", "Moderat"], ["quality", "Hård"]].forEach(function (k, i) {
-      if (!z[i]) return; var c = i === 1 ? "var(--yellow)" : "var(--" + k[0] + ")", b = el("i"), s = el("span"), q = el("i"); b.style.flex = z[i] + " 0 0"; b.style.background = q.style.background = c; m.appendChild(b); s.appendChild(q); s.appendChild(document.createTextNode(k[1] + " " + Math.round(100 * z[i] / t) + " %")); l.appendChild(s); });
+    [["easy", "Rolig"], ["tempo", "Moderat"], ["interval", "Hård"]].forEach(function (k, i) {
+      if (!z[i]) return; var b = el("i", { class: "k-" + k[0] }), s = el("span"), q = el("i", { class: "k-" + k[0] }); b.style.flex = z[i] + " 0 0"; m.appendChild(b); s.appendChild(q); s.appendChild(document.createTextNode(k[1] + " " + Math.round(100 * z[i] / t) + " %")); l.appendChild(s); });
     w.appendChild(m); w.appendChild(l); return w;
   }
   function mixCard(rs) {
@@ -1484,7 +1687,6 @@ var TM = (function () {
     }
     return c;
   }
-  function svg(tag, a, text) { var e = document.createElementNS("http://www.w3.org/2000/svg", tag); Object.keys(a).forEach(function (k) { e.setAttribute(k, a[k]); }); if (text != null) e.textContent = text; return e; }
   function hrChart(pts, pick) {
     var W = 330, H = 170, L = 30, R = 12, T = 12, B = 24, hr = pts.map(function (p) { return p.hr; });
     var lo = Math.floor((Math.min.apply(null, hr) - 3) / 5) * 5, hi = Math.ceil((Math.max.apply(null, hr) + 3) / 5) * 5, d0 = pts[0].date, span = Math.max(1, diff(pts[pts.length - 1].date, d0));
@@ -1510,22 +1712,21 @@ var TM = (function () {
   var RPE = ["", "Meget let", "Meget let", "Let", "Let", "Moderat", "Moderat", "Hårdt", "Hårdt", "Meget hårdt", "Alt, hvad du har"];
   var SPOTS = ["Fod", "Akillessene", "Læg", "Skinneben", "Knæ", "Lår", "Hofte", "Ryg"];
 
-  function openRun(r, just) {
-    var v = $("viewNote"); v.textContent = ""; r = r.kind ? r : Object.assign({ kind: TM.kind(r.name, { min: r.min, hr: r.hr, maxHr: prof().maxHr }) }, r); show("viewNote", just ? "Godt løbet" : "Dit løb");
+  function openRun(r, just) { r = r.look ? r : typed(r); open(function () { runPage(r, just); }); }
+  function runPage(r, just) {
+    var v = $("viewNote"); v.textContent = ""; v.className = "k-" + r.look; show("viewNote", just ? "Godt løbet" : TM.shortName(r.name));
     var f = Object.assign({ rpe: r.watchRpe, legs: null, pain: null, painWhere: "", text: "" }, r.note || {});
+    if (!r.note) f.text = r.workoutIds.concat((data && data.workouts || []).filter(function (w) { return w.doneBy === r.key; }).map(function (w) { return w.id; })).map(function (id) { return ownNote("w" + id); }).filter(Boolean)[0] || "";
+    v.appendChild(topBox({ look: r.look, date: dayLabel(r.date) + (r.indoor ? " · løbebånd" : " · ude"), title: just ? "Godt løbet" : TM.shortName(r.name), km: kmText(r.km || 0), clock: dur(r.min) })); lit(r.look);
+    var c = el("div", { class: "post" }), map = el("div"), inn = el("div", { class: "in" }), g = el("div", { class: "grid3 num" }), sp = speedOf(r); if (!r.indoor && !just) map.appendChild(mapEl(null, 230)); c.appendChild(map); c.appendChild(inn);
+    [[TM.fmtKm(r.km), "km"], sp ? [TM.fmtKmh(sp), "km/t"] : null, sp ? [TM.paceOf(TM.round1(sp)), "min/km"] : null, r.hr ? [String(Math.round(r.hr)), "puls, snit"] : null, r.maxHr ? [String(Math.round(r.maxHr)), "puls, højest"] : null, r.elev ? [String(r.elev), "højdemeter"] : null]
+      .filter(Boolean).forEach(function (x) { var d = el("div"); d.appendChild(el("b", {}, x[0])); d.appendChild(el("span", {}, x[1])); g.appendChild(d); }); if (g.children.length === 4) g.style.gridTemplateColumns = "repeat(4, 1fr)"; inn.appendChild(g);
+    if (r.zones) inn.appendChild(mix(r.zones)); v.appendChild(c);
     if (just) {
-      var h = el("div", { class: "hero k-" + r.kind }); h.appendChild(kindTag(r.kind, TM.shortName(r.name))); h.appendChild(el("div", { class: "huge num", style: "margin-top:14px;font-size:68px" }, TM.fmtKm(r.km))).appendChild(el("small", {}, "km"));
-      h.appendChild(nums([durPair(r.min), speedPair(r), r.hr ? [String(r.hr), "puls"] : null])); v.appendChild(h);
-      v.appendChild(el("p", { class: "small dim", style: "margin:12px 4px" }, "Når uret spørger, så kalibrér til " + (just.meters / 1000).toFixed(2).replace(".", ",") + " km og gem."));
-      var rt = rampTable(just.steps); if (rt) { v.appendChild(el("h2", {}, "Tid på fuld fart")); v.appendChild(rt); v.appendChild(el("h2", {}, "Hvordan gik det?")); }
-    } else {
-      var c = el("div", { class: "post k-" + r.kind, style: "margin-bottom:12px" }), map = el("div"), inn = el("div", { class: "in" }); if (!r.indoor) map.appendChild(mapEl(null, 230)); c.appendChild(map); c.appendChild(inn);
-      var top = el("div", { class: "row between" }); top.appendChild(kindTag(r.kind)); top.appendChild(el("span", { class: "small dim" }, dayLabel(r.date) + (r.indoor ? " · løbebånd" : " · ude"))); inn.appendChild(top);
-      inn.appendChild(el("h3", { style: "font-size:24px" }, TM.shortName(r.name)));
-      var g = el("div", { class: "grid3 num" }); [[TM.fmtKm(r.km), "km"], speedPair(r), durPair(r.min), [r.hr ? String(Math.round(r.hr)) : "–", "puls, snit"], r.maxHr ? [String(Math.round(r.maxHr)), "puls, højest"] : null, r.elev ? [String(r.elev), "højdemeter"] : null]
-        .filter(Boolean).forEach(function (x) { var d = el("div"); d.appendChild(el("b", {}, x[0])); d.appendChild(el("span", {}, x[1])); g.appendChild(d); }); inn.appendChild(g);
-      if (r.zones) inn.appendChild(mix(r.zones)); v.appendChild(c);
+      v.appendChild(el("p", { class: "small dim", style: "margin:12px 4px 0" }, "Når uret spørger, så kalibrér til " + (just.meters / 1000).toFixed(2).replace(".", ",") + " km og gem."));
+      var rt = rampTable(just.steps); if (rt) { v.appendChild(el("h2", {}, "Tid på fuld fart")); v.appendChild(rt); }
     }
+    v.appendChild(el("h2", {}, "Hvordan gik det?"));
 
     var q = el("div", { class: "card" });
     function ask(title) { var d = el("div", { class: "q" }); d.appendChild(el("div", {}, title)); q.appendChild(d); return d; }
@@ -1556,10 +1757,10 @@ var TM = (function () {
     }
     pain();
     var t = ask("Noter"), ta = el("textarea", { "aria-label": "Noter", maxlength: "2000", placeholder: "For let, for hårdt, sko, vejr, søvn …" }); ta.value = f.text; ta.oninput = function () { f.text = this.value; }; t.appendChild(ta);
-    var extra = el("div", { class: "k-" + r.kind }); if (r.note) { q.style.marginTop = "28px"; v.appendChild(extra); }
+    var extra = el("div");
     v.appendChild(q);
     var save = el("button", { class: "primary wide", style: "margin-top:14px" }, "Gem"); v.appendChild(save);
-    if (!just) { if (!r.note) v.appendChild(extra); detail(r).then(function (d) {
+    if (!just) { v.appendChild(extra); detail(r).then(function (d) {
       map.textContent = ""; if (d.route.length > 1) map.appendChild(mapEl(d.route, 230)); runCharts(extra, d, r);
     }).catch(function () { map.textContent = ""; extra.appendChild(el("p", { class: "small dim", style: "margin:16px 4px" }, "Rute og splits kunne ikke hentes lige nu.")); }); }
     if (just) { var later = el("button", { class: "link wide" }, "Senere"); later.onclick = function () { home(); }; v.appendChild(later); }
@@ -1568,7 +1769,7 @@ var TM = (function () {
         rpe: f.rpe, legs: f.legs, pain: f.pain, painWhere: f.pain === "mild" || f.pain === "clear" ? f.painWhere : "", text: f.text.trim(), updatedAt: new Date().toISOString() };
       if (!hasContent(n) && !r.note) { say("Vælg mindst ét svar, eller skriv en note."); return; }
       var all = store.get("notes." + activeId, {}); all[r.key] = n; store.set("notes." + activeId, trim(all, online() ? 60 : 400));
-      home();
+      if (just) home(); else back();
       if (!online()) { say("Noten er gemt på telefonen."); return; }
       enqueue("notes", n.id, n);
       flush().then(function (ok) { say(ok ? "Noten er gemt, og din coach kan læse den." : "Noten ligger på telefonen og bliver sendt, når der er forbindelse."); });
@@ -1580,7 +1781,7 @@ var TM = (function () {
       : r.indoor ? [] : d.splits.map(function (x) { return { n: x.m >= 950 ? String(x.km) : (x.m / 1000).toFixed(1).replace(".", ","), secs: x.secs * 1000 / x.m, val: TM.fmtKmh(3600 / (x.secs * 1000 / x.m)) + " (" + TM.paceOf(3600 / (x.secs * 1000 / x.m)) + ")", hr: x.hr }; });
     rows = rows.filter(function (x) { return x.secs > 0; });
     if (rows.length > 1) {
-      box.appendChild(el("h2", {}, d.steps.length ? "Trin på båndet" : "Tempo pr. km")); var c = el("div", { class: "card" }), g = el("div", { class: "splits num" }), h = el("div", { class: "h" }), fast = Math.max.apply(null, rows.map(function (x) { return 1 / x.secs; })), slow = Math.min.apply(null, rows.map(function (x) { return 1 / x.secs; }));
+      box.appendChild(el("h2", {}, d.steps.length ? "Trin på båndet" : "Fart pr. km")); var c = el("div", { class: "card" }), g = el("div", { class: "splits num" }), h = el("div", { class: "h" }), fast = Math.max.apply(null, rows.map(function (x) { return 1 / x.secs; })), slow = Math.min.apply(null, rows.map(function (x) { return 1 / x.secs; }));
       [d.steps.length ? "Trin" : "Km", "km/t (min/km)", "", "Puls"].forEach(function (x, i) { h.appendChild(el(i === 3 ? "em" : "span", {}, x)); }); g.appendChild(h);
       rows.forEach(function (x) { var e = el("div"), u = el("u"); u.style.width = 30 + 70 * (fast > slow ? (1 / x.secs - slow) / (fast - slow) : 1) + "%"; e.appendChild(el("span", { class: "dim" }, x.n)); e.appendChild(el("span", { style: "font-weight:650" }, x.val)); e.appendChild(u); e.appendChild(el("em", { class: "dim" }, x.hr ? String(x.hr) : "–")); g.appendChild(e); });
       c.appendChild(g); box.appendChild(c);
@@ -1603,27 +1804,31 @@ var TM = (function () {
   // =====================================================================
   // Navigation
   // =====================================================================
-  var VIEWS = { viewToday: "I dag", viewPlan: "Plan", viewRuns: "Løb", viewProgress: "Udvikling", viewNote: "Dit løb", viewOwn: "Eget pas", viewPreview: "Dit pas", viewRun: "", viewSettings: "Profil" };
+  var VIEWS = { viewToday: "I dag", viewPlan: "Plan", viewRuns: "Løb", viewProgress: "Udvikling", viewWeek: "Planoversigt", viewSeason: "Planoversigt", viewNote: "Dit løb", viewOwn: "Eget pas", viewPreview: "Dit pas", viewRun: "", viewSettings: "Profil" };
   var TABS = { viewToday: renderToday, viewPlan: renderPlan, viewRuns: renderRuns, viewProgress: renderProgress };
-  var view = "viewToday", tab = "viewToday", backTo = null;
+  // page: draws the open sub page (null on a tab). trail: where Back goes, newest last
+  var view = "viewToday", tab = "viewToday", page = null, trail = [], weekShown = "";
   function show(next, title) {
-    var isTab = !!TABS[next];
-    // back from the preview of an own workout returns to the editor
-    backTo = next === "viewPreview" && view === "viewOwn" ? "viewOwn" : next === "viewPreview" && view === "viewPreview" ? backTo : null;
-    view = next; if (isTab) { if (next !== tab) planSel = null; tab = next; TABS[next](); }
+    var isTab = !!TABS[next], cl = document.body.classList;
+    Array.prototype.slice.call(cl).forEach(function (c) { if (/^k-/.test(c)) cl.remove(c); }); cl.remove("lit", "down");
+    $("title").textContent = title != null ? title : VIEWS[next]; $("title").classList.remove("hidden"); $("btnWeek").classList.add("hidden"); $("backText").textContent = trail.length && next === "viewPreview" ? trail[trail.length - 1].name : "";
+    view = next; if (isTab) { if (next !== tab) { planTab = "pas"; oldWeeks = stripOpen = false; } tab = next; page = null; trail = []; TABS[next](); }
     Object.keys(VIEWS).forEach(function (v) { $(v).classList.toggle("hidden", v !== next); });
-    $("title").textContent = title != null ? title : VIEWS[next];
     $("tabs").classList.toggle("hidden", !isTab || prof().source !== "intervals");
     $("btnBack").classList.toggle("hidden", isTab || next === "viewRun");
     $("btnSettings").classList.toggle("hidden", !isTab);
-    document.body.classList.toggle("full", !isTab); document.body.classList.toggle("running", next === "viewRun"); if (next !== "viewRun") document.body.classList.remove("k-easy", "k-quality", "waiting");
+    cl.toggle("full", !isTab); cl.toggle("running", next === "viewRun"); if (next !== "viewRun") cl.remove("easy", "hard", "waiting"); document.body.setAttribute("data-view", next);
     Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"), function (b) { if (b.getAttribute("data-tab") === next) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-    $("btnSettings").textContent = prof().name.split(/\s+/).map(function (w) { return w.charAt(0); }).join("").slice(0, 2).toUpperCase();
+    $("btnSettings").textContent = prof().name.split(/\s+/).map(function (w) { return w.charAt(0); }).join("").slice(0, 1).toUpperCase();
     window.scrollTo(0, 0);
   }
+  function open(draw) { trail.push({ page: page, tab: tab, y: window.scrollY, name: TABS[view] ? VIEWS[view] : view === "viewWeek" ? weekShown : "" }); page = draw; draw(); window.scrollTo(0, 0); }
+  function back() { var t = trail.pop(); if (!t) { home(); return; } page = t.page; if (page) page(); else show(t.tab); window.scrollTo(0, t.y); }
   function home() { show(tab); }
-  function refreshView() { if (TABS[view]) TABS[view](); }
-  $("btnBack").onclick = function () { if (backTo) show(backTo); else home(); };
+  function refreshView() { if (TABS[view]) { var y = window.scrollY; show(view); window.scrollTo(0, y); } else if (page && (view === "viewWeek" || view === "viewSeason")) { var z = window.scrollY; page(); window.scrollTo(0, z); } }
+  $("btnBack").onclick = back; $("btnOwn").onclick = openOwn;
+  // the coloured heading scrolls away; then the top bar takes over its colour and title
+  window.addEventListener("scroll", function () { if (document.body.classList.contains("lit")) document.body.classList.toggle("down", window.scrollY > 90); }, { passive: true });
   Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"), function (b) { b.onclick = function () { show(b.getAttribute("data-tab")); if (Date.now() - loadedAt > 300000) load(); }; });
 
   // =====================================================================
@@ -1651,65 +1856,107 @@ var TM = (function () {
   $("btnUseManual").onclick = function () {
     var steps = TM.parseText($("manualText").value, prof());
     if (!steps.length) { say("Fandt ingen trin. Hver linje skal have en tid (fx 10m eller 45s) eller distance (fx 1km)."); return; }
-    preview({ name: "Eget pas", steps: steps });
+    openPreview({ name: TM.blocks(steps).some(function (b) { return b.n > 1; }) ? "Egne intervaller" : "Eget pas", steps: steps });
   };
 
   // =====================================================================
-  // Preview (editable)
+  // The page of one session: what, why, the steps as cards, the coach's words and own notes
   // =====================================================================
   var plan = null;
   function pctText(x) { return String(x).replace(".", ",") + "\u00a0%"; }
+  function openPreview(p) { open(function () { preview(p); }); }
+  function ownNote(k) { return store.get("wnotes." + activeId, {})[k] || ""; }
+
+  // Coloured heading shared by a planned session and a finished run
+  function topBox(o) { // { look, date, title, km, clock }
+    var t = el("div", { class: "top k-" + o.look }); t.appendChild(lines()); t.appendChild(el("div", { class: "d num" }, o.date)); t.appendChild(el("div", { class: "n" }, o.title));
+    var k = el("div", { class: "k num" }); k.appendChild(el("b", {}, TYPE[o.look])); if (o.km) k.appendChild(document.createTextNode(" · " + o.km)); t.appendChild(k);
+    var c = el("div", { class: "clock num" }); c.appendChild(icon("clock")); c.appendChild(el("span", {}, o.clock)); t.appendChild(c); return t;
+  }
+  function lit(look) { document.body.className = document.body.className.replace(/\bk-\w+/g, ""); document.body.classList.add("lit", "k-" + look); }
+
   function preview(p) {
-    plan = p;
-    $("pvHero").textContent = ""; $("pvHero").appendChild(hero(p, p.steps, p.date ? dayLabel(p.date) : "Eget pas"));
-    var w = $("pvWhy"); w.textContent = ""; w.classList.toggle("hidden", !p.why && !(p.how && p.how.length));
-    if (p.why) { w.appendChild(el("b", {}, "Hvorfor")); w.appendChild(el("p", { style: "margin-top:4px" }, TM.addPace(p.why))); }
-    if (p.how && p.how.length) { var ol = el("ol", { class: "how num" }); w.appendChild(el("b", { style: "display:block;margin:" + (p.why ? 20 : 0) + "px 0 12px" }, "Sådan gør du")); p.how.forEach(function (h) { ol.appendChild(el("li", {}, TM.addPace(h))); }); w.appendChild(ol); }
-    if (p.tip) w.appendChild(el("p", { class: "dim small num", style: "margin-top:14px" }, TM.addPace(p.tip)));
+    plan = p; var v = $("pvBody"), st = p.steps, tot = TM.totals(st), k = p.look || (p.look = TM.look(p.name, TM.kind(p.name, { min: tot.secs / 60 }))), add = p.wait === false || !st.length ? 0 : TM.rampTotal(st, beltModel()), out = store.get("surface", "belt") === "out"; v.textContent = ""; v.className = "k-" + k;
+    // a session from the plan keeps the plan's numbers until a speed is changed
+    var own = st.length && (p.id || p.edited || !p.min), mins = own ? Math.round((tot.secs + add) / 60) : p.min, km = own ? tot.m / 1000 : p.km;
+    v.appendChild(topBox({ look: k, date: p.date && !(p.day && p.day.length > 3) ? dayLabel(p.date) : p.day || "Eget pas", title: p.title || p.name, km: km ? kmText(km) : "", clock: mins ? dur(mins) : "Tid aftales" }));
+    if (p.why) { var br = el("div", { class: "brief" }), av = el("span", { class: "av" }), bt = el("div", { class: "grow num" }); av.appendChild(icon("note")); br.appendChild(av); bt.appendChild(el("b", {}, "Hvorfor dette pas")); bt.appendChild(el("p", {}, words(p.why))); br.appendChild(bt); v.appendChild(br); }
 
-    var box = $("pvRows"), hard = TM.shape(p.steps), k = TM.kind(p.name, { min: TM.totals(p.steps).secs / 60 }); box.textContent = ""; box.className = "card k-" + k;
-    TM.blocks(p.steps).forEach(function (b) {
-      var d = el("div", { class: "blk" }); if (b.n > 1) d.appendChild(el("div", { class: "x num" }, b.n + " gange"));
-      b.steps.forEach(function (st, j) {
-        var r = el("div", { class: "st num" + (hard[b.idx[j][0]].hard ? "" : " soft") }); r.appendChild(el("i"));
-        r.appendChild(el("span", { class: "l" }, st.label)); r.appendChild(el("span", { class: "l" }, TM.fmtLen(st)));
-        var e = el("div", { class: "edit" });
-        ["speed", "incline"].forEach(function (key) {
-          var inp = el("input", { type: "text", inputmode: "decimal", "aria-label": st.label + (key === "speed" ? ", km/t" : ", hældning i procent"), value: String(st[key]).replace(".", ",") });
-          inp.onchange = function () {
-            var v = parseFloat(this.value.replace(",", "."));
-            if (isNaN(v)) { this.value = String(st[key]).replace(".", ","); return; }
-            v = key === "speed" ? clampSpeed(v) : clampIncline(v);
-            b.idx[j].forEach(function (i) { plan.steps[i][key] = v; }); // the same change to every repeat of this step
-            preview(plan);
-          };
-          e.appendChild(inp); e.appendChild(el("span", { class: "small" }, key === "speed" ? "km/t (" + TM.paceOf(st.speed) + "/km)" : "%"));
-        });
-        r.appendChild(e);
-        var why = [st.hint, st.src === "puls" ? "fart fra pulszone" : st.src === "standard" ? "standardfart" : ""].filter(Boolean).join(" · ");
-        if (why) { r.appendChild(el("span", { class: "small dim", style: "grid-column:2/4" }, why)); r.firstChild.style.gridRow = "span 3"; }
-        d.appendChild(r);
-      });
-      box.appendChild(d);
-    });
+    var acts = el("div", { class: "acts" });
+    function act(ic, label, fn, on) { var b = btn("", fn), i = el("i"); i.appendChild(icon(ic)); b.appendChild(i); b.appendChild(el("span", {}, label)); if (on != null) b.setAttribute("aria-pressed", String(on)); acts.appendChild(b); }
+    if (st.length) act("tune", "Tilpas fart", function () { p.edit = !p.edit; preview(p); }, !!p.edit);
+    if (p.how && p.how.length) act("list", "Sådan gør du", function () { $("pvHow").scrollIntoView({ block: "center" }); });
+    if (p.week) act("week", "Se ugen", function () { openWeek(p.week.start); });
+    act("note", "Dine noter", function () { p.noteOpen = true; preview(p); $("pvNote").focus(); }); v.appendChild(acts);
 
-    // when does the clock of a hard step start?
-    var q = $("pvBelt"), waits = TM.waits(p.steps).some(Boolean), m = beltModel(), add = TM.rampTotal(p.steps, m); q.textContent = ""; q.classList.toggle("hidden", !waits);
-    if (waits) {
-      q.appendChild(el("b", {}, "Hvornår tæller et hårdt trin?"));
-      var seg = el("div", { class: "seg", style: "margin:12px 0" });
-      [[true, "Når farten er nået"], [false, "Med det samme"]].forEach(function (o) { var b = el("button", { "aria-pressed": String((p.wait !== false) === o[0]) }, o[1]); b.onclick = function () { p.wait = o[0]; preview(p); }; seg.appendChild(b); });
-      q.appendChild(seg);
-      q.appendChild(el("p", { class: "small dim num" }, p.wait === false ? (p.date ? "Din coach har allerede lagt tid til båndets skift. " : "") + "Uret går, mens båndet kører op. Appen måler stadig hvert skift." : "Uret venter, til fart og hældning er nået" + (add ? ". Det lægger ca. " + (add >= 90 ? Math.round(add / 60) + " min" : add + " s") + " til passet." : ", dog højst " + TM.RAMP.giveUp + " sekunder.")));
+    var dh = el("div", { class: "desc" }); dh.appendChild(el("h2", {}, "Beskrivelse"));
+    if (st.length) { var tg = el("div", { class: "tog", role: "group", "aria-label": "Vis passet til" }); [["belt", "BÅND"], ["out", "UDE"]].forEach(function (o) { var b = btn("", function () { store.set("surface", o[0]); preview(p); }); b.textContent = o[1]; b.setAttribute("aria-pressed", String((o[0] === "out") === out)); tg.appendChild(b); }); dh.appendChild(tg); } v.appendChild(dh);
+    if (!st.length) { var sc = el("div", { class: "sec" }), sb = el("div", { class: "bar" }, "Selve passet"), sr = el("p", { class: "num", style: "padding:14px 16px 16px" }, words(p.text)); sc.appendChild(sb); sc.appendChild(sr); v.appendChild(sc); }
+    TM.sections(st).forEach(function (s) { v.appendChild(stepCard(p, s, k, out)); });
+    if (p.edit) v.appendChild(el("p", { class: "small dim", style: "margin:12px 4px 0" }, "Ret et tal, og tryk på start. Det gælder kun dette pas."));
+    if (st.some(function (x) { return x.about; })) v.appendChild(el("p", { class: "small dim", style: "margin:12px 4px 0" }, "Opvarmning og nedløb er beregnet ud fra passets tid. Din coach lægger det præcise pas i kalenderen, før ugen starter."));
+    if (p.edit) beltChoice(v, p, add);
+
+    if (p.how && p.how.length || p.tip) {
+      v.appendChild(el("div", { class: "hr" })); v.appendChild(coachHead("Din coach", "Sådan gør du"));
+      var ol = el("ol", { class: "how num", id: "pvHow" }); (p.how || []).forEach(function (h) { ol.appendChild(el("li", {}, words(h))); }); v.appendChild(ol);
+      if (p.tip) v.appendChild(el("p", { class: "num", style: "margin-top:16px" }, words(p.tip)));
     }
-    renderConn(); if (view !== "viewPreview") show("viewPreview");
+    // own notes before the run; they are filled in for you when you note how the run went
+    var key = p.key || "own", text = ownNote(key), f = btn("fold", function () { p.noteOpen = !(p.noteOpen || ownNote(key)); preview(p); }); f.appendChild(el("span", {}, "Noter til passet")); f.appendChild(icon("plus")); v.appendChild(f);
+    if (p.noteOpen || text) { var ta = el("textarea", { id: "pvNote", maxlength: "2000", "aria-label": "Noter til passet", placeholder: "Sko, tøj, energi, noget du vil huske …", style: "margin-top:14px" }); ta.value = text; ta.oninput = function () { var all = store.get("wnotes." + activeId, {}); if (this.value.trim()) all[key] = this.value; else delete all[key]; store.set("wnotes." + activeId, all); }; v.appendChild(ta); }
+
+    $("pvDock").classList.toggle("hidden", !st.length); renderConn(); if (view !== "viewPreview") show("viewPreview", p.title || p.name); lit(k);
+  }
+  function stepCard(p, s, k, out) {
+    var c = el("div", { class: "sec" + (s.type === "main" || s.type === "repeat" ? "" : " k-grey") }), b = el("div", { class: "bar num" }), nos = s.rows.map(function (r) { return r.no; });
+    if (s.type === "repeat") b.appendChild(icon("repeat", "s"));
+    b.appendChild(document.createTextNode({ warm: "Opvarmning", cool: "Nedløb", rest: "Pause", repeat: "Gentag " + s.n + " gange", main: "Selve passet" + (nos.length > 1 ? " (" + nos[0] + "–" + nos[nos.length - 1] + ")" : "") }[s.type])); c.appendChild(b);
+    s.rows.forEach(function (r) {
+      var w = el("div", { class: "rw num" }), ls = el("div"); w.appendChild(el("div", { class: "no" }, String(r.no)));
+      r.steps.forEach(function (st, j) {
+        var l = el("div", { class: "ln" }), a = el("div"), rest = TM.isRest(st), t = el("div"), both = TM.both(st.speed), pace = TM.paceOf(st.speed) + "/km", kmt = both.split(" (")[0];
+        t.appendChild(document.createTextNode("")); t.appendChild(el("b", {}, (st.about ? "ca. " : "") + TM.lenText(st))); t.appendChild(document.createTextNode(" i ")); t.appendChild(el("b", { class: "nw" }, out ? pace : kmt)); t.appendChild(el("span", { class: "nw" }, " (" + (out ? kmt : pace) + ")")); a.appendChild(t);
+        var bare = s.type === "warm" || s.type === "cool" || s.type === "rest" ? "" : cap(st.label);
+        a.appendChild(parts(el("div", { class: "w" }), [bare, out ? st.incline >= 3 ? "op ad bakke, ca. " + pctText(st.incline) : "" : pctText(st.incline) + " hældning", st.hint, st.src === "puls" ? "fart fra pulszone" : st.src === "standard" ? "standardfart" : ""])); l.appendChild(a);
+        var d = el("span", { class: "do2" + (rest ? " r" : "") }); if (!rest) d.appendChild(icon("run")); d.appendChild(document.createTextNode(rest ? "PAUSE" : "LØB")); l.appendChild(d);
+        if (p.edit) {
+          var e = el("div", { class: "edit" });
+          ["speed", "incline"].forEach(function (key) {
+            var inp = el("input", { type: "text", inputmode: "decimal", "aria-label": st.label + (key === "speed" ? ", km/t" : ", hældning i procent"), value: String(st[key]).replace(".", ",") });
+            inp.onchange = function () {
+              var v = parseFloat(this.value.replace(",", "."));
+              if (isNaN(v)) { this.value = String(st[key]).replace(".", ","); return; }
+              v = key === "speed" ? clampSpeed(v) : clampIncline(v);
+              r.idx[j].forEach(function (i) { p.steps[i][key] = v; }); p.edited = true; // the same change to every repeat of this step
+              preview(p);
+            };
+            e.appendChild(inp); e.appendChild(el("span", { class: "small" }, key === "speed" ? "km/t" : "%"));
+          });
+          l.appendChild(e);
+        }
+        ls.appendChild(l);
+      });
+      w.appendChild(ls); c.appendChild(w);
+    });
+    return c;
+  }
+  // When does the clock of a hard step start?
+  function beltChoice(v, p, add) {
+    if (!TM.waits(p.steps).some(Boolean)) return;
+    var q = el("div", { class: "card", style: "margin-top:14px" }); q.appendChild(el("b", {}, "Hvornår tæller et hårdt trin?"));
+    var seg = el("div", { class: "seg", style: "margin:12px 0" });
+    [[true, "Når farten er nået"], [false, "Med det samme"]].forEach(function (o) { var b = el("button", { "aria-pressed": String((p.wait !== false) === o[0]) }, o[1]); b.onclick = function () { p.wait = o[0]; preview(p); }; seg.appendChild(b); });
+    q.appendChild(seg);
+    q.appendChild(el("p", { class: "small dim num" }, p.wait === false ? (p.id ? "Din coach har allerede lagt tid til båndets skift. " : "") + "Uret går, mens båndet kører op." : "Uret venter, til båndet har nået fart og hældning, dog højst " + TM.RAMP.giveUp + " sekunder." + (add >= 30 ? " Det lægger ca. " + (add >= 90 ? Math.round(add / 60) + " min" : add + " s") + " til passet." : "")));
+    v.appendChild(q);
   }
 
   // Three changes up and down with nobody on the belt: the first real numbers for how slow the belt is
   $("calText").textContent = "Båndet kører tre gange op til " + TM.both(10.5) + " og 7 % og ned til " + TM.both(6) + " og 1 %. Ingen må stå på det. Det tager cirka 5 minutter.";
   $("btnCalib").onclick = startCalibration;
   function startCalibration() {
-    preview({ name: "Måling af båndet", calibration: true, why: "Appen måler, hvor mange sekunder båndet bruger på at skifte fart og hældning, så hårde trin kan få deres fulde tid.",
+    openPreview({ name: "Måling af båndet", calibration: true, look: "easy", why: "Appen måler, hvor mange sekunder båndet bruger på at skifte fart og hældning, så hårde trin kan få deres fulde tid.",
       how: ["Stå ved siden af båndet. Ingen må stå på det.", "Tryk Start. Båndet kører selv tre gange op og ned.", "Tryk Stop, hvis noget virker forkert."], steps: TM.calibration(), wait: true });
   }
 
@@ -1719,6 +1966,11 @@ var TM = (function () {
   // =====================================================================
   var run = null, ticker = null;
 
+  // The session as a picture: height = effort (speed and incline), width = time
+  function drawShape(st, box) {
+    box.textContent = "";
+    TM.shape(st).forEach(function (b) { var i = el("i", b.hard ? { class: "h" } : {}); i.style.flex = b.w + " 1 0"; i.style.height = Math.round(b.h * 100) + "%"; box.appendChild(i); });
+  }
   function cur() { return run && run.steps[run.idx]; }
   function stepElapsed(now) { return (((run.paused ? run.pauseAt : now) - run.stepStart) - run.pausedInStep) / 1000; }
   function beltAge() { return FTMS.connected && FTMS.lastAt ? (Date.now() - FTMS.lastAt) / 1000 : Infinity; }
@@ -1763,7 +2015,7 @@ var TM = (function () {
       workoutId: plan.id || null, runner: prof().name, log: [], acc: newAcc(),
       ck: { t: 0, sum: 0, n: 0 }, hrCheck: null };
     run.model = beltModel(); startRamp();
-    show("viewRun"); profile(run.steps, $("rShape")); keepAwake();
+    trail = []; page = null; show("viewRun"); drawShape(run.steps, $("rShape")); keepAwake();
     if (FTMS.connected && FTMS.cp) {
       FTMS.start().then(function () { sendTargets(true); });
     } else if (!FTMS.connected) {
@@ -1870,7 +2122,7 @@ var TM = (function () {
     if (run.drawn !== run.idx) { // the current step on the profile; the background says easy or hard
       run.drawn = run.idx; var hard = false;
       Array.prototype.forEach.call($("rShape").children, function (b, i) { b.classList.toggle("cur", i === run.idx); b.classList.toggle("past", i < run.idx); if (i === run.idx) hard = b.classList.contains("h"); });
-      document.body.classList.toggle("k-quality", hard); document.body.classList.toggle("k-easy", !hard);
+      document.body.classList.toggle("hard", hard); document.body.classList.toggle("easy", !hard);
     }
     document.body.classList.toggle("waiting", wait || run.paused);
     $("rLabel").textContent = st.label; $("rStepNo").textContent = st.rep ? st.rep.replace("/", " af ") : "Trin " + (run.idx + 1) + " af " + run.steps.length;
@@ -1880,7 +2132,7 @@ var TM = (function () {
       : !on ? (FTMS.dev ? "Ingen kontakt til båndet. Indstil selv farten" : "Indstil selv fart og hældning")
       : going ? "Kører " + dir + ": " + TM.both(L.speed) + (L.incline != null ? " · " + pctText(TM.round1(L.incline)) : "")
       : run.ramp.wait && run.ramp.how === "timeout" ? "Tæller nu. Båndet nåede ikke helt op"
-      : run.ramp.wait && run.ramp.how === "reached" && run.eff < 8 ? "Nu tæller det. Båndet brugte " + Math.round(run.ramp.ready) + " s"
+      : run.ramp.wait && run.ramp.how === "reached" && run.eff < 8 ? "Nu tæller det"
       : st.hint ? cap(st.hint) : "";
     $("rSpeed").textContent = TM.fmtKmh(t.speed); $("rPace").textContent = TM.paceOf(t.speed) + " min/km"; $("rIncl").textContent = String(t.incline).replace(".", ",");
     $("aSpeed").textContent = live && L.speed != null ? TM.fmtKmh(L.speed) : "–"; $("aPace").textContent = live && L.speed >= 1 ? "(" + TM.paceOf(L.speed) + "/km)" : "";
@@ -1942,7 +2194,7 @@ var TM = (function () {
 
   // ----- what the belt did: time up, time at target, time down for each hard step -----
   function rampTable(log) {
-    var rows = TM.rampRows(log); if (!rows.length) return null;
+    var rows = TM.rampRows(log); if (!rows.length || rows.every(function (r) { return r.how === "reached" && r.up <= 2; })) return null; // a belt that only repeats what it was asked tells nothing
     var s = function (x) { return x == null ? "–" : Math.round(x) + " s"; }, c = el("div", { class: "card" }), t = el("table", { class: "num r" }), h = el("tr");
     ["", "Op", "Effektiv", "Ned", "I alt"].forEach(function (x) { h.appendChild(el("th", {}, x)); }); t.appendChild(h);
     rows.forEach(function (r, i) { var tr = el("tr"); [r.rep ? r.rep.split("/")[0] : String(i + 1), r.how === "timeout" ? "over " + r.up + " s" : r.how === "nodata" ? "–" : s(r.up), TM.fmtTime(r.eff), s(r.down), TM.fmtTime(r.total)].forEach(function (x) { tr.appendChild(el("td", {}, x)); }); t.appendChild(tr); });
@@ -1951,11 +2203,11 @@ var TM = (function () {
     return c;
   }
   function showCalibration(s) {
-    var v = $("viewNote"); v.textContent = ""; show("viewNote", "Målingen");
+    var v = $("viewNote"); v.textContent = ""; v.className = ""; show("viewNote", "Målingen");
     var got = s.steps.filter(function (x) { return x.ramp && x.ramp.how === "reached" && x.waited; }), pick = function (up) { return TM.median(got.filter(function (x) { return (x.targetSpeed > x.ramp.from.speed) === up; }).map(function (x) { return x.ramp.readySecs; })); }, up = pick(true), down = pick(false);
     var c = el("div", { class: "card" });
     if (up == null) c.appendChild(el("p", {}, "Båndet sendte ikke nok data til at måle skiftet. Tjek forbindelsen, og prøv igen."));
-    else { c.appendChild(nums([[Math.round(up) + " s", "op, median"], down != null ? [Math.round(down) + " s", "ned, median"] : null, [String(got.length), "målte skift"]])); c.appendChild(el("p", { class: "dim num", style: "margin-top:14px" }, "Mellem " + TM.both(6) + ", 1 % og " + TM.both(10.5) + ", 7 %. Fra nu af lægger appen tiden til i hårde pas.")); }
+    else { c.appendChild(nums([[Math.round(up) + " s", "Op, median"], down != null ? [Math.round(down) + " s", "Ned, median"] : null, [String(got.length), "Målte skift"]])); c.appendChild(el("p", { class: "dim num", style: "margin-top:14px" }, "Mellem " + TM.both(6) + ", 1 % og " + TM.both(10.5) + ", 7 %. Fra nu af lægger appen tiden til i hårde pas.")); }
     v.appendChild(c); v.appendChild(el("h2", {}, "Hvert skift")); var k = el("div", { class: "card" }), t = el("table", { class: "num r" }), h = el("tr"); ["", "Fart nået", "Hældning nået"].forEach(function (x) { h.appendChild(el("th", {}, x)); }); t.appendChild(h);
     s.steps.filter(function (x) { return x.waited; }).forEach(function (x) { var tr = el("tr"); [x.label + " " + (x.rep || "").split("/")[0], x.ramp.speedSecs == null ? "–" : TM.fmtKmh(x.ramp.speedSecs) + " s", x.ramp.inclineSecs == null ? "–" : TM.fmtKmh(x.ramp.inclineSecs) + " s"].forEach(function (y) { tr.appendChild(el("td", {}, y)); }); t.appendChild(tr); });
     k.appendChild(t); v.appendChild(k); var b = el("button", { class: "primary wide", style: "margin-top:16px" }, "Færdig"); b.onclick = home; v.appendChild(b);
@@ -2013,11 +2265,11 @@ var TM = (function () {
     var box = $("profileChips"); box.textContent = "";
     profiles.forEach(function (p) {
       var b = el("button", { "aria-pressed": String(p.id === activeId) }, p.name);
-      b.onclick = function () { activeId = p.id; store.set("active", activeId); data = null; tab = "viewToday"; load(); renderProfiles(); renderSettings(); };
+      b.onclick = function () { activeId = p.id; store.set("active", activeId); data = null; tab = "viewToday"; trail = []; load(); renderProfiles(); renderSettings(); };
       box.appendChild(b);
     });
   }
-  function openSettings() { if (run) return; renderProfiles(); renderSettings(); show("viewSettings"); }
+  function openSettings() { if (!run) open(function () { renderProfiles(); renderSettings(); show("viewSettings"); }); }
   $("btnSettings").onclick = openSettings;
   $("btnSetSave").onclick = function () {
     profiles = profiles.map(function (p) { return p.id === editing.id ? editing : p; });
